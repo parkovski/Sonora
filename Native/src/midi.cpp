@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstring>
 #include <functional>
+#include <memory>
 #include <unordered_map>
 #include <mutex>
 #include <fmt/format.h>
@@ -169,21 +170,25 @@ struct MidiState {
   void (*_port_removed)(void *receiver, const MidiPortInfo &info);
   libremidi::observer _observer;
   std::mutex _mutex;
-  std::unordered_map<std::string, libremidi::input_port,
-                     StringHash, std::equal_to<>> _inputs;
-  std::unordered_map<std::string, libremidi::output_port,
-                     StringHash, std::equal_to<>> _outputs;
-  std::unordered_map<std::string, libremidi::midi_in,
-                     StringHash, std::equal_to<>> _midi_ins;
-  std::unordered_map<std::string, libremidi::midi_out,
-                     StringHash, std::equal_to<>> _midi_outs;
+  std::unordered_map<
+    std::string,
+    std::pair<libremidi::input_port, std::unique_ptr<libremidi::midi_in>>,
+    StringHash,
+    std::equal_to<>
+  > _inputs;
+  std::unordered_map<
+    std::string,
+    std::pair<libremidi::output_port, std::unique_ptr<libremidi::midi_out>>,
+    StringHash,
+    std::equal_to<>
+  > _outputs;
 
   libremidi::observer_configuration get_observer_config() {
     return {
       .input_added = [this] (const libremidi::input_port &port) {
         std::lock_guard lock{_mutex};
         MidiPortInfo info{port, MidiDirection::In};
-        _inputs.emplace(info.id, port);
+        _inputs.emplace(info.id, std::make_pair(port, nullptr));
         if (_port_added) {
           _port_added(_receiver, info);
         }
@@ -202,7 +207,7 @@ struct MidiState {
       .output_added = [this] (const libremidi::output_port &port) {
         std::lock_guard lock{_mutex};
         MidiPortInfo info{port, MidiDirection::Out};
-        _outputs.emplace(info.id, port);
+        _outputs.emplace(info.id, std::make_pair(port, nullptr));
         if (_port_added) {
           _port_added(_receiver, info);
         }
@@ -232,10 +237,16 @@ struct MidiState {
       if (it == _inputs.end()) {
         return false;
       }
-      auto err = _midi_ins.emplace(id, libremidi::input_configuration{
-        .on_message = std::bind(&MidiState::midi_in_callback, this,
-                                std::placeholders::_1),
-      }).first->second.open_port(it->second);
+      if (it->second.second) {
+        // port already open
+        return true;
+      }
+      auto err = (it->second.second = std::make_unique<libremidi::midi_in>(
+        libremidi::input_configuration{
+          .on_message = std::bind(&MidiState::midi_in_callback, this,
+                                  std::placeholders::_1),
+        }
+      ))->open_port(it->second.first);
       if (err.is_set()) {
         log::error("midi_in: {}", err.message());
         return false;
@@ -245,8 +256,13 @@ struct MidiState {
       if (it == _outputs.end()) {
         return false;
       }
-      auto err = _midi_outs.emplace(id, libremidi::output_configuration{})
-        .first->second.open_port(it->second);
+      if (it->second.second) {
+        // port already open
+        return true;
+      }
+      auto err = (it->second.second = std::make_unique<libremidi::midi_out>(
+        libremidi::output_configuration{}
+      ))->open_port(it->second.first);
       if (err.is_set()) {
         log::error("midi_out: {}", err.message());
         return false;
@@ -258,19 +274,19 @@ struct MidiState {
   void close_port(MidiDirection direction, std::string_view id) {
     std::lock_guard lock{_mutex};
     if (direction == MidiDirection::In) {
-      auto it = _midi_ins.find(id);
-      if (it == _midi_ins.end()) {
+      auto it = _inputs.find(id);
+      if (it == _inputs.end()) {
         return;
       }
-      it->second.close_port();
-      _midi_ins.erase(it);
+      it->second.second->close_port();
+      it->second.second = nullptr;
     } else {
-      auto it = _midi_outs.find(id);
-      if (it == _midi_outs.end()) {
+      auto it = _outputs.find(id);
+      if (it == _outputs.end()) {
         return;
       }
-      it->second.close_port();
-      _midi_outs.erase(it);
+      it->second.second->close_port();
+      it->second.second = nullptr;
     }
   }
 

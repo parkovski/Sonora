@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg/master/scripts/vcpkg.schema.json",
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "sonora",
   "version-string": "0.1-alpha",
   "builtin-baseline": "bf19794383e8fb95eba5aa553235bc8ec2271688",
