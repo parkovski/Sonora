@@ -33,15 +33,15 @@ struct MidiPortInfo {
 
   explicit MidiPortInfo(const libremidi::port_information &port_info,
                         MidiDirection direction)
-    : name{new char[port_info.port_name.length() + 1]}
+    : name{new char[port_info.display_name.length() + 1]}
     , id{nullptr}
     , number{port_info.port}
     , port{new libremidi::port_information{port_info}}
     , direction{direction}
   {
-    memcpy(name, port_info.port_name.data(),
-           port_info.port_name.length());
-    name[port_info.port_name.length()] = 0;
+    memcpy(name, port_info.display_name.data(),
+           port_info.display_name.length());
+    name[port_info.display_name.length()] = 0;
 
     switch (port_info.api) {
     case ALSA_SEQ:

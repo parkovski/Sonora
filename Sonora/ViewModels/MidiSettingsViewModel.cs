@@ -6,8 +6,8 @@ namespace Sonora.ViewModels;
 public class MidiSettingsViewModel : ViewModelBase {
     private MidiSettings _settings;
 
-    public ObservableCollection<MidiPortInfo> Inputs { get; init; }
-    public ObservableCollection<MidiPortInfo> Outputs { get; init; }
+    public ObservableCollection<MidiPortInfo> Inputs { get; }
+    public ObservableCollection<MidiPortInfo> Outputs { get; }
 
     public MidiSettingsViewModel(MidiSettings settings) {
         _settings = settings;
