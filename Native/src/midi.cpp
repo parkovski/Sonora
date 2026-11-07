@@ -77,9 +77,11 @@ struct MidiPortInfo {
         }
         memcpy(id + cur_length, port_info.device_name.data(),
                port_info.device_name.length());
+        cur_length += port_info.device_name.length();
         id[cur_length++] = ' ';
         memcpy(id + cur_length, port_info.port_name.data(),
                port_info.port_name.length());
+        cur_length  += port_info.port_name.length();
         id[cur_length++] = ' ';
         memcpy(id + cur_length, port_num, port_num_length);
         cur_length += port_num_length;
