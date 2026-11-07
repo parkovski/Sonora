@@ -52,8 +52,8 @@ struct MidiPortInfo {
     case COREMIDI_UMP:
     case WINDOWS_MIDI_SERVICES:
       {
-        // long long max value is 19 chars long.
-        char port_num[20] = { 0 };
+        // long long max is 19 chars, min is 20 chars (w/ minus sign).
+        char port_num[21] = { 0 };
         sprintf(port_num, "%lld", (long long)port_info.port);
         size_t port_num_length = strlen(port_num);
         size_t length, cur_length = 0;
@@ -98,8 +98,8 @@ struct MidiPortInfo {
     case ANDROID_AMIDI:
     default:
       {
-        // long long max value is 19 chars long.
-        char port_num[20] = { 0 };
+        // long long max is 19 chars, min is 20 chars (w/ minus sign).
+        char port_num[21] = { 0 };
         sprintf(port_num, "%lld", (long long)port_info.port);
         size_t port_num_length = strlen(port_num);
         size_t length =
@@ -118,8 +118,8 @@ struct MidiPortInfo {
     case KDMAPI:
     case WINDOWS_MM:
       {
-        // long long max value is 19 chars long.
-        char port_num[20] = { 0 };
+        // long long max is 19 chars, min is 20 chars (w/ minus sign).
+        char port_num[21] = { 0 };
         sprintf(port_num, "%lld", (long long)port_info.port);
         size_t port_num_length = strlen(port_num);
         size_t length =
