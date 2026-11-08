@@ -6,7 +6,7 @@ public class MidiPortChangedEventArgs : EventArgs {
     public required MidiPortInfo Info { get; set; }
 }
 
-public class MidiSettings : IDisposable {
+public class MidiPortService : IDisposable {
     private nint _midiState;
     private GCHandle _handle;
     bool _disposed;
@@ -16,7 +16,7 @@ public class MidiSettings : IDisposable {
 
     private static void _PortAdded(nint receiver, [In] MidiPortInfo info) {
         GCHandle handle = GCHandle.FromIntPtr(receiver);
-        MidiSettings self = (MidiSettings)handle.Target!;
+        MidiPortService self = (MidiPortService)handle.Target!;
         self.PortAdded?.Invoke(self, new MidiPortChangedEventArgs {
             Info = info,
         });
@@ -24,13 +24,13 @@ public class MidiSettings : IDisposable {
 
     private static void _PortRemoved(nint receiver, [In] MidiPortInfo info) {
         GCHandle handle = GCHandle.FromIntPtr(receiver);
-        MidiSettings self = (MidiSettings)handle.Target!;
+        MidiPortService self = (MidiPortService)handle.Target!;
         self.PortRemoved?.Invoke(self, new MidiPortChangedEventArgs {
             Info = info,
         });
     }
 
-    public MidiSettings() {
+    public MidiPortService() {
         _handle = GCHandle.Alloc(this);
         nint receiver = GCHandle.ToIntPtr(_handle);
         _midiState = SnrMidiStateNew(receiver, _PortAdded, _PortRemoved);
@@ -51,7 +51,7 @@ public class MidiSettings : IDisposable {
         }
     }
 
-    ~MidiSettings() => Dispose(false);
+    ~MidiPortService() => Dispose(false);
 
     public void Listen() {
         SnrMidiStateListen(_midiState);

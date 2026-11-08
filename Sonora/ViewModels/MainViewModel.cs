@@ -8,6 +8,6 @@ public partial class MainViewModel : ViewModelBase {
 
     public MainViewModel() {
         Files = new();
-        MidiSettings = new(new MidiSettings());
+        MidiSettings = new(new MidiPortService());
     }
 }

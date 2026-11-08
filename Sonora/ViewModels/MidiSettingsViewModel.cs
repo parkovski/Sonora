@@ -4,17 +4,17 @@ using Sonora.Services;
 namespace Sonora.ViewModels;
 
 public class MidiSettingsViewModel : ViewModelBase {
-    private MidiSettings _settings;
+    private MidiPortService _ports;
 
     public ObservableCollection<MidiPortInfo> Inputs { get; }
     public ObservableCollection<MidiPortInfo> Outputs { get; }
 
-    public MidiSettingsViewModel(MidiSettings settings) {
-        _settings = settings;
+    public MidiSettingsViewModel(MidiPortService ports) {
+        _ports = ports;
         Inputs = new();
         Outputs = new();
 
-        _settings.PortAdded += (s, e) => {
+        _ports.PortAdded += (s, e) => {
             // Don't need to lock because the C++ side has locked a mutex
             // already. This is only ok as long as we only touch inputs/outputs
             // when C++ is holding the lock.
@@ -25,7 +25,7 @@ public class MidiSettingsViewModel : ViewModelBase {
             }
         };
 
-        _settings.PortRemoved += (s, e) => {
+        _ports.PortRemoved += (s, e) => {
             if (e.Info.Direction == MidiDirection.In) {
                 for (int i = 0; i < Inputs.Count; ++i) {
                     if (Inputs[i].Id == e.Info.Id) {
@@ -43,6 +43,6 @@ public class MidiSettingsViewModel : ViewModelBase {
             }
         };
 
-        _settings.Listen();
+        _ports.Listen();
     }
 }
