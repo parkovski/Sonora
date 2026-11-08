@@ -1,0 +1,6 @@
+@Sonora.Web_HostAddress = http://localhost:5262
+
+GET {{Sonora.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
