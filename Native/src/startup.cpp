@@ -1,4 +1,4 @@
-#include "sonora.h"
+#include "startup.h"
 #include "log.h"
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
@@ -25,7 +25,7 @@ namespace sonora::log {
 
 using namespace sonora;
 
-SNRAPI SNREXPORT void SnrStartup() {
+SNRAPI void SnrStartup() {
   log::g_outLogger = spdlog::stdout_color_mt("sonora.out");
   log::g_errLogger = spdlog::stderr_color_mt("sonora.err");
   log::g_outLogger->set_level(spdlog::level::trace);
@@ -58,7 +58,7 @@ SNRAPI SNREXPORT void SnrStartup() {
   log::debug("Sonora.Native initialized.");
 }
 
-SNRAPI SNREXPORT void SnrShutdown() {
+SNRAPI void SnrShutdown() {
   log::debug("Sonora.Native shutting down.");
 
   log::g_outLogger = nullptr;

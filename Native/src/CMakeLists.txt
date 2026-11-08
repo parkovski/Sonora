@@ -61,7 +61,8 @@ file(COPY "${dotnet_link_dir}/${dotnet_nethost_dll}"
 
 add_library(sonoradll SHARED ${SOURCES})
 set_target_properties(sonoradll PROPERTIES OUTPUT_NAME Sonora.Native)
-target_compile_definitions(sonoradll PRIVATE SONORA_DLL SPDLOG_FMT_EXTERNAL)
+target_compile_definitions(sonoradll PUBLIC SONORA_DLL)
+target_compile_definitions(sonoradll PRIVATE SONORA_BUILDING_DLL SPDLOG_FMT_EXTERNAL)
 target_include_directories(sonoradll PRIVATE
   ${DRLIBS_INCLUDE_DIRS} ${MINIAUDIO_INCLUDE_DIRS})
 target_link_libraries(sonoradll PRIVATE

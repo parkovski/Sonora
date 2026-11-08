@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sonora.h"
 #include <spdlog/spdlog.h>
 #include <spdlog/logger.h>
 #ifdef _WIN32
@@ -95,4 +96,16 @@ static inline void critical(fmt::wformat_string<Args...> fmt, Args &&...args)
 
 #endif // _WIN32
 
-} // namespace snr::log
+} // namespace sonora::log
+
+SNRAPI void SnrLogTrace(const char *s);
+
+SNRAPI void SnrLogDebug(const char *s);
+
+SNRAPI void SnrLogInfo(const char *s);
+
+SNRAPI void SnrLogWarn(const char *s);
+
+SNRAPI void SnrLogError(const char *s);
+
+SNRAPI void SnrLogCritical(const char *s);
