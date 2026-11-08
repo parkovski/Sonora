@@ -6,6 +6,7 @@
              xmlns:vm="using:Sonora.ViewModels"
              xmlns:ctrl="using:Sonora.Controls"
              xmlns:conv="using:Sonora.Converters"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Sonora.Views.MidiSettingsView"
              x:DataType="vm:MidiSettingsViewModel">
@@ -14,26 +15,28 @@
     </Design.DataContext>
     <StackPanel Orientation="Horizontal">
         <StackPanel Orientation="Vertical">
-            <TextBlock>MIDI Inputs</TextBlock>
-            <ListBox x:Name="midiInListBox" SelectionMode="Multiple,Toggle"
-                ItemsSource="{Binding Inputs, Mode=OneWay}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="snr:MidiPortInfo">
-                        <TextBlock Text="{Binding Name}"/>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <suki:GroupBox Header="MIDI Inputs" Margin="20,16,0,0">
+                <ListBox x:Name="midiInListBox" SelectionMode="Multiple,Toggle"
+                    ItemsSource="{Binding Inputs}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="snr:MidiPortInfo">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </suki:GroupBox>
         </StackPanel>
         <StackPanel Orientation="Vertical">
-            <TextBlock>MIDI Outputs</TextBlock>
-            <ListBox x:Name="midiOutListBox" SelectionMode="Multiple,Toggle"
-                ItemsSource="{Binding Outputs, Mode=OneWay}">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="snr:MidiPortInfo">
-                        <TextBlock Text="{Binding Name}"/>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <suki:GroupBox Header="MIDI Outputs" Margin="20,16,0,0">
+                <ListBox x:Name="midiOutListBox" SelectionMode="Multiple,Toggle"
+                    ItemsSource="{Binding Outputs}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="snr:MidiPortInfo">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </suki:GroupBox>
         </StackPanel>
     </StackPanel>
 </UserControl>
