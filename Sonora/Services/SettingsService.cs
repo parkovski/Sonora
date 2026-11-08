@@ -32,7 +32,7 @@ public static class SettingsService {
             ? JsonSerializer.Deserialize<AppSettings>(
                 File.ReadAllText(SettingsFilePath),
                 new JsonSerializerOptions {
-                    DictionaryKeyPolicy = JsonNamingPolicy.CamelCase
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
                 }
             ) ?? new AppSettings()
             : new AppSettings();
@@ -42,7 +42,7 @@ public static class SettingsService {
             JsonSerializer.Serialize(settings, new JsonSerializerOptions {
                 WriteIndented = true,
                 NewLine = "\n",
-                DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             })
         );
 }

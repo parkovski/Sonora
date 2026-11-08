@@ -17,7 +17,7 @@
         <StackPanel Orientation="Vertical">
             <suki:GroupBox Header="MIDI Inputs" Margin="20,16,0,0">
                 <ListBox x:Name="midiInListBox" SelectionMode="Multiple,Toggle"
-                    ItemsSource="{Binding Inputs}"
+                    ItemsSource="{Binding Inputs, Mode=OneWay}"
                     SelectedItems="{Binding SelectedInputs}">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="snr:MidiPortInfo">
@@ -30,7 +30,7 @@
         <StackPanel Orientation="Vertical">
             <suki:GroupBox Header="MIDI Outputs" Margin="20,16,0,0">
                 <ListBox x:Name="midiOutListBox" SelectionMode="Multiple,Toggle"
-                    ItemsSource="{Binding Outputs}"
+                    ItemsSource="{Binding Outputs, Mode=OneWay}"
                     SelectedItems="{Binding SelectedOutputs}">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="snr:MidiPortInfo">
