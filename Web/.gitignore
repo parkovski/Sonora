@@ -41,6 +41,9 @@ ScaffoldingReadMe.txt
 
 # dotenv environment variables file
 .env
+.env.*
+
+appsettings.*.json
 
 # Others
 ~$*
