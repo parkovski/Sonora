@@ -26,7 +26,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!)
             ),
-            ClockSkew = TimeSpan.Zero,
+            ClockSkew = new TimeSpan(0, 0, 30),
         };
     });
 builder.Services.AddAuthorization();
