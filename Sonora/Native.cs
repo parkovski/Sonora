@@ -41,6 +41,11 @@ public class MidiPortInfo {
         get => _direction;
         set => _direction = value;
     }
+
+    public override string ToString() => Id;
+    public override int GetHashCode() => Id.GetHashCode();
+    public override bool Equals(object? obj) =>
+        obj is MidiPortInfo info && this.Id == info.Id;
 }
 
 [StructLayout(LayoutKind.Sequential)]

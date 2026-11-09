@@ -23,6 +23,7 @@ public partial class App : Application {
     public override void OnFrameworkInitializationCompleted() {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
             desktop.ShutdownRequested += (s, e) => {
+                Log.Debug("Saving settings.");
                 SettingsService.Save(Settings);
             };
 

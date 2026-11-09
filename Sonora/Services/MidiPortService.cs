@@ -3,13 +3,13 @@ using System.Runtime.InteropServices;
 namespace Sonora.Services;
 
 public class MidiPortChangedEventArgs : EventArgs {
-    public required MidiPortInfo Info { get; set; }
+    public required MidiPortInfo Info { get; init; }
 }
 
 public class MidiPortService : IDisposable {
-    private nint _midiState;
     private GCHandle _handle;
-    bool _disposed;
+    private nint _midiState;
+    bool _disposed = false;
 
     public event EventHandler<MidiPortChangedEventArgs>? PortAdded;
     public event EventHandler<MidiPortChangedEventArgs>? PortRemoved;

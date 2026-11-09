@@ -7,8 +7,18 @@ namespace Sonora.Services;
 public class AppSettings {
     public string WaveBrowserPath { get; set; } =
         Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-    public List<string>? MidiInputs { get; set; }
-    public List<string>? MidiOutputs { get; set; }
+
+    /// <summary>
+    /// List of active inputs, not necessarily connected inputs. These are
+    /// inputs that will become active if they are connected.
+    /// </summary>
+    public List<string> MidiInputs { get; set; } = new();
+
+    /// <summary>
+    /// List of active outputs, not necessarily connected outputs. These are
+    /// outputs that will become active if they are connected.
+    /// </summary>
+    public List<string> MidiOutputs { get; set; } = new();
 }
 
 public static class SettingsService {
