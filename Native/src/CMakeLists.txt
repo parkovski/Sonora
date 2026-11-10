@@ -23,9 +23,9 @@ if(WIN32)
   set(dotnet_nethost_dll "nethost.dll")
   set(sonora_native_dll "Sonora.Native.dll")
   if(DOTNET_ARCH STREQUAL x64)
-    set(dotnet_glob "C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Host.win-x64/10.*/runtimes/win-x64/native")
+    set(dotnet_glob "C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Host.win-x64/11.*/runtimes/win-x64/native")
   elseif(DOTNET_ARCH STREQUAL arm64)
-    set(dotnet_glob "C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Host.win-arm64/10.*/runtimes/win-arm64/native")
+    set(dotnet_glob "C:/Program Files/dotnet/packs/Microsoft.NETCore.App.Host.win-arm64/11.*/runtimes/win-arm64/native")
   else()
     message(FATAL_ERROR "Unsupported architecture")
   endif()
@@ -34,10 +34,10 @@ elseif(UNIX AND NOT APPLE)
   set(sonora_native_dll "libSonora.Native.so")
   if(DOTNET_ARCH STREQUAL x64)
     set(dotnet_glob
-      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.arch-x64/10.*/runtimes/arch-x64/native")
+      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.arch-x64/11.*/runtimes/arch-x64/native")
   elseif(DOTNET_ARCH STREQUAL arm64)
     set(dotnet_glob
-      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.arch-arm64/10.*/runtimes/arch-arm64/native")
+      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.arch-arm64/11.*/runtimes/arch-arm64/native")
   else()
     message(FATAL_ERROR "Fill in .NET paths here")
   endif()
@@ -77,10 +77,10 @@ if(NOT DEFINED CMAKE_BUILD_TYPE OR CMAKE_BUILD_TYPE MATCHES "Deb")
   add_custom_command(TARGET sonoradll POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy
     "${CMAKE_BINARY_DIR}/bin/${sonora_native_dll}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Debug/net10.0")
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Debug/net11.0")
 elseif(CMAKE_BUILD_TYPE MATCHES "Rel")
   add_custom_command(TARGET sonoradll POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy
     "${CMAKE_BINARY_DIR}/bin/${sonora_native_dll}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Release/net10.0")
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Release/net11.0")
 endif()
