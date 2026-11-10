@@ -8,11 +8,15 @@ using AvaDevTools;
 namespace Sonora;
 
 public partial class App : Application {
-    public AppSettings Settings { get; private set; } = new();
+    public AppSettings Settings { get; init; }
+
+    public static new App? Current => ((App?)Application.Current);
+
+    public App() {
+        Settings = SettingsService.Load();
+    }
 
     public override void Initialize() {
-        Settings = SettingsService.Load();
-
         AvaloniaXamlLoader.Load(this);
 
 #if DEBUG

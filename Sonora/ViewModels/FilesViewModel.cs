@@ -7,9 +7,9 @@ using CommunityToolkit.Mvvm.Input;
 namespace Sonora.ViewModels;
 
 public partial class FilesViewModel : ViewModelBase {
-    [ObservableProperty] string _directory;
     [ObservableProperty] IList<string> _files;
     [ObservableProperty] string? _selectedFile;
+    [ObservableProperty] string _directory;
 
     public FilesViewModel() {
         Files = new List<string>(); // Shut up the compiler
@@ -20,7 +20,12 @@ public partial class FilesViewModel : ViewModelBase {
                     .ToList();
             }
         };
-        Directory = Environment.CurrentDirectory;
+
+        if (App.Current is not null) {
+            Directory = App.Current.Settings.WaveBrowserPath;
+        } else {
+            Directory = Environment.CurrentDirectory;
+        }
     }
 
     [RelayCommand]
@@ -29,6 +34,7 @@ public partial class FilesViewModel : ViewModelBase {
             var folders = await provider.OpenFolderPickerAsync(new());
             if (folders.Count > 0) {
                 Directory = folders[0].Path.LocalPath;
+                App.Current?.Settings.WaveBrowserPath = Directory;
             }
         }
     }

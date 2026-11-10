@@ -188,7 +188,7 @@ public class MidiSettingsViewModel : ViewModelBase {
     }
 
     public void LoadPortSettings() {
-        if (Application.Current is null) {
+        if (App.Current is null) {
             return;
         }
 
@@ -196,7 +196,7 @@ public class MidiSettingsViewModel : ViewModelBase {
             _activeInputs.Clear();
             _activeOutputs.Clear();
 
-            var app = (App)Application.Current;
+            var app = App.Current;
             foreach (var inp in app.Settings.MidiInputs) {
                 _activeInputs.Add(inp);
             }
@@ -207,12 +207,12 @@ public class MidiSettingsViewModel : ViewModelBase {
     }
 
     public void SavePortSettings() {
-        if (Application.Current is null) {
+        if (App.Current is null) {
             return;
         }
 
         lock(_lock) {
-            var app = (App)Application.Current;
+            var app = App.Current;
 
             app.Settings.MidiInputs.Clear();
             foreach (var inp in _activeInputs) {
