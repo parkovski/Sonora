@@ -2,6 +2,8 @@ using dotenv.net;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Security.Claims;
+using Npgsql;
 
 DotEnv.Load();
 
@@ -30,6 +32,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddNpgsqlDataSource(
+    builder.Configuration.GetValue<string>("SONORA_DATABASE")
+        ?? throw new ArgumentNullException(
+            "SONORA_DATABASE",
+            "Database connection string not set"
+        ),
+    ServiceLifetime.Scoped
+);
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -41,9 +51,16 @@ if (app.Environment.IsProduction()) {
     app.UseHttpsRedirection();
 }
 
-app.MapGet("/hello", () => {
-    return "hello world";
+app.MapGet("/hello", async (NpgsqlDataSource ds) => {
+    var cmd = ds.CreateCommand("SELECT $1;");
+    cmd.Parameters.AddWithValue("Hello world!");
+    await using var reader = await cmd.ExecuteReaderAsync();
+    await reader.ReadAsync();
+    return reader.GetString(0);
 })
 .WithName("Hello");
+
+app.MapGet("/secret", (ClaimsPrincipal user) => $"Hello {user.Identity?.Name}!")
+.WithName("Secret");
 
 app.Run();

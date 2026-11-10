@@ -272,13 +272,13 @@ SNRAPI void SnrMidiStateListen(MidiState *state) {
 }
 
 SNRAPI bool SnrMidiStateOpenPort(MidiState *state,
-                                           MidiDirection direction,
-                                           const char *id) {
+                                 MidiDirection direction,
+                                 const char *id) {
   return state->open_port(direction, id);
 }
 
 SNRAPI void SnrMidiStateClosePort(MidiState *state,
-                                            MidiDirection direction,
-                                            const char *id) {
+                                  MidiDirection direction,
+                                  const char *id) {
   state->close_port(direction, id);
 }
