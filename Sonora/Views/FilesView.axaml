@@ -36,7 +36,7 @@
                         PointerPressed="OnPointerPressed">
                         <ctrl:WaveControl Width="140" Height="80"
                             Wave="{Binding, Converter={StaticResource WaveConverter}}"/>
-                        <TextBlock Width="200" TextWrapping="Wrap"
+                        <TextBlock TextWrapping="Wrap"
                             Text="{Binding, Converter={StaticResource FileNameConverter}}"/>
                     </StackPanel>
                 </DataTemplate>
