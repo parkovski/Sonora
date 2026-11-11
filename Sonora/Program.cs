@@ -17,7 +17,9 @@ sealed partial class Program
     // yet and stuff might break.
     [STAThread]
     public static void Main(string[] args) {
-        AttachConsole(-1);
+        if (OperatingSystem.IsWindows()) {
+            AttachConsole(-1);
+        }
         SnrStartup();
         BuildAvaloniaApp()
             .StartWithClassicDesktopLifetime(args);
@@ -25,11 +27,18 @@ sealed partial class Program
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.
-    public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>()
-            .UsePlatformDetect()
+    public static AppBuilder BuildAvaloniaApp() {
+        var builder = AppBuilder.Configure<App>()
+            .UsePlatformDetect();
+
+        if (OperatingSystem.IsLinux()) {
+            builder = builder.UseWayland();
+        }
+
+        return builder
             .WithInterFont()
             .LogToTrace();
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct HostedMainArgs {

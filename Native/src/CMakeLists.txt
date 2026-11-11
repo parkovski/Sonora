@@ -34,10 +34,10 @@ elseif(UNIX AND NOT APPLE)
   set(sonora_native_dll "libSonora.Native.so")
   if(DOTNET_ARCH STREQUAL x64)
     set(dotnet_glob
-      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.arch-x64/11.*/runtimes/arch-x64/native")
+      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.linux-x64/11.*/runtimes/linux-x64/native")
   elseif(DOTNET_ARCH STREQUAL arm64)
     set(dotnet_glob
-      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.arch-arm64/11.*/runtimes/arch-arm64/native")
+      "/usr/share/dotnet/packs/Microsoft.NETCore.App.Host.linux-arm64/11.*/runtimes/linux-arm64/native")
   else()
     message(FATAL_ERROR "Fill in .NET paths here")
   endif()
