@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
     //
     // Sonora exe is in native/build/bin.
     // .NET lib is in Sonora/bin/Debug/net7.0
-    const string_t config_path = root_path + STR("../../../Sonora/bin/Debug/net10.0/Sonora.runtimeconfig.json");
+    const string_t config_path = root_path + STR("../../../Sonora/bin/Debug/net11.0/Sonora.runtimeconfig.json");
     load_assembly_and_get_function_pointer_fn load_assembly_and_get_function_pointer = nullptr;
     load_assembly_and_get_function_pointer = get_dotnet_load_assembly(config_path.c_str());
     assert(load_assembly_and_get_function_pointer != nullptr && "Failure: get_dotnet_load_assembly()");
@@ -94,7 +94,7 @@ int main(int argc, char *argv[])
     //
     // STEP 3: Load managed assembly and get function pointer to a managed method
     //
-    const string_t dotnetlib_path = root_path + STR("../../../Sonora/bin/Debug/net10.0/Sonora.dll");
+    const string_t dotnetlib_path = root_path + STR("../../../Sonora/bin/Debug/net11.0/Sonora.dll");
     const char_t *dotnet_type = STR("Sonora.Program, Sonora");
     const char_t *dotnet_type_method = STR("HostedMain");
     // <SnippetLoadAndGet>
