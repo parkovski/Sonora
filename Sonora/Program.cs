@@ -31,9 +31,9 @@ sealed partial class Program
         var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect();
 
-        if (OperatingSystem.IsLinux()) {
-            builder = builder.UseWayland();
-        }
+#if LINUX
+        builder = builder.UseWayland();
+#endif
 
         return builder
             .WithInterFont()
