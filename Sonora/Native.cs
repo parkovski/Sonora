@@ -1,12 +1,8 @@
 using System.Runtime.InteropServices;
 
-namespace Sonora;
+namespace Sonora.Native;
 
-public enum MidiDirection {
-    In,
-    Out,
-}
-
+#region MIDI
 [StructLayout(LayoutKind.Sequential)]
 public class MidiPortInfo {
     [MarshalAs(UnmanagedType.LPUTF8Str)]
@@ -48,12 +44,45 @@ public class MidiPortInfo {
         obj is MidiPortInfo info && this.Id == info.Id;
 }
 
+public enum MidiDirection {
+    In,
+    Out,
+}
+
 [StructLayout(LayoutKind.Sequential)]
 public struct UMP {
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 4)]
     public uint[] Data;
     public long Timestamp;
 }
+#endregion
+
+#region Audio devices
+public enum ma_device_type {
+    Playback = 1,
+    Capture = 2,
+    Duplex = 3,
+    Loopback = 4,
+}
+
+public enum ma_format {
+    Unknown = 0,
+    U8      = 1,
+    S16     = 2,
+    S24     = 3,
+    S32     = 4,
+    F32     = 5,
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct ma_device_format {
+    ma_format Format;
+    uint Channels;
+    uint SampleRate;
+    uint Flags;
+}
+#endregion
+
 
 public static partial class Native {
 #region Startup / Shutdown
@@ -143,6 +172,37 @@ public static partial class Native {
                    StringMarshalling = StringMarshalling.Utf8)]
     public static partial void SnrMidiStateClosePort(
         nint state, MidiDirection direction, string id
+    );
+#endregion
+
+#region Audio session and devices
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    public delegate bool DeviceEnumCallback(
+        nint session, ma_device_type type, nint info, nint data
+    );
+
+    [LibraryImport("Sonora.Native")]
+    public static partial nint
+    SnrAudioSessionNew(uint sampleRate, uint frames);
+
+    [LibraryImport("Sonora.Native")]
+    public static partial void SnrAudioSessionFree(nint session);
+
+    [LibraryImport("Sonora.Native")]
+    public static partial void
+    SnrAudioSessionEnumDevices(nint session, DeviceEnumCallback cb, nint data);
+
+    [LibraryImport("Sonora.Native",
+                   StringMarshalling = StringMarshalling.Utf8)]
+    public static partial string SnrDeviceInfoGetName(nint info);
+
+    [LibraryImport("Sonora.Native")]
+    public static partial uint SnrDeviceInfoGetFormatCount(nint info);
+
+    [LibraryImport("Sonora.Native")]
+    public static partial void SnrDeviceInfoGetFormat(
+        nint info, uint n, out ma_device_format format
     );
 #endregion
 }

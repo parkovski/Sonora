@@ -2,8 +2,9 @@ using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Threading;
-using Sonora.Services;
 using Avalonia.Threading;
+using Sonora.Services;
+using Sonora.Native;
 
 namespace Sonora.ViewModels;
 

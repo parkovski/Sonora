@@ -1,3 +1,5 @@
+using static Sonora.Native.Native;
+
 namespace Sonora;
 
 public static class Log {

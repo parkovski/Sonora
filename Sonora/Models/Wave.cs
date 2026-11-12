@@ -1,4 +1,5 @@
 using System.IO;
+using static Sonora.Native.Native;
 
 namespace Sonora.Models;
 
@@ -29,7 +30,7 @@ public partial class Wave {
 
     public Wave(string filename)
     {
-        var wave = Native.SnrWaveNewFromFile(filename);
+        var wave = SnrWaveNewFromFile(filename);
         if (wave == 0)
         {
             throw new FileNotFoundException(filename);
@@ -39,14 +40,14 @@ public partial class Wave {
 
         try
         {
-            Channels = Native.SnrWaveGetChannels(wave);
-            Frames = Native.SnrWaveGetFrames(wave);
+            Channels = SnrWaveGetChannels(wave);
+            Frames = SnrWaveGetFrames(wave);
             Data = new float[Samples];
-            Native.SnrWaveReadFrames(wave, Data, (ulong)Data.LongLength);
+            SnrWaveReadFrames(wave, Data, (ulong)Data.LongLength);
         }
         finally
         {
-            Native.SnrWaveFree(wave);
+            SnrWaveFree(wave);
         }
     }
 }

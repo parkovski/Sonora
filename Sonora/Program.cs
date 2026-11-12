@@ -1,7 +1,7 @@
 global using Avalonia;
 global using System;
-global using static Sonora.Native;
 
+using static Sonora.Native.Native;
 using System.Runtime.InteropServices;
 
 namespace Sonora;

@@ -5,7 +5,10 @@
 
 #ifndef miniaudio_h
 typedef int ma_result;
+typedef int ma_device_type;
+typedef int ma_bool32;
 typedef struct ma_device ma_device;
+typedef struct ma_device_info ma_device_info;
 typedef struct ma_context ma_context;
 typedef struct ma_rb ma_rb;
 typedef struct ma_pcm_rb ma_pcm_rb;

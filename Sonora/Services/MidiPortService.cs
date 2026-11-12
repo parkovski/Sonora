@@ -1,9 +1,10 @@
 using System.Runtime.InteropServices;
+using static Sonora.Native.Native;
 
 namespace Sonora.Services;
 
 public class MidiPortChangedEventArgs : EventArgs {
-    public required MidiPortInfo Info { get; init; }
+    public required Native.MidiPortInfo Info { get; init; }
 }
 
 public class MidiPortService : IDisposable {
@@ -14,7 +15,7 @@ public class MidiPortService : IDisposable {
     public event EventHandler<MidiPortChangedEventArgs>? PortAdded;
     public event EventHandler<MidiPortChangedEventArgs>? PortRemoved;
 
-    private static void _PortAdded(nint receiver, [In] MidiPortInfo info) {
+    private static void _PortAdded(nint receiver, [In] Native.MidiPortInfo info) {
         GCHandle handle = GCHandle.FromIntPtr(receiver);
         MidiPortService self = (MidiPortService)handle.Target!;
         self.PortAdded?.Invoke(self, new MidiPortChangedEventArgs {
@@ -22,7 +23,7 @@ public class MidiPortService : IDisposable {
         });
     }
 
-    private static void _PortRemoved(nint receiver, [In] MidiPortInfo info) {
+    private static void _PortRemoved(nint receiver, [In] Native.MidiPortInfo info) {
         GCHandle handle = GCHandle.FromIntPtr(receiver);
         MidiPortService self = (MidiPortService)handle.Target!;
         self.PortRemoved?.Invoke(self, new MidiPortChangedEventArgs {
@@ -57,11 +58,11 @@ public class MidiPortService : IDisposable {
         SnrMidiStateListen(_midiState);
     }
 
-    public bool OpenPort(MidiPortInfo info) {
-        return SnrMidiStateOpenPort(_midiState, info.Direction, info.Id);
+    public bool OpenPort(Native.MidiDirection dir, string id) {
+        return SnrMidiStateOpenPort(_midiState, dir, id);
     }
 
-    public void ClosePort(MidiPortInfo info) {
-        SnrMidiStateClosePort(_midiState, info.Direction, info.Id);
+    public void ClosePort(Native.MidiDirection dir, string id) {
+        SnrMidiStateClosePort(_midiState, dir, id);
     }
 }
