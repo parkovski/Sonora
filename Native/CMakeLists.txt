@@ -24,9 +24,10 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 
 message(STATUS "BUILD_TESTING = ${BUILD_TESTING}")
 
-find_package(fmt REQUIRED)
-find_package(spdlog REQUIRED)
-find_package(libremidi REQUIRED)
+find_package(fmt CONFIG REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
+find_package(libremidi CONFIG REQUIRED)
+find_package(libcuckoo CONFIG REQUIRED)
 find_path(DRLIBS_INCLUDE_DIRS "dr_flac.h")
 find_path(MINIAUDIO_INCLUDE_DIRS "miniaudio.h")
 

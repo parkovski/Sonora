@@ -2,8 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "sonora",
   "version-string": "0.1-alpha",
-  "builtin-baseline": "bf19794383e8fb95eba5aa553235bc8ec2271688",
+  "builtin-baseline": "177e8175121536d414f405ed8b3099b325a42638",
   "dependencies": [
+    "drlibs",
     "fmt",
     "libremidi",
     "miniaudio",
@@ -18,7 +19,7 @@
       "name": "spdlog",
       "platform": "!windows"
     },
-    "drlibs"
+    "libcuckoo"
   ],
   "features": {
     "test": {

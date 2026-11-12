@@ -1,8 +1,11 @@
 set(SOURCES
+  audiosession.cpp
   drlibs.c
   log.cpp
+  ma_util.cpp
   midi.cpp
   miniaudio.c
+  mixer.cpp
   startup.cpp
   wave.cpp
 )
@@ -71,6 +74,7 @@ target_link_libraries(sonoradll PRIVATE
   fmt::fmt
   spdlog::spdlog
   libremidi
+  libcuckoo::libcuckoo
 )
 
 if(NOT DEFINED CMAKE_BUILD_TYPE OR CMAKE_BUILD_TYPE MATCHES "Deb")
