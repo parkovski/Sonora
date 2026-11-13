@@ -83,7 +83,6 @@ public struct ma_device_format {
 }
 #endregion
 
-
 public static partial class Native {
 #region Startup / Shutdown
     [LibraryImport("Sonora.Native")]
