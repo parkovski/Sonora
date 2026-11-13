@@ -36,16 +36,11 @@ MidiPortInfo::MidiPortInfo(
   case COREMIDI_UMP:
   case WINDOWS_MIDI_SERVICES:
     {
-      // long long max is 19 chars, min is 20 chars (w/ minus sign).
-      char port_num[21] = { 0 };
-      sprintf(port_num, "%lld", (long long)port_info.port);
-      size_t port_num_length = strlen(port_num);
       size_t length, cur_length = 0;
       length = port_info.manufacturer.length()
         + 1 + port_info.product.length()
         + 1 + port_info.device_name.length()
-        + 1 + port_info.port_name.length()
-        + 1 + port_num_length;
+        + 1 + port_info.port_name.length();
       id = new char[length + 1];
       if (port_info.manufacturer.length()) {
         memcpy(id, port_info.manufacturer.data(),
@@ -66,9 +61,6 @@ MidiPortInfo::MidiPortInfo(
       memcpy(id + cur_length, port_info.port_name.data(),
              port_info.port_name.length());
       cur_length  += port_info.port_name.length();
-      id[cur_length++] = ' ';
-      memcpy(id + cur_length, port_num, port_num_length);
-      cur_length += port_num_length;
       id[cur_length] = 0;
     }
     break;
@@ -82,19 +74,9 @@ MidiPortInfo::MidiPortInfo(
   case ANDROID_AMIDI:
   default:
     {
-      // long long max is 19 chars, min is 20 chars (w/ minus sign).
-      char port_num[21] = { 0 };
-      sprintf(port_num, "%lld", (long long)port_info.port);
-      size_t port_num_length = strlen(port_num);
-      size_t length =
-        port_info.port_name.length()
-        + 1 + port_num_length;
+      size_t length = port_info.port_name.length();
       id = new char[length + 1];
-      memcpy(id, port_info.port_name.data(),
-             port_info.port_name.length());
-      id[port_info.port_name.length()] = ' ';
-      memcpy(id + port_info.port_name.length() + 1, port_num,
-             port_num_length);
+      memcpy(id, port_info.port_name.data(), length);
       id[length] = 0;
     }
     break;
@@ -102,19 +84,9 @@ MidiPortInfo::MidiPortInfo(
   case KDMAPI:
   case WINDOWS_MM:
     {
-      // long long max is 19 chars, min is 20 chars (w/ minus sign).
-      char port_num[21] = { 0 };
-      sprintf(port_num, "%lld", (long long)port_info.port);
-      size_t port_num_length = strlen(port_num);
-      size_t length =
-        port_info.display_name.length()
-        + 1 + port_num_length;
+      size_t length = port_info.display_name.length();
       id = new char[length + 1];
-      memcpy(id, port_info.display_name.data(),
-             port_info.display_name.length());
-      id[port_info.display_name.length()] = ' ';
-      memcpy(id + port_info.display_name.length() + 1, port_num,
-             port_num_length);
+      memcpy(id, port_info.display_name.data(), length);
       id[length] = 0;
     }
     break;
