@@ -1,14 +1,14 @@
 using System.Collections.ObjectModel;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Threading;
 using Avalonia.Threading;
 using Sonora.Services;
 using Sonora.Native;
+using System.ComponentModel;
 
 namespace Sonora.ViewModels;
 
-public class MidiSettingsViewModel : ViewModelBase {
+public partial class MidiSettingsViewModel : ViewModelBase {
     private MidiPortService _ports;
     private Lock _lock;
     private HashSet<string> _activeInputs;
@@ -18,10 +18,73 @@ public class MidiSettingsViewModel : ViewModelBase {
     public ObservableCollection<MidiPortInfo> Inputs { get; }
     public ObservableCollection<MidiPortInfo> Outputs { get; }
 
-    // Note, these are updated by the UI and therefore are not locked when
-    // being accessed.
-    public ObservableCollection<MidiPortInfo> SelectedInputs { get; }
-    public ObservableCollection<MidiPortInfo> SelectedOutputs { get; }
+    private MidiPortInfo? _selectedInput;
+    public MidiPortInfo? SelectedInput {
+        get => _selectedInput;
+        set {
+            if (_selectedInput != value) {
+                _selectedInput = value;
+                OnPropertyChanged(
+                    new PropertyChangedEventArgs(nameof(SelectedInput))
+                );
+                IsInputEnabled = _activeInputs.Contains(value!.Id);
+            }
+        }
+    }
+
+    private MidiPortInfo? _selectedOutput;
+    public MidiPortInfo? SelectedOutput {
+        get => _selectedOutput;
+        set {
+            if (_selectedOutput != value) {
+                _selectedOutput = value;
+                OnPropertyChanged(
+                    new PropertyChangedEventArgs(nameof(SelectedOutput))
+                );
+                IsOutputEnabled = _activeOutputs.Contains(value!.Id);
+            }
+        }
+    }
+
+    private bool _isInputEnabled;
+    public bool IsInputEnabled {
+        get => _isInputEnabled;
+        set {
+            if (_isInputEnabled != value) {
+                _isInputEnabled = value;
+                lock(_lock) {
+                    if (value) {
+                        _activeInputs.Add(SelectedInput!.Id);
+                    } else {
+                        _activeInputs.Remove(SelectedInput!.Id);
+                    }
+                }
+                OnPropertyChanged(
+                    new PropertyChangedEventArgs(nameof(IsInputEnabled))
+                );
+            }
+        }
+    }
+
+    private bool _isOutputEnabled;
+    public bool IsOutputEnabled {
+        get => _isOutputEnabled;
+        set {
+            if (_isOutputEnabled != value) {
+                _isOutputEnabled = value;
+                lock(_lock) {
+                    if (value) {
+                        _activeOutputs.Add(SelectedOutput!.Id);
+                    } else {
+                        _activeOutputs.Remove(SelectedOutput!.Id);
+                    }
+                }
+                OnPropertyChanged(
+                    new PropertyChangedEventArgs(nameof(IsOutputEnabled))
+                );
+            }
+        }
+    }
 
     public MidiSettingsViewModel(MidiPortService ports) {
         _ports = ports;
@@ -30,124 +93,20 @@ public class MidiSettingsViewModel : ViewModelBase {
         _activeOutputs = new();
         Inputs = new();
         Outputs = new();
-        SelectedInputs = new();
-        SelectedOutputs = new();
 
         LoadPortSettings();
-
-        var findInput = (MidiPortInfo info) => {
-            for (int i = 0; i < Inputs.Count; ++i) {
-                if (info.Id == Inputs[i].Id) {
-                    return i;
-                }
-            }
-            return -1;
-        };
-
-        var findOutput = (MidiPortInfo info) => {
-            for (int i = 0; i < Outputs.Count; ++i) {
-                if (info.Id == Outputs[i].Id) {
-                    return i;
-                }
-            }
-            return -1;
-        };
-
-        SelectedInputs.CollectionChanged += (s, e) => {
-            lock (_lock) {
-                switch (e.Action) {
-                case NotifyCollectionChangedAction.Add:
-                    foreach (var item in e.NewItems ?? Array.Empty<object>()) {
-                        _activeInputs.Add(((MidiPortInfo)item).Id);
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Remove:
-                    foreach (var item in e.OldItems ?? Array.Empty<object>()) {
-                        if (findInput((MidiPortInfo)item) != -1) {
-                            // It still exists in Inputs, meaning the user
-                            // deselected it. If it doesn't exist in Inputs,
-                            // that means the port is being removed but should
-                            // still be remembered.
-                            _activeInputs.Remove(((MidiPortInfo)item).Id);
-                        }
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Replace:
-                    foreach (var item in e.OldItems ?? Array.Empty<object>()) {
-                        if (findInput((MidiPortInfo)item) != -1) {
-                            _activeInputs.Remove(((MidiPortInfo)item).Id);
-                        }
-                    }
-                    foreach (var item in e.NewItems ?? Array.Empty<object>()) {
-                        _activeInputs.Add(((MidiPortInfo)item).Id);
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Reset:
-                case NotifyCollectionChangedAction.Move:
-                    break;
-                }
-            }
-        };
-
-        SelectedOutputs.CollectionChanged += (s, e) => {
-            lock (_lock) {
-                switch (e.Action) {
-                case NotifyCollectionChangedAction.Add:
-                    foreach (var item in e.NewItems ?? Array.Empty<object>()) {
-                        _activeOutputs.Add(((MidiPortInfo)item).Id);
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Remove:
-                    foreach (var item in e.OldItems ?? Array.Empty<object>()) {
-                        if (findOutput((MidiPortInfo)item) != -1) {
-                            // It still exists in Outputs, meaning the user
-                            // deselected it. If it doesn't exist in Outputs,
-                            // that means the port is being removed but should
-                            // still be remembered.
-                            _activeOutputs.Remove(((MidiPortInfo)item).Id);
-                        }
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Replace:
-                    foreach (var item in e.OldItems ?? Array.Empty<object>()) {
-                        if (findOutput((MidiPortInfo)item) != -1) {
-                            _activeOutputs.Remove(((MidiPortInfo)item).Id);
-                        }
-                    }
-                    foreach (var item in e.NewItems ?? Array.Empty<object>()) {
-                        _activeOutputs.Add(((MidiPortInfo)item).Id);
-                    }
-                    break;
-
-                case NotifyCollectionChangedAction.Reset:
-                case NotifyCollectionChangedAction.Move:
-                    break;
-                }
-            }
-        };
 
         _ports.PortAdded += (s, e) => {
             if (e.Info.Direction == MidiDirection.In) {
                 Dispatcher.UIThread.Post(() => {
                     lock (_lock) {
                         Inputs.Add(e.Info);
-                        if (_activeInputs.Contains(e.Info.Id)) {
-                            SelectedInputs.Add(e.Info);
-                        }
                     }
                 });
             } else {
                 Dispatcher.UIThread.Post(() => {
                     lock (_lock) {
                         Outputs.Add(e.Info);
-                        if (_activeOutputs.Contains(e.Info.Id)) {
-                            SelectedOutputs.Add(e.Info);
-                        }
                     }
                 });
             }

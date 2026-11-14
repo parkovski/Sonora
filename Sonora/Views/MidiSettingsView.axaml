@@ -13,36 +13,60 @@
     <Design.DataContext>
         <vm:MidiSettingsViewModel/>
     </Design.DataContext>
-    <StackPanel Orientation="Horizontal">
-        <StackPanel Orientation="Vertical">
-            <suki:GlassCard Margin="16,16,16,0">
-                <suki:GroupBox Header="MIDI Inputs">
-                    <ListBox x:Name="midiInListBox" SelectionMode="Multiple,Toggle"
-                        ItemsSource="{Binding Inputs, Mode=OneWay}"
-                        SelectedItems="{Binding SelectedInputs}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="native:MidiPortInfo">
-                                <TextBlock Text="{Binding Name}"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </suki:GroupBox>
-            </suki:GlassCard>
-        </StackPanel>
-        <StackPanel Orientation="Vertical">
-            <suki:GlassCard Margin="0,16,16,0">
-                <suki:GroupBox Header="MIDI Outputs">
-                    <ListBox x:Name="midiOutListBox" SelectionMode="Multiple,Toggle"
-                        ItemsSource="{Binding Outputs, Mode=OneWay}"
-                        SelectedItems="{Binding SelectedOutputs}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="native:MidiPortInfo">
-                                <TextBlock Text="{Binding Name}"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </suki:GroupBox>
-            </suki:GlassCard>
-        </StackPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+        <suki:GlassCard Margin="16,16,16,16">
+            <suki:GroupBox Header="MIDI Inputs">
+                <DockPanel>
+                    <ScrollViewer
+                        DockPanel.Dock="Top"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+                        <ListBox x:Name="midiInListBox"
+                            ItemsSource="{Binding Inputs, Mode=OneWay}"
+                            SelectedItem="{Binding SelectedInput}"
+                            Height="200">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="native:MidiPortInfo">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+                    <CheckBox
+                        DockPanel.Dock="Bottom"
+                        IsEnabled="{Binding SelectedInput, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        IsChecked="{Binding IsInputEnabled}">
+                        Enabled
+                    </CheckBox>
+                </DockPanel>
+            </suki:GroupBox>
+        </suki:GlassCard>
+        <suki:GlassCard Margin="0,16,16,16">
+            <suki:GroupBox Header="MIDI Outputs">
+                <DockPanel>
+                    <ScrollViewer
+                        DockPanel.Dock="Top"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+                        <ListBox x:Name="midiOutListBox"
+                            ItemsSource="{Binding Outputs, Mode=OneWay}"
+                            SelectedItem="{Binding SelectedOutput}"
+                            Height="200">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="native:MidiPortInfo">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+                    <CheckBox
+                        DockPanel.Dock="Bottom"
+                        IsEnabled="{Binding SelectedOutput, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        IsChecked="{Binding IsOutputEnabled}">
+                        Enabled
+                    </CheckBox>
+                </DockPanel>
+            </suki:GroupBox>
+        </suki:GlassCard>
     </StackPanel>
 </UserControl>
