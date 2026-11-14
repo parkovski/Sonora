@@ -17,21 +17,17 @@
         <suki:GlassCard Margin="16,16,16,16">
             <suki:GroupBox Header="MIDI Inputs">
                 <DockPanel>
-                    <ScrollViewer
+                    <ListBox x:Name="midiInListBox"
                         DockPanel.Dock="Top"
-                        VerticalScrollBarVisibility="Auto"
-                        HorizontalScrollBarVisibility="Disabled">
-                        <ListBox x:Name="midiInListBox"
-                            ItemsSource="{Binding Inputs, Mode=OneWay}"
-                            SelectedItem="{Binding SelectedInput}"
-                            Height="200">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="native:MidiPortInfo">
-                                    <TextBlock Text="{Binding Name}"/>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </ScrollViewer>
+                        ItemsSource="{Binding Inputs, Mode=OneWay}"
+                        SelectedItem="{Binding SelectedInput}"
+                        Height="200">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="native:MidiPortInfo">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                     <CheckBox
                         DockPanel.Dock="Bottom"
                         IsEnabled="{Binding SelectedInput, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -44,21 +40,17 @@
         <suki:GlassCard Margin="0,16,16,16">
             <suki:GroupBox Header="MIDI Outputs">
                 <DockPanel>
-                    <ScrollViewer
+                    <ListBox x:Name="midiOutListBox"
                         DockPanel.Dock="Top"
-                        VerticalScrollBarVisibility="Auto"
-                        HorizontalScrollBarVisibility="Disabled">
-                        <ListBox x:Name="midiOutListBox"
-                            ItemsSource="{Binding Outputs, Mode=OneWay}"
-                            SelectedItem="{Binding SelectedOutput}"
-                            Height="200">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="native:MidiPortInfo">
-                                    <TextBlock Text="{Binding Name}"/>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </ScrollViewer>
+                        ItemsSource="{Binding Outputs, Mode=OneWay}"
+                        SelectedItem="{Binding SelectedOutput}"
+                        Height="200">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="native:MidiPortInfo">
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                     <CheckBox
                         DockPanel.Dock="Bottom"
                         IsEnabled="{Binding SelectedOutput, Converter={x:Static ObjectConverters.IsNotNull}}"
