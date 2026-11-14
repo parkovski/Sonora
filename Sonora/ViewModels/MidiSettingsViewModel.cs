@@ -50,19 +50,19 @@ public partial class MidiSettingsViewModel : ViewModelBase {
     public bool IsInputEnabled {
         get => _isInputEnabled;
         set {
-            if (_isInputEnabled != value) {
-                _isInputEnabled = value;
-                lock(_lock) {
-                    if (value) {
-                        _activeInputs.Add(SelectedInput!.Id);
-                    } else {
-                        _activeInputs.Remove(SelectedInput!.Id);
-                    }
+            _isInputEnabled = value;
+            lock(_lock) {
+                if (value) {
+                    _activeInputs.Add(SelectedInput!.Id);
+                } else {
+                    _activeInputs.Remove(SelectedInput!.Id);
                 }
-                OnPropertyChanged(
-                    new PropertyChangedEventArgs(nameof(IsInputEnabled))
-                );
             }
+            // Always update this property, because it can be set to the same
+            // value by clicking a different item in the list box.
+            OnPropertyChanged(
+                new PropertyChangedEventArgs(nameof(IsInputEnabled))
+            );
         }
     }
 
@@ -70,19 +70,19 @@ public partial class MidiSettingsViewModel : ViewModelBase {
     public bool IsOutputEnabled {
         get => _isOutputEnabled;
         set {
-            if (_isOutputEnabled != value) {
-                _isOutputEnabled = value;
-                lock(_lock) {
-                    if (value) {
-                        _activeOutputs.Add(SelectedOutput!.Id);
-                    } else {
-                        _activeOutputs.Remove(SelectedOutput!.Id);
-                    }
+            _isOutputEnabled = value;
+            lock(_lock) {
+                if (value) {
+                    _activeOutputs.Add(SelectedOutput!.Id);
+                } else {
+                    _activeOutputs.Remove(SelectedOutput!.Id);
                 }
-                OnPropertyChanged(
-                    new PropertyChangedEventArgs(nameof(IsOutputEnabled))
-                );
             }
+            // Always update this property, because it can be set to the same
+            // value by clicking a different item in the list box.
+            OnPropertyChanged(
+                new PropertyChangedEventArgs(nameof(IsOutputEnabled))
+            );
         }
     }
 
@@ -145,6 +145,14 @@ public partial class MidiSettingsViewModel : ViewModelBase {
         };
 
         _ports.Listen();
+    }
+
+    public bool HasActiveInput(string id) {
+        return _activeInputs.Contains(id);
+    }
+
+    public bool HasActiveOutput(string id) {
+        return _activeOutputs.Contains(id);
     }
 
     public void LoadPortSettings() {

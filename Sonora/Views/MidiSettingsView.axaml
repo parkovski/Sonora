@@ -13,6 +13,11 @@
     <Design.DataContext>
         <vm:MidiSettingsViewModel/>
     </Design.DataContext>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.portEnabled">
+            <Setter Property="Foreground" Value="#008844"/>
+        </Style>
+    </UserControl.Styles>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
         <suki:GlassCard Margin="16,16,16,16">
             <suki:GroupBox Header="MIDI Inputs">
@@ -29,6 +34,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <CheckBox
+                        Margin="0,8,0,0"
                         DockPanel.Dock="Bottom"
                         IsEnabled="{Binding SelectedInput, Converter={x:Static ObjectConverters.IsNotNull}}"
                         IsChecked="{Binding IsInputEnabled}">
@@ -52,6 +58,7 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <CheckBox
+                        Margin="0,8,0,0"
                         DockPanel.Dock="Bottom"
                         IsEnabled="{Binding SelectedOutput, Converter={x:Static ObjectConverters.IsNotNull}}"
                         IsChecked="{Binding IsOutputEnabled}">
