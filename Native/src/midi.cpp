@@ -91,9 +91,6 @@ MidiPortInfo::MidiPortInfo(
     }
     break;
   }
-
-  log::trace("Created MIDI port info for {} {} ({}).",
-             direction == MidiDirection::In ? "input" : "output", name, id);
 }
 
 MidiPortInfo::~MidiPortInfo() {
@@ -105,16 +102,28 @@ MidiPortInfo::~MidiPortInfo() {
 libremidi::observer_configuration MidiState::get_observer_config() {
   return {
     .input_added = [this] (const libremidi::input_port &port) {
+      // Hack:
+      if (port.port_name == "(unavailable)") {
+        return;
+      }
+
       std::lock_guard lock{_mutex};
       MidiPortInfo info{port, MidiDirection::In};
+      log::debug("MIDI input added: {} ({})", info.name, info.id);
       _inputs.emplace(info.id, std::make_pair(port, nullptr));
       if (_port_added) {
         _port_added(_receiver, info);
       }
     },
     .input_removed = [this] (const libremidi::input_port &port) {
+      // Hack:
+      if (port.port_name == "(unavailable)") {
+        return;
+      }
+
       std::lock_guard lock{_mutex};
       MidiPortInfo info{port, MidiDirection::In};
+      log::debug("MIDI input removed: {} ({})", info.name, info.id);
       auto it = _inputs.find(info.id);
       if (it != _inputs.end()) {
         _inputs.erase(it);
@@ -124,16 +133,28 @@ libremidi::observer_configuration MidiState::get_observer_config() {
       }
     },
     .output_added = [this] (const libremidi::output_port &port) {
+      // Hack:
+      if (port.port_name == "(unavailable)") {
+        return;
+      }
+
       std::lock_guard lock{_mutex};
       MidiPortInfo info{port, MidiDirection::Out};
+      log::debug("MIDI output added: {} ({})", info.name, info.id);
       _outputs.emplace(info.id, std::make_pair(port, nullptr));
       if (_port_added) {
         _port_added(_receiver, info);
       }
     },
     .output_removed = [this] (const libremidi::output_port &port) {
+      // Hack:
+      if (port.port_name == "(unavailable)") {
+        return;
+      }
+
       std::lock_guard lock{_mutex};
       MidiPortInfo info{port, MidiDirection::Out};
+      log::debug("MIDI output removed: {} ({})", info.name, info.id);
       auto it = _outputs.find(info.id);
       if (it != _outputs.end()) {
         _outputs.erase(it);
