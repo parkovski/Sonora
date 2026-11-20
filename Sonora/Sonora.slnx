@@ -1,0 +1,11 @@
+﻿<Solution>
+  <Project Path="Sonora.Android/Sonora.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Sonora.Browser/Sonora.Browser.csproj" />
+  <Project Path="Sonora.Desktop/Sonora.Desktop.csproj" />
+  <Project Path="Sonora.iOS/Sonora.iOS.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Sonora/Sonora.csproj" />
+</Solution>

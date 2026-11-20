@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Sonora.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:Sonora.Views"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="Sonora.Views.MainWindow"
+        Icon="/Assets/saguaro.ico"
+        Title="Sonora">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" InputGesture="Ctrl+N"/>
+                <MenuItem Header="_Open..." InputGesture="Ctrl+O"/>
+                <MenuItem Header="_Save" InputGesture="Ctrl+S"/>
+                <MenuItem Header="Save _as..."/>
+                <Separator/>
+                <MenuItem Header="E_xit" InputGesture="Alt+F4"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" InputGesture="Ctrl+Z"/>
+                <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
+                <Separator/>
+                <MenuItem Header="Cu_t" InputGesture="Ctrl+X"/>
+                <MenuItem Header="_Copy" InputGesture="Ctrl+C"/>
+                <MenuItem Header="_Paste" InputGesture="Ctrl+V"/>
+            </MenuItem>
+            <MenuItem Header="_Settings">
+                <MenuItem Header="_Project Settings"/>
+                <MenuItem Header="General _Settings" InputGesture="Ctrl+,"/>
+                <MenuItem Header="_Audio Settings"/>
+                <MenuItem Header="_Midi Settings"/>
+                <MenuItem Header="_Customize"/>
+            </MenuItem>
+        </Menu>
+        <views:MainView />
+    </DockPanel>
+</Window>
