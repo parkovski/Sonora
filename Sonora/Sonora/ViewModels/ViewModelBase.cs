@@ -11,7 +11,7 @@ public abstract class ViewModelBase : ObservableObject, IViewToViewModelBridge
 {
     readonly WeakReference<Visual?> _visualRef = new(default);
 
-    Visual? IViewToViewModelBridge.View {
+    public Visual? View {
         get => _visualRef.TryGetTarget(out var target) ? target : default;
         set => _visualRef.SetTarget(value);
     }

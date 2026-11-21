@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="using:Sonora.Views"
+        xmlns:vm="using:Sonora.ViewModels"
+        xmlns:conv="using:Sonora.Converters"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="Sonora.Views.MidiSettingsDialog"
+        x:DataType="vm:MidiSettingsViewModel"
+        Title="MIDI Settings"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        ShowInTaskbar="False">
+
+    <Design.DataContext>
+        <vm:MidiSettingsViewModel/>
+    </Design.DataContext>
+
+    <Window.Resources>
+        <conv:BoolToBrushConverter
+            x:Key="ActiveHighlight"
+            TrueColor="#00aa44"/>
+    </Window.Resources>
+
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+        <StackPanel Orientation="Vertical" Margin="8,8,8,8">
+            <TextBlock Margin="0,0,0,8">MIDI Inputs</TextBlock>
+            <ListBox x:Name="midiInListBox"
+                ItemsSource="{Binding Inputs, Mode=OneWay}"
+                SelectedItem="{Binding SelectedInput}"
+                Width="300"
+                Height="300">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MidiPortActiveInfo">
+                        <TextBlock
+                            Foreground="{Binding Active, Converter={StaticResource ActiveHighlight}}"
+                            Text="{Binding PortInfo.Name}"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <CheckBox
+                IsEnabled="{Binding SelectedInput, Converter={x:Static ObjectConverters.IsNotNull}}"
+                IsChecked="{Binding IsInputEnabled}"
+                Margin="0,8,0,0">
+                Enabled
+            </CheckBox>
+        </StackPanel>
+        <StackPanel Margin="0,8,8,8">
+            <TextBlock Margin="0,0,0,8">MIDI Outputs</TextBlock>
+            <ListBox x:Name="midiOutListBox"
+                ItemsSource="{Binding Outputs, Mode=OneWay}"
+                SelectedItem="{Binding SelectedOutput}"
+                Width="300"
+                Height="300">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MidiPortActiveInfo">
+                        <TextBlock
+                            Foreground="{Binding Active, Converter={StaticResource ActiveHighlight}}"
+                            Text="{Binding PortInfo.Name}"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <CheckBox
+                IsEnabled="{Binding SelectedOutput, Converter={x:Static ObjectConverters.IsNotNull}}"
+                IsChecked="{Binding IsOutputEnabled}"
+                Margin="0,8,0,0">
+                Enabled
+            </CheckBox>
+        </StackPanel>
+    </StackPanel>
+</Window>

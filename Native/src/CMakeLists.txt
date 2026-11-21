@@ -77,30 +77,31 @@ target_link_libraries(sonoradll PRIVATE
   libcuckoo::libcuckoo
 )
 
+# TODO: Add targets for Android/iOS/browser.
 if(NOT DEFINED CMAKE_BUILD_TYPE OR CMAKE_BUILD_TYPE MATCHES "Deb")
-  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Debug/net11.0")
+  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/Debug/net11.0")
     add_custom_command(TARGET sonoradll POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy
       "${CMAKE_BINARY_DIR}/bin/${sonora_native_dll}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Debug/net11.0")
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/Debug/net11.0")
   endif()
-  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/${DOTNET_ARCH}/Debug/net11.0")
+  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/${DOTNET_ARCH}/Debug/net11.0")
     add_custom_command(TARGET sonoradll POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy
       "${CMAKE_BINARY_DIR}/bin/${sonora_native_dll}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/${DOTNET_ARCH}/Debug/net11.0")
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/${DOTNET_ARCH}/Debug/net11.0")
   endif()
 elseif(CMAKE_BUILD_TYPE MATCHES "Rel")
-  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Release/net11.0")
+  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/Release/net11.0")
     add_custom_command(TARGET sonoradll POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy
       "${CMAKE_BINARY_DIR}/bin/${sonora_native_dll}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/Release/net11.0")
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/Release/net11.0")
   endif()
-  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/${DOTNET_ARCH}/Release/net11.0")
+  if(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/${DOTNET_ARCH}/Release/net11.0")
     add_custom_command(TARGET sonoradll POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy
       "${CMAKE_BINARY_DIR}/bin/${sonora_native_dll}"
-      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/bin/${DOTNET_ARCH}/Release/net11.0")
+      "${CMAKE_CURRENT_SOURCE_DIR}/../../Sonora/Sonora.Desktop/bin/${DOTNET_ARCH}/Release/net11.0")
   endif()
 endif()

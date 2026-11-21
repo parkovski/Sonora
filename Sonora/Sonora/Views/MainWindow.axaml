@@ -1,36 +1,84 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:Sonora.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="using:Sonora.Views"
+        xmlns:vm="using:Sonora.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Sonora.Views.MainWindow"
-        Icon="/Assets/saguaro.ico"
+        x:DataType="vm:MainViewModel"
+        Icon="avares://Sonora/Assets/saguaro.ico"
         Title="Sonora">
+
+    <Design.DataContext>
+        <vm:MainViewModel/>
+    </Design.DataContext>
+
+    <Window.KeyBindings>
+        <!--
+        <KeyBinding Gesture="{OnPlatform Ctrl+N, macOS=Cmd+N}"
+            Command="{Binding NewCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+O, macOS=Cmd+O}"
+            Command="{Binding OpenCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+S, macOS=Cmd+S}"
+            Command="{Binding SaveCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Alt+F4, macOS=Cmd+Q}"
+            Command="{Binding ExitCommand}"/>
+
+        <KeyBinding Gesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}"
+            Command="{Binding UndoCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+Y, macOS=Shift+Cmd+Z}"
+            Command="{Binding RedoCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+X, macOS=Cmd+X}"
+            Command="{Binding CutCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+C, macOS=Cmd+C}"
+            Command="{Binding CopyCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+V, macOS=Cmd+V}"
+            Command="{Binding PasteCommand}"/>
+
+        <KeyBinding Gesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"
+            Command="{Binding ProjectSettingsCommand}"/>
+        <KeyBinding Gesture="{OnPlatform Ctrl+\,, macOS=Cmd+\,}"
+            Command="{Binding GeneralSettingsCommand}"/>
+        -->
+    </Window.KeyBindings>
+
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
-                <MenuItem Header="_New" InputGesture="Ctrl+N"/>
-                <MenuItem Header="_Open..." InputGesture="Ctrl+O"/>
-                <MenuItem Header="_Save" InputGesture="Ctrl+S"/>
+                <MenuItem Header="_New"
+                    InputGesture="{OnPlatform Ctrl+N, macOS=Cmd+N}"/>
+                <MenuItem Header="_Open..."
+                    InputGesture="{OnPlatform Ctrl+O, macOS=Cmd+O}"/>
+                <MenuItem Header="_Save"
+                    InputGesture="{OnPlatform Ctrl+S, macOS=Cmd+S}"/>
                 <MenuItem Header="Save _as..."/>
                 <Separator/>
-                <MenuItem Header="E_xit" InputGesture="Alt+F4"/>
+                <MenuItem Header="{OnPlatform E_xit, macOS=_Quit}"
+                    InputGesture="{OnPlatform Alt+F4, macOS=Cmd+Q}"/>
             </MenuItem>
             <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" InputGesture="Ctrl+Z"/>
-                <MenuItem Header="_Redo" InputGesture="Ctrl+Y"/>
+                <MenuItem Header="_Undo"
+                    InputGesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}"/>
+                <MenuItem Header="_Redo"
+                    InputGesture="{OnPlatform Ctrl+Y, macOS=Shift+Cmd+Z}"/>
                 <Separator/>
-                <MenuItem Header="Cu_t" InputGesture="Ctrl+X"/>
-                <MenuItem Header="_Copy" InputGesture="Ctrl+C"/>
-                <MenuItem Header="_Paste" InputGesture="Ctrl+V"/>
+                <MenuItem Header="Cu_t"
+                    InputGesture="{OnPlatform Ctrl+X, macOS=Cmd+X}"/>
+                <MenuItem Header="_Copy"
+                    InputGesture="{OnPlatform Ctrl+C, macOS=Cmd+C}"/>
+                <MenuItem Header="_Paste"
+                    InputGesture="{OnPlatform Ctrl+V, macOS=Cmd+V}"/>
             </MenuItem>
             <MenuItem Header="_Settings">
-                <MenuItem Header="_Project Settings"/>
-                <MenuItem Header="General _Settings" InputGesture="Ctrl+,"/>
+                <MenuItem Header="_Project Settings"
+                    InputGesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"/>
+                <MenuItem Header="General _Settings"
+                    InputGesture="{OnPlatform Ctrl+\,, macOS=Cmd+\,}"/>
                 <MenuItem Header="_Audio Settings"/>
-                <MenuItem Header="_Midi Settings"/>
+                <MenuItem Header="_Midi Settings"
+                    Command="{Binding MidiSettingsCommand}"/>
+                <MenuItem Header="P_lugin Settings"/>
                 <MenuItem Header="_Customize"/>
             </MenuItem>
         </Menu>

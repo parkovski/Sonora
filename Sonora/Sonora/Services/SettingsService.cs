@@ -26,6 +26,7 @@ public static class SettingsService {
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "Sonora"
     );
+
     private static readonly string SettingsFilePath = Path.Combine(
         SettingsFolder,
         "settings.json"
