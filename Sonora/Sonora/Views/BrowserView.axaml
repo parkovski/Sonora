@@ -15,15 +15,43 @@
     <Control.Resources>
         <conv:PathToFileNameConverter x:Key="FileNameConverter"/>
         <conv:PathToWaveConverter x:Key="WaveConverter"/>
+
+        <StreamGeometry x:Key="ellipsisIcon">
+            m 2,6 a 0.5,0.5 0 1 0 1,0 0.5,0.5 0 1 0 -1,0
+            m 3.5,0 a 0.5,0.5 0 1 0 1,0 0.5,0.5 0 1 0 -1,0
+            M 9,6 A 0.5,0.5 0 1 0 10,6 0.5,0.5 0 1 0 9,6
+        </StreamGeometry>
+        <StreamGeometry x:Key="minusIcon">
+            M2.5 6L9.5 6
+        </StreamGeometry>
+        <StreamGeometry x:Key="xIcon">
+            M9 3l-6 6
+            M3 3l6 6
+        </StreamGeometry>
     </Control.Resources>
 
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="4,4,0,0">
-                <Button Margin="0,0,4,0" Content="..."
-                    Command="{Binding ChooseDirectoryCommand}"/>
-                <Button Content="_"/>
-                <Button Content="X"/>
+                <Button Width="24" Height="24" Margin="0,0,2,0"
+                    Command="{Binding ChooseDirectoryCommand}">
+                    <Path Stroke="{DynamicResource TextControlForeground}"
+                        StrokeThickness="1"
+                        Data="{StaticResource ellipsisIcon}"
+                        Width="12" Height="12"/>
+                </Button>
+                <Button Width="24" Height="24">
+                    <Path Stroke="{DynamicResource TextControlForeground}"
+                        StrokeThickness="1"
+                        Data="{StaticResource minusIcon}"
+                        Width="12" Height="12"/>
+                </Button>
+                <Button Width="24" Height="24">
+                    <Path Stroke="{DynamicResource TextControlForeground}"
+                        StrokeThickness="1"
+                        Data="{StaticResource xIcon}"
+                        Width="12" Height="12"/>
+                </Button>
             </StackPanel>
             <ScrollViewer VerticalScrollBarVisibility="Disabled"
                 HorizontalScrollBarVisibility="Auto">
