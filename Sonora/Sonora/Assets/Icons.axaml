@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StreamGeometry x:Key="ellipsisIcon">
+        m 2,6 a 0.5,0.5 0 1 0 1,0 0.5,0.5 0 1 0 -1,0
+        m 3.5,0 a 0.5,0.5 0 1 0 1,0 0.5,0.5 0 1 0 -1,0
+        M 9,6 A 0.5,0.5 0 1 0 10,6 0.5,0.5 0 1 0 9,6
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="popOutIcon">
+        M5.5 2.5h-3a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1 -1v-3
+        M1.5 6.5h3a1 1 0 0 1 1 1v3
+        M8 1.5h2.5v2.5
+        M10.5 1.5l-3 3
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="popInIcon">
+         M4 3h-1.5a1 1 0 0 0 -1 1v5.5a1 1 0 0 0 1 1h5.5a1 1 0 0 0 1 -1v-1.6785
+         M6.5 2.5a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-2
+         M6.75 5.25l-2.25 2.25
+         M4 5.5v2.5h2.5
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="minusIcon">
+        M2.5 6L9.5 6
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="xIcon">
+        M9 3l-6 6
+        M3 3l6 6
+    </StreamGeometry>
+
+</ResourceDictionary>
