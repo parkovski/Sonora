@@ -20,7 +20,7 @@
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="4,4,0,0">
-                <Button Margin="0,0,2,0" Content="..."
+                <Button Margin="0,0,4,0" Content="..."
                     Command="{Binding ChooseDirectoryCommand}"/>
                 <Button Content="_"/>
                 <Button Content="X"/>
@@ -43,7 +43,8 @@
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Vertical"
-                        Background="Transparent">
+                        Background="Transparent"
+                        PointerPressed="OnPointerPressed">
                         <ctrl:WaveControl Width="120" Height="80"
                             Wave="{Binding, Converter={StaticResource WaveConverter}}"/>
                         <TextBlock TextWrapping="Wrap"

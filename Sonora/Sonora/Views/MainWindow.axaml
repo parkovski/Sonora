@@ -142,7 +142,7 @@
                 <RowDefinition Height="200" MinHeight="100"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300" MinWidth="100"/>
+                <ColumnDefinition Width="300" MinWidth="124"/>
                 <ColumnDefinition Width="4"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
