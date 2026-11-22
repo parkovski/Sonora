@@ -36,7 +36,7 @@ public partial class App : Application {
                 SettingsService.Save(Settings);
             };
 
-            desktop.MainWindow = InitView<MainWindow, MainViewModel>(new());
+            desktop.MainWindow = InitView<MainWindow, MainWindowViewModel>(new());
         } else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime) {
             singleViewFactoryApplicationLifetime.MainViewFactory = () => {
                 return InitView<MainView, MainViewModel>(new());

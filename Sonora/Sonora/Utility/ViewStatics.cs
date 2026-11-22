@@ -12,4 +12,12 @@ public static class ViewStatics {
         view.DataContext = viewModel;
         return view;
     }
+
+    public static void InitView<V, VM>(V view, VM viewModel)
+        where V : Visual
+        where VM : ViewModelBase
+    {
+        viewModel.View = view;
+        view.DataContext = viewModel;
+    }
 }
