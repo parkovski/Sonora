@@ -1,5 +1,7 @@
 global using Avalonia;
 global using System;
+global using Sonora.Utility;
+global using static Sonora.Utility.ViewStatics;
 
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -7,7 +9,6 @@ using AvaDevTools;
 using Sonora.ViewModels;
 using Sonora.Views;
 using Sonora.Services;
-using Sonora.Utility;
 
 namespace Sonora;
 
@@ -35,23 +36,13 @@ public partial class App : Application {
                 SettingsService.Save(Settings);
             };
 
-            desktop.MainWindow = new MainWindow();
-            desktop.MainWindow.DataContext = new MainViewModel() {
-                View = desktop.MainWindow
-            };
+            desktop.MainWindow = InitView<MainWindow, MainViewModel>(new());
         } else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime) {
             singleViewFactoryApplicationLifetime.MainViewFactory = () => {
-                var view = new MainView();
-                view.DataContext = new MainViewModel() {
-                    View = view
-                };
-                return view;
+                return InitView<MainView, MainViewModel>(new());
             };
         } else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform) {
-            singleViewPlatform.MainView = new MainView();
-            singleViewPlatform.MainView.DataContext = new MainViewModel() {
-                View = singleViewPlatform.MainView
-            };
+            singleViewPlatform.MainView = InitView<MainView, MainViewModel>(new());
         }
 
         base.OnFrameworkInitializationCompleted();

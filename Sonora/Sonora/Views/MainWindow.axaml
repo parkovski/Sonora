@@ -4,18 +4,19 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="using:Sonora.Views"
         xmlns:vm="using:Sonora.ViewModels"
+        xmlns:ctrl="using:Sonora.Controls"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Sonora.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="avares://Sonora/Assets/saguaro.ico"
-        Title="Sonora">
+        Title="Sonora"
+        Width="1024" Height="600">
 
     <Design.DataContext>
         <vm:MainViewModel/>
     </Design.DataContext>
 
     <Window.KeyBindings>
-        <!--
         <KeyBinding Gesture="{OnPlatform Ctrl+N, macOS=Cmd+N}"
             Command="{Binding NewCommand}"/>
         <KeyBinding Gesture="{OnPlatform Ctrl+O, macOS=Cmd+O}"
@@ -36,52 +37,120 @@
         <KeyBinding Gesture="{OnPlatform Ctrl+V, macOS=Cmd+V}"
             Command="{Binding PasteCommand}"/>
 
+        <KeyBinding Gesture="F5" Command="{Binding ViewPlaylistCommand}"/>
+        <KeyBinding Gesture="F6" Command="{Binding ViewPianoRollCommand}"/>
+        <KeyBinding Gesture="F7" Command="{Binding ViewMixerCommand}"/>
+        <KeyBinding Gesture="F8" Command="{Binding ViewBrowserCommand}"/>
+
         <KeyBinding Gesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"
             Command="{Binding ProjectSettingsCommand}"/>
         <KeyBinding Gesture="{OnPlatform Ctrl+\,, macOS=Cmd+\,}"
             Command="{Binding GeneralSettingsCommand}"/>
-        -->
     </Window.KeyBindings>
 
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
                 <MenuItem Header="_New"
-                    InputGesture="{OnPlatform Ctrl+N, macOS=Cmd+N}"/>
+                    InputGesture="{OnPlatform Ctrl+N, macOS=Cmd+N}"
+                    Command="{Binding NewCommand}"/>
                 <MenuItem Header="_Open..."
-                    InputGesture="{OnPlatform Ctrl+O, macOS=Cmd+O}"/>
+                    InputGesture="{OnPlatform Ctrl+O, macOS=Cmd+O}"
+                    Command="{Binding OpenCommand}"/>
                 <MenuItem Header="_Save"
-                    InputGesture="{OnPlatform Ctrl+S, macOS=Cmd+S}"/>
-                <MenuItem Header="Save _as..."/>
+                    InputGesture="{OnPlatform Ctrl+S, macOS=Cmd+S}"
+                    Command="{Binding SaveCommand}"/>
+                <MenuItem Header="Save _as..."
+                    Command="{Binding SaveAsCommand}"/>
                 <Separator/>
                 <MenuItem Header="{OnPlatform E_xit, macOS=_Quit}"
-                    InputGesture="{OnPlatform Alt+F4, macOS=Cmd+Q}"/>
+                    InputGesture="{OnPlatform Alt+F4, macOS=Cmd+Q}"
+                    Command="{Binding ExitCommand}"/>
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Undo"
-                    InputGesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}"/>
+                    InputGesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}"
+                    Command="{Binding UndoCommand}"/>
                 <MenuItem Header="_Redo"
-                    InputGesture="{OnPlatform Ctrl+Y, macOS=Shift+Cmd+Z}"/>
+                    InputGesture="{OnPlatform Ctrl+Y, macOS=Shift+Cmd+Z}"
+                    Command="{Binding RedoCommand}"/>
                 <Separator/>
                 <MenuItem Header="Cu_t"
-                    InputGesture="{OnPlatform Ctrl+X, macOS=Cmd+X}"/>
+                    InputGesture="{OnPlatform Ctrl+X, macOS=Cmd+X}"
+                    Command="{Binding CutCommand}"/>
                 <MenuItem Header="_Copy"
-                    InputGesture="{OnPlatform Ctrl+C, macOS=Cmd+C}"/>
+                    InputGesture="{OnPlatform Ctrl+C, macOS=Cmd+C}"
+                    Command="{Binding CopyCommand}"/>
                 <MenuItem Header="_Paste"
-                    InputGesture="{OnPlatform Ctrl+V, macOS=Cmd+V}"/>
+                    InputGesture="{OnPlatform Ctrl+V, macOS=Cmd+V}"
+                    Command="{Binding PasteCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Playlist"
+                    InputGesture="F5"
+                    Command="{Binding ViewPlaylistCommand}"/>
+                <MenuItem Header="Piano _roll"
+                    InputGesture="F6"
+                    Command="{Binding ViewPianoRollCommand}"/>
+                <MenuItem Header="_Mixer"
+                    InputGesture="F7"
+                    Command="{Binding ViewMixerCommand}">
+                    <MenuItem.Icon>
+                        <CheckBox
+                            IsChecked="True"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Browser"
+                    InputGesture="F8"
+                    Command="{Binding ViewBrowserCommand}">
+                    <MenuItem.Icon>
+                        <CheckBox
+                            IsChecked="True"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
             </MenuItem>
             <MenuItem Header="_Settings">
-                <MenuItem Header="_Project Settings"
-                    InputGesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"/>
-                <MenuItem Header="General _Settings"
-                    InputGesture="{OnPlatform Ctrl+\,, macOS=Cmd+\,}"/>
-                <MenuItem Header="_Audio Settings"/>
-                <MenuItem Header="_Midi Settings"
+                <MenuItem Header="_Project settings"
+                    InputGesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"
+                    Command="{Binding ProjectSettingsCommand}"/>
+                <MenuItem Header="General _settings"
+                    InputGesture="{OnPlatform Ctrl+\,, macOS=Cmd+\,}"
+                    Command="{Binding GeneralSettingsCommand}"/>
+                <MenuItem Header="_Audio settings"
+                    Command="{Binding AudioSettingsCommand}"/>
+                <MenuItem Header="_Midi settings"
                     Command="{Binding MidiSettingsCommand}"/>
-                <MenuItem Header="P_lugin Settings"/>
-                <MenuItem Header="_Customize"/>
+                <MenuItem Header="P_lugin settings"
+                    Command="{Binding PluginSettingsCommand}"/>
+                <MenuItem Header="_Customize"
+                    Command="{Binding CustomizeCommand}"/>
             </MenuItem>
         </Menu>
-        <views:MainView />
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="200"/>
+                <RowDefinition Height="4"/>
+                <RowDefinition Height="200" MinHeight="100"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" MinWidth="30"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <views:BrowserView Grid.Row="0" Grid.Column="0"/>
+            <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns"/>
+            <ctrl:Playlist Grid.Row="0" Grid.Column="2"/>
+            <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows"/>
+            <views:MixerView Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"/>
+        </Grid>
     </DockPanel>
 </Window>
