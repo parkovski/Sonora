@@ -7,6 +7,21 @@ namespace Sonora.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
+    public BrowserViewModel Browser { get; init; }
+
+    public PlaylistViewModel Playlist { get; init; }
+
+    public PianoRollViewModel PianoRoll { get; init; }
+
+    public MixerViewModel Mixer { get; init; }
+
+    public MainWindowViewModel() {
+        Browser = new();
+        Playlist = new();
+        PianoRoll = new();
+        Mixer = new();
+    }
+
 #region File menu
     [RelayCommand]
     private void New() {

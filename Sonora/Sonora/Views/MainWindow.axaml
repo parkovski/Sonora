@@ -145,11 +145,14 @@
                 <ColumnDefinition Width="4"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <views:BrowserView x:Name="browser" Grid.Row="0" Grid.Column="0"/>
+            <views:BrowserView x:Name="browser" Grid.Row="0" Grid.Column="0"
+                DataContext="{Binding Browser}"/>
             <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns"/>
-            <views:PlaylistView x:Name="playlist" Grid.Row="0" Grid.Column="2"/>
+            <views:PlaylistView x:Name="playlist" Grid.Row="0" Grid.Column="2"
+                DataContext="{Binding Playlist}"/>
             <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows"/>
-            <views:MixerView x:Name="mixer" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"/>
+            <views:MixerView x:Name="mixer" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+                DataContext="{Binding Mixer}"/>
         </Grid>
     </DockPanel>
 </Window>

@@ -7,6 +7,12 @@ public partial class MainWindow : Window {
     public MainWindow() {
         InitializeComponent();
 
-        InitView<BrowserView, BrowserViewModel>(browser, new());
+        this.Opened += (s, e) => {
+            var vm = (MainWindowViewModel)DataContext!;
+            InitView<BrowserView, BrowserViewModel>(browser, vm.Browser);
+            InitView<PlaylistView, PlaylistViewModel>(playlist, vm.Playlist);
+            //InitView<PianoRollView, PianoRollViewModel>(pianoRoll, vm.PianoRoll);
+            InitView<MixerView, MixerViewModel>(mixer, vm.Mixer);
+        };
     }
 }

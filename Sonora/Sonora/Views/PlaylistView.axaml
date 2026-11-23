@@ -13,10 +13,21 @@
 
     <DockPanel>
         <ContentControl DockPanel.Dock="Top" Height="24" Background="Red"/>
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-            <ContentControl Width="140" Background="Yellow"/>
-            <ContentControl Width="100" Background="Orange"/>
-        </StackPanel>
-        <ctrl:Playlist x:Name="playlist"/>
+        <DockPanel>
+            <ContentControl DockPanel.Dock="Top" Height="72" Background="Brown"/>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <ListBox x:Name="patterns" Width="140"
+                    ItemsSource="{Binding Patterns}"/>
+                <ContentControl Width="100" Background="Orange"/>
+            </StackPanel>
+        </DockPanel>
+        <DockPanel>
+            <ContentControl DockPanel.Dock="Top" Height="24" Background="Teal"/>
+            <ContentControl DockPanel.Dock="Right" Width="24" Background="Teal"/>
+            <DockPanel>
+                <ContentControl DockPanel.Dock="Top" Height="48" Background="Chocolate"/>
+                <ctrl:Playlist x:Name="playlist"/>
+            </DockPanel>
+        </DockPanel>
     </DockPanel>
 </UserControl>
