@@ -38,8 +38,10 @@
 
         <KeyBinding Gesture="F5" Command="{Binding ViewPlaylistCommand}"/>
         <KeyBinding Gesture="F6" Command="{Binding ViewPianoRollCommand}"/>
-        <KeyBinding Gesture="F7" Command="{Binding ViewMixerCommand}"/>
-        <KeyBinding Gesture="F8" Command="{Binding ViewBrowserCommand}"/>
+        <KeyBinding Gesture="F7" Command="{Binding ViewAutomationEditorCommand}"/>
+        <KeyBinding Gesture="F8" Command="{Binding ViewAudioEditorCommand}"/>
+        <KeyBinding Gesture="F9" Command="{Binding ViewMixerCommand}"/>
+        <KeyBinding Gesture="F10" Command="{Binding ViewBrowserCommand}"/>
 
         <KeyBinding Gesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"
             Command="{Binding ProjectSettingsCommand}"/>
@@ -66,6 +68,7 @@
                     InputGesture="{OnPlatform Alt+F4, macOS=Cmd+Q}"
                     Command="{Binding ExitCommand}"/>
             </MenuItem>
+
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Undo"
                     InputGesture="{OnPlatform Ctrl+Z, macOS=Cmd+Z}"
@@ -84,15 +87,63 @@
                     InputGesture="{OnPlatform Ctrl+V, macOS=Cmd+V}"
                     Command="{Binding PasteCommand}"/>
             </MenuItem>
+
             <MenuItem Header="_View">
                 <MenuItem Header="_Playlist"
                     InputGesture="F5"
-                    Command="{Binding ViewPlaylistCommand}"/>
+                    Command="{Binding ViewPlaylistCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            GroupName="mainViewMenuGroup"
+                            IsChecked="True"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="Piano _roll"
                     InputGesture="F6"
-                    Command="{Binding ViewPianoRollCommand}"/>
-                <MenuItem Header="_Mixer"
+                    Command="{Binding ViewPianoRollCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            GroupName="mainViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Au_tomation editor"
                     InputGesture="F7"
+                    Command="{Binding ViewAutomationEditorCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            GroupName="mainViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Audio editor"
+                    InputGesture="F8"
+                    Command="{Binding ViewAudioEditorCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            GroupName="mainViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="_Mixer"
+                    InputGesture="F9"
                     Command="{Binding ViewMixerCommand}">
                     <MenuItem.Icon>
                         <CheckBox
@@ -104,7 +155,7 @@
                     </MenuItem.Icon>
                 </MenuItem>
                 <MenuItem Header="_Browser"
-                    InputGesture="F8"
+                    InputGesture="F10"
                     Command="{Binding ViewBrowserCommand}">
                     <MenuItem.Icon>
                         <CheckBox
@@ -116,6 +167,7 @@
                     </MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
+
             <MenuItem Header="_Settings">
                 <MenuItem Header="_Project settings"
                     InputGesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"
@@ -125,7 +177,7 @@
                     Command="{Binding GeneralSettingsCommand}"/>
                 <MenuItem Header="_Audio settings"
                     Command="{Binding AudioSettingsCommand}"/>
-                <MenuItem Header="_Midi settings"
+                <MenuItem Header="_MIDI settings"
                     Command="{Binding MidiSettingsCommand}"/>
                 <MenuItem Header="P_lugin settings"
                     Command="{Binding PluginSettingsCommand}"/>

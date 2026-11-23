@@ -76,6 +76,14 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void ViewAutomationEditor() {
+    }
+
+    [RelayCommand]
+    private void ViewAudioEditor() {
+    }
+
+    [RelayCommand]
     private void ViewMixer() {
     }
 
