@@ -10,4 +10,5 @@
     <Design.DataContext>
         <vm:MixerViewModel />
     </Design.DataContext>
+    <ContentControl Background="Blue"/>
 </UserControl>

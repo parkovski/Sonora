@@ -4,7 +4,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:views="using:Sonora.Views"
         xmlns:vm="using:Sonora.ViewModels"
-        xmlns:ctrl="using:Sonora.Controls"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Sonora.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -142,13 +141,13 @@
                 <RowDefinition Height="200" MinHeight="100"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300" MinWidth="124"/>
+                <ColumnDefinition Width="300" MinWidth="140"/>
                 <ColumnDefinition Width="4"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <views:BrowserView x:Name="browser" Grid.Row="0" Grid.Column="0"/>
             <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns"/>
-            <ctrl:Playlist x:Name="playlist" Grid.Row="0" Grid.Column="2"/>
+            <views:PlaylistView x:Name="playlist" Grid.Row="0" Grid.Column="2"/>
             <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows"/>
             <views:MixerView x:Name="mixer" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"/>
         </Grid>

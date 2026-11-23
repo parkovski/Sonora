@@ -9,6 +9,6 @@ public partial class Playlist : Control {
 
     public override void Render(DrawingContext context) {
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        context.DrawRectangle(Brushes.Green, new Pen(Brushes.Blue), rc);
+        context.DrawRectangle(Brushes.Green, null, rc);
     }
 }

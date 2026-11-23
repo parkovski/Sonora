@@ -5,7 +5,7 @@
              xmlns:ctrl="using:Sonora.Controls"
              xmlns:vm="using:Sonora.ViewModels"
              xmlns:conv="using:Sonora.Converters"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="450"
              x:Class="Sonora.Views.BrowserView"
              x:DataType="vm:BrowserViewModel">
     <Design.DataContext>
