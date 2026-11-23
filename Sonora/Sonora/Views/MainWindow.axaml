@@ -148,8 +148,10 @@
             <views:BrowserView x:Name="browser" Grid.Row="0" Grid.Column="0"
                 DataContext="{Binding Browser}"/>
             <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns"/>
-            <views:PlaylistView x:Name="playlist" Grid.Row="0" Grid.Column="2"
-                DataContext="{Binding Playlist}"/>
+            <DockPanel Grid.Row="0" Grid.Column="2">
+                <ContentControl DockPanel.Dock="Top" Height="24" Background="Red"/>
+                <views:PlaylistView x:Name="playlist" DataContext="{Binding Playlist}"/>
+            </DockPanel>
             <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows"/>
             <views:MixerView x:Name="mixer" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
                 DataContext="{Binding Mixer}"/>

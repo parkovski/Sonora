@@ -12,13 +12,18 @@
     </Design.DataContext>
 
     <DockPanel>
-        <ContentControl DockPanel.Dock="Top" Height="24" Background="Red"/>
-        <DockPanel>
+        <DockPanel DockPanel.Dock="Left">
             <ContentControl DockPanel.Dock="Top" Height="72" Background="Brown"/>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                 <ListBox x:Name="patterns" Width="140"
-                    ItemsSource="{Binding Patterns}"/>
-                <ContentControl Width="100" Background="Orange"/>
+                    ItemsSource="{Binding SelectedTrack.Patterns}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <ctrl:TrackList Width="100"/>
             </StackPanel>
         </DockPanel>
         <DockPanel>
