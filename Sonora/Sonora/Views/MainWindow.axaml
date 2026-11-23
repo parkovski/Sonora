@@ -149,7 +149,8 @@
                 DataContext="{Binding Browser}"/>
             <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns"/>
             <DockPanel Grid.Row="0" Grid.Column="2">
-                <ContentControl DockPanel.Dock="Top" Height="24" Background="Red"/>
+                <views:WorkspaceToolbarView x:Name="workspaceToolbar"
+                    DockPanel.Dock="Top"/>
                 <views:PlaylistView x:Name="playlist" DataContext="{Binding Playlist}"/>
             </DockPanel>
             <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows"/>
