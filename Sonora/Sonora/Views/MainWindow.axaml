@@ -66,6 +66,10 @@
                     Command="{Binding SaveCommand}"/>
                 <MenuItem Header="Save _as..."
                     Command="{Binding SaveAsCommand}"/>
+                <MenuItem Header="_Merge..."
+                    Command="{Binding MergeCommand}"/>
+                <MenuItem Header="_Export..."
+                    Command="{Binding ExportCommand}"/>
                 <Separator/>
                 <MenuItem Header="{OnPlatform E_xit, macOS=_Quit}"
                     InputGesture="{OnPlatform Alt+F4, macOS=Cmd+Q}"

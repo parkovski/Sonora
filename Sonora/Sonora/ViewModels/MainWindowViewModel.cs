@@ -41,6 +41,14 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void Merge() {
+    }
+
+    [RelayCommand]
+    private void Export() {
+    }
+
+    [RelayCommand]
     private void Exit() {
         if (Application.Current!.ApplicationLifetime is ClassicDesktopStyleApplicationLifetime lifetime) {
             // Use TryShutdown instead of Shutdown. When calling Shutdown, I
