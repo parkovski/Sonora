@@ -60,7 +60,7 @@
                         </Button>
                     </Grid>
                     <ListBox x:Name="patterns" Width="140"
-                        ItemsSource="{Binding SelectedTrack.Patterns}">
+                        ItemsSource="{Binding SelectedTrack?.Patterns}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Name}"/>
@@ -68,20 +68,29 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-                <ctrl:TrackList Width="100"/>
+                <ctrl:TrackList x:Name="tracklist"
+                    ViewModel="{Binding}"
+                    Width="100"/>
             </StackPanel>
         </DockPanel>
         <DockPanel>
             <DockPanel DockPanel.Dock="Top">
-                <ContentControl DockPanel.Dock="Right" Width="24" Height="24"
-                    Background="Indigo"/>
-                <ContentControl Height="24" Background="Teal"/>
+                <ctrl:ScrollSizer x:Name="sizer"
+                    DockPanel.Dock="Right"
+                    Width="24" Height="24"/>
+                <ctrl:Scrollbar x:Name="hscroll"
+                    Orientation="Horizontal"
+                    Magic="True"
+                    Height="24"/>
             </DockPanel>
-            <ContentControl DockPanel.Dock="Right" Width="24" Background="Teal"/>
+            <ctrl:Scrollbar x:Name="vscroll"
+                DockPanel.Dock="Right"
+                Orientation="Vertical"
+                Width="24"/>
             <DockPanel>
                 <ContentControl DockPanel.Dock="Top" Height="48"
                     Background="Chocolate"/>
-                <ctrl:Playlist x:Name="playlist"/>
+                <ctrl:Playlist x:Name="playlist" ViewModel="{Binding}"/>
             </DockPanel>
         </DockPanel>
     </DockPanel>

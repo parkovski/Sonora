@@ -35,10 +35,29 @@
         M2.5 6l7 0
     </StreamGeometry>
 
+    <!-- This one is 24x24. I've tried to reduce most of these to 12x12 but
+        there's just too much here so I'm just using transforms with this
+        icon. -->
     <StreamGeometry x:Key="duplicateIcon">
         M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667v-8.666
         M11 14h6
         M14 11v6
         M4.012 16.737a2 2 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="chevronLeftIcon">
+        M15 6l-6 6l6 6
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="chevronRightIcon">
+        M9 6l6 6l-6 6
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="chevronDownIcon">
+        M6 9l6 6l6 -6
+    </StreamGeometry>
+
+    <StreamGeometry x:Key="chevronUpIcon">
+        M6 15l6 -6l6 6
     </StreamGeometry>
 </ResourceDictionary>

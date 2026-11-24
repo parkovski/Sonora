@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Sonora.Views;
 using Sonora.Services;
 
@@ -41,6 +42,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand]
     private void Exit() {
+        if (Application.Current!.ApplicationLifetime is ClassicDesktopStyleApplicationLifetime lifetime) {
+            // Use TryShutdown instead of Shutdown. When calling Shutdown, I
+            // didn't get a notification to save settings first.
+            lifetime.TryShutdown(0);
+        }
     }
 #endregion
 

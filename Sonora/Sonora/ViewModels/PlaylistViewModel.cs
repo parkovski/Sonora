@@ -12,9 +12,20 @@ public class PlaylistViewModel : ViewModelBase {
         new(new(TrackKind.Audio, 4)),
     };
 
-    public TrackViewModel SelectedTrack { get; set; }
+    private int _selectedIndex = -1;
+    public int SelectedIndex {
+        get => _selectedIndex;
+        set {
+            _selectedIndex = value;
+            this.OnPropertyChanged(nameof(SelectedIndex));
+            this.OnPropertyChanged(nameof(SelectedTrack));
+        }
+    }
+
+    public TrackViewModel? SelectedTrack =>
+        SelectedIndex == -1 ? null : Tracks[SelectedIndex];
 
     public PlaylistViewModel() {
-        SelectedTrack = Tracks[0];
+        SelectedIndex = 1;
     }
 }
