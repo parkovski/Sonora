@@ -121,9 +121,18 @@ public class TrackList : Control {
     }
 
     public TrackList() {
-        Application.Current!.ActualThemeVariantChanged += (s, e) => {
-            this.InvalidateVisual();
-        };
+    }
+
+    private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        this.InvalidateVisual();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        Application.Current!.ActualThemeVariantChanged += OnThemeVariantChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+        Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {

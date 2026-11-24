@@ -48,9 +48,18 @@ public partial class Playlist : Control {
     }
 
     public Playlist() {
-        Application.Current!.ActualThemeVariantChanged += (s, e) => {
-            this.InvalidateVisual();
-        };
+    }
+
+    private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        this.InvalidateVisual();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        Application.Current!.ActualThemeVariantChanged += OnThemeVariantChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+        Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
     }
 
     public override void Render(DrawingContext context) {
