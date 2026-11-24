@@ -76,7 +76,16 @@ public class TrackList : Control {
         return (IBrush)sep!;
     }
 
+    static TrackList() {
+        AffectsRender<TrackList>(BackgroundProperty);
+        AffectsRender<TrackList>(ForegroundProperty);
+        AffectsRender<TrackList>(SeparatorBrushProperty);
+    }
+
     public TrackList() {
+        Application.Current!.ActualThemeVariantChanged += (s, e) => {
+            this.InvalidateVisual();
+        };
     }
 
     public override void Render(DrawingContext context) {
@@ -100,14 +109,30 @@ public class TrackList : Control {
             context.DrawText(text, new(4, (i * DefaultTrackHeight) + 4));
             context.DrawLine(
                 pen,
-                new(0, (i + 1) * DefaultTrackHeight),
+                new(0.5, (i + 1) * DefaultTrackHeight),
                 new(Bounds.Width, (i + 1) * DefaultTrackHeight)
             );
             context.DrawLine(
                 pen,
-                new(0, i * DefaultTrackHeight),
-                new(0, (i + 1) * DefaultTrackHeight)
+                new(0.5, i * DefaultTrackHeight),
+                new(0.5, (i + 1) * DefaultTrackHeight)
             );
+        }
+
+        Application.Current!.TryGetResource(
+            "plusIcon",
+            Application.Current.ActualThemeVariant,
+            out object? plus
+        );
+        StreamGeometry geom = (StreamGeometry)plus!;
+        var scale = new ScaleTransform(1.5, 1.5);
+        var translate = new TranslateTransform(
+            Bounds.Width / 2 - 9.0,
+            DefaultTrackHeight * 5 + 8.0
+        );
+        using (var state1 = context.PushTransform(translate.Value))
+        using (var state2 = context.PushTransform(scale.Value)) {
+            context.DrawGeometry(foreground, new Pen(foreground), geom);
         }
     }
 }

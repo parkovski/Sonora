@@ -11,29 +11,76 @@
         <vm:PlaylistViewModel />
     </Design.DataContext>
 
+    <Control.Styles>
+        <Style Selector="Button.noRoundedCorners /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="0"/>
+        </Style>
+    </Control.Styles>
+
+    <Control.Resources>
+        <SolidColorBrush x:Key="transparentBrush" Color="#00000000"/>
+    </Control.Resources>
+
     <DockPanel>
         <DockPanel DockPanel.Dock="Left">
             <ContentControl DockPanel.Dock="Top" Height="72" Background="Brown"/>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                <ListBox x:Name="patterns" Width="140"
-                    ItemsSource="{Binding SelectedTrack.Patterns}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Name}"/>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <DockPanel Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+                    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*">
+                        <Button Grid.Column="0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Background="{StaticResource transparentBrush}"
+                            Classes="noRoundedCorners">
+                            <Path Stroke="{DynamicResource ButtonForeground}"
+                                StrokeThickness="1"
+                                Data="{StaticResource duplicateIcon}"
+                                Width="18" Height="18">
+                                <Path.RenderTransform>
+                                    <ScaleTransform ScaleX="0.75" ScaleY="0.75"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Button>
+                        <Button Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Padding="12,12,0,0"
+                            Background="{StaticResource transparentBrush}"
+                            Classes="noRoundedCorners">
+                            <Path Stroke="{DynamicResource ButtonForeground}"
+                                StrokeThickness="1"
+                                Data="{StaticResource plusIcon}"
+                                Width="18" Height="18">
+                                <Path.RenderTransform>
+                                    <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Button>
+                    </Grid>
+                    <ListBox x:Name="patterns" Width="140"
+                        ItemsSource="{Binding SelectedTrack.Patterns}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
                 <ctrl:TrackList Width="100"/>
             </StackPanel>
         </DockPanel>
         <DockPanel>
             <DockPanel DockPanel.Dock="Top">
-                <ContentControl DockPanel.Dock="Right" Width="24" Height="24" Background="Indigo"/>
+                <ContentControl DockPanel.Dock="Right" Width="24" Height="24"
+                    Background="Indigo"/>
                 <ContentControl Height="24" Background="Teal"/>
             </DockPanel>
             <ContentControl DockPanel.Dock="Right" Width="24" Background="Teal"/>
             <DockPanel>
-                <ContentControl DockPanel.Dock="Top" Height="48" Background="Chocolate"/>
+                <ContentControl DockPanel.Dock="Top" Height="48"
+                    Background="Chocolate"/>
                 <ctrl:Playlist x:Name="playlist"/>
             </DockPanel>
         </DockPanel>

@@ -222,14 +222,18 @@
             </Grid.ColumnDefinitions>
             <views:BrowserView x:Name="browser" Grid.Row="0" Grid.Column="0"
                 DataContext="{Binding Browser}"/>
-            <GridSplitter Grid.Row="0" Grid.Column="1" ResizeDirection="Columns"/>
+            <GridSplitter Grid.Row="0" Grid.Column="1"
+                ResizeDirection="Columns"/>
             <DockPanel Grid.Row="0" Grid.Column="2">
                 <views:WorkspaceToolbarView x:Name="workspaceToolbar"
                     DockPanel.Dock="Top"/>
-                <views:PlaylistView x:Name="playlist" DataContext="{Binding Playlist}"/>
+                <views:PlaylistView x:Name="playlist"
+                    DataContext="{Binding Playlist}"/>
             </DockPanel>
-            <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" ResizeDirection="Rows"/>
-            <views:MixerView x:Name="mixer" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+            <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                ResizeDirection="Rows"/>
+            <views:MixerView x:Name="mixer"
+                Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
                 DataContext="{Binding Mixer}"/>
         </Grid>
     </DockPanel>
