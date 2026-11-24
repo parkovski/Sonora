@@ -127,4 +127,14 @@ public partial class MainWindowViewModel : ViewModelBase
     private void Customize() {
     }
 #endregion
+
+#region Help menu
+    [RelayCommand]
+    private void Help() {
+    }
+
+    [RelayCommand]
+    private void About() {
+    }
+#endregion
 }
