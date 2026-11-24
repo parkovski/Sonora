@@ -30,6 +30,7 @@
             <Button>Piano roll</Button>
             <Button>Automation</Button>
             <Button>Audio</Button>
+            <Button>Community</Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
             <Button Classes="toolbtn">A</Button>

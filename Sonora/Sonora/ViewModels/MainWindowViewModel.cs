@@ -84,6 +84,10 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void ViewCommunity() {
+    }
+
+    [RelayCommand]
     private void ViewMixer() {
     }
 
