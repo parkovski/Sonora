@@ -1,58 +1,13 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 
 namespace Sonora.Controls;
 
 public class ScrollSizer : Control {
-    public static readonly StyledProperty<IBrush?> BackgroundProperty =
-        AvaloniaProperty.Register<ScrollSizer, IBrush?>(
-            nameof(Background),
-            defaultValue: null
-        );
-
-    public IBrush? Background {
-        get => GetValue(BackgroundProperty);
-        set => SetValue(BackgroundProperty, value);
-    }
-
-    public static readonly StyledProperty<IBrush?> ForegroundProperty =
-        AvaloniaProperty.Register<ScrollSizer, IBrush?>(
-            nameof(Foreground),
-            defaultValue: null
-        );
-
-    public IBrush? Foreground {
-        get => GetValue(ForegroundProperty);
-        set => SetValue(ForegroundProperty, value);
-    }
-
-    private IBrush GetBackground() {
-        if (Background is not null) {
-            return Background;
-        }
-        Application.Current!.TryGetResource(
-            "SystemControlBackgroundChromeMediumLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? bg
-        );
-        return (IBrush)bg!;
-    }
-
-    private IBrush GetForeground() {
-        if (Foreground is not null) {
-            return Foreground;
-        }
-        Application.Current!.TryGetResource(
-            "SystemControlHighlightListLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? fg
-        );
-        return (IBrush)fg!;
-    }
+    private bool _pointerOver = false;
 
     static ScrollSizer() {
-        AffectsRender<ScrollSizer>(BackgroundProperty);
-        AffectsRender<ScrollSizer>(ForegroundProperty);
     }
 
     public ScrollSizer() {
@@ -70,11 +25,29 @@ public class ScrollSizer : Control {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
     }
 
-    public override void Render(DrawingContext context) {
-        var area = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        var area2 = new Rect(2, 10, 20, 4);
+    protected override void OnPointerEntered(PointerEventArgs e) {
+        _pointerOver = true;
+        InvalidateVisual();
+    }
 
-        context.DrawRectangle(GetBackground(), null, area);
-        context.DrawRectangle(GetForeground(), null, area2);
+    protected override void OnPointerExited(PointerEventArgs e) {
+        _pointerOver = false;
+        InvalidateVisual();
+    }
+
+    public override void Render(DrawingContext context) {
+        var bgArea = new Rect(0, 0, Bounds.Width, Bounds.Height);
+        var sizerArea = new Rect(2, 10, 20, 4);
+
+        var fg = _pointerOver
+            ? GetResource<IBrush>("ScrollBarThumbFillPointerOver")
+            : GetResource<IBrush>("ScrollBarPanningThumbBackground");
+
+        context.DrawRectangle(
+            GetResource<IBrush>("ScrollBarTrackFill"),
+            null,
+            bgArea
+        );
+        context.DrawRectangle(fg, null, sizerArea);
     }
 }

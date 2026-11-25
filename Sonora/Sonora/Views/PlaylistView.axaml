@@ -78,12 +78,12 @@
                 <ctrl:ScrollSizer x:Name="sizer"
                     DockPanel.Dock="Right"
                     Width="24" Height="24"/>
-                <ctrl:Scrollbar x:Name="hscroll"
+                <ctrl:ScrollBar x:Name="hscroll"
                     Orientation="Horizontal"
                     Magic="True"
                     Height="24"/>
             </DockPanel>
-            <ctrl:Scrollbar x:Name="vscroll"
+            <ctrl:ScrollBar x:Name="vscroll"
                 DockPanel.Dock="Right"
                 Orientation="Vertical"
                 Width="24"/>
