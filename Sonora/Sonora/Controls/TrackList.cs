@@ -2,8 +2,8 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Data;
-using Sonora.ViewModels;
 using Avalonia.Input;
+using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 

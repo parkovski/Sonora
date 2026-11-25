@@ -2,10 +2,24 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Data;
+using Avalonia.Input;
 
 namespace Sonora.Controls;
 
 public class Scrollbar : Control {
+    private enum PointerTarget {
+        None,
+        UpLeftArrow,
+        DownRightArrow,
+        ScrollHandle,
+        ScrollHandleUpLeft,
+        ScrollHandleDownRight,
+        ScrollBodyUpLeft,
+        ScrollBodyDownRight,
+    }
+
+    private PointerTarget _currentTarget = PointerTarget.None;
+
     public static readonly DirectProperty<Scrollbar, Orientation> OrientationProperty =
         AvaloniaProperty.RegisterDirect<Scrollbar, Orientation>(
             nameof(Orientation),
@@ -63,24 +77,18 @@ public class Scrollbar : Control {
         if (Background is not null) {
             return Background;
         }
-        Application.Current!.TryGetResource(
-            "SystemControlBackgroundChromeMediumLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? bg
-        );
-        return (IBrush)bg!;
+        return GetResource<IBrush>("SystemControlBackgroundChromeMediumLowBrush");
     }
 
     private IBrush GetForeground() {
         if (Foreground is not null) {
             return Foreground;
         }
-        Application.Current!.TryGetResource(
-            "TextControlForeground",
-            Application.Current.ActualThemeVariant,
-            out object? fg
-        );
-        return (IBrush)fg!;
+        return GetResource<IBrush>("TextControlForeground");
+    }
+
+    private IBrush GetScrollerBrush() {
+        return GetResource<IBrush>("SystemControlHighlightListLowBrush");
     }
 
     static Scrollbar() {
@@ -103,28 +111,74 @@ public class Scrollbar : Control {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
     }
 
+    protected override void OnPointerMoved(PointerEventArgs e) {
+        var pt = e.GetPosition(relativeTo: this);
+        var oldTarget = _currentTarget;
+        if (Orientation == Orientation.Vertical) {
+            var rcTopArrow = new Rect(0, 0, 24, 24);
+            var rcBottomArrow = new Rect(0, Bounds.Height - 24, 24, 24);
+            var rcScroller = new Rect(0, 24, 24, 24);
+
+            if (rcTopArrow.Contains(pt)) {
+                _currentTarget = PointerTarget.UpLeftArrow;
+            } else if (rcBottomArrow.Contains(pt)) {
+                _currentTarget = PointerTarget.DownRightArrow;
+            } else if (rcScroller.Contains(pt)) {
+                _currentTarget = PointerTarget.ScrollHandle;
+                // TODO: if magic && pt at edge of scroller...
+            } else if (pt.Y < rcScroller.Y) {
+                _currentTarget = PointerTarget.ScrollBodyUpLeft;
+            } else if (pt.Y > rcScroller.Y + 24) {
+                _currentTarget = PointerTarget.ScrollBodyDownRight;
+            }
+        } else {
+            var rcLeftArrow = new Rect(0, 0, 24, 24);
+            var rcRightArrow = new Rect(Bounds.Width - 24, 0, 24, 24);
+            var rcScroller = new Rect(24, 0, 24, 24);
+
+            if (rcLeftArrow.Contains(pt)) {
+                _currentTarget = PointerTarget.UpLeftArrow;
+            } else if (rcRightArrow.Contains(pt)) {
+                _currentTarget = PointerTarget.DownRightArrow;
+            } else if (rcScroller.Contains(pt)) {
+                _currentTarget = PointerTarget.ScrollHandle;
+                // TODO: magic
+            } else if (pt.X < rcScroller.X) {
+                _currentTarget = PointerTarget.ScrollBodyUpLeft;
+            } else if (pt.X > rcScroller.X + 24) {
+                _currentTarget = PointerTarget.ScrollBodyDownRight;
+            }
+        }
+
+        if (oldTarget != _currentTarget) {
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e) {
+        _currentTarget = PointerTarget.None;
+    }
+
     public override void Render(DrawingContext context) {
         var bg = GetBackground();
         var fg = GetForeground();
+        var scroller = GetScrollerBrush();
         var fgPen = new Pen(fg);
 
         var area = new Rect(0, 0, Bounds.Width, Bounds.Height);
         context.DrawRectangle(bg, null, area);
 
         if (Orientation == Orientation.Vertical) {
-            Application.Current!.TryGetResource(
-                "chevronUpIcon",
-                Application.Current.ActualThemeVariant,
-                out object? icon
-            );
-            var upArrow = (StreamGeometry)icon!;
+            var upArrow = GetResource<StreamGeometry>("chevronUpIcon");
+            var downArrow = GetResource<StreamGeometry>("chevronDownIcon");
 
-            Application.Current!.TryGetResource(
-                "chevronDownIcon",
-                Application.Current.ActualThemeVariant,
-                out icon
-            );
-            var downArrow = (StreamGeometry)icon!;
+            var rcTop = new Rect(0, 0, 24, 24);
+            var rcBottom = new Rect(0, Bounds.Height - 24, 24, 24);
+            context.DrawRectangle(scroller, null, rcTop);
+            context.DrawRectangle(scroller, null, rcBottom);
+
+            var rcScroller = new Rect(0, 24, 24, 24);
+            context.DrawRectangle(scroller, null, rcScroller);
 
             var translate = new TranslateTransform(
                 Bounds.Width / 2 - 9.0,
@@ -141,19 +195,16 @@ public class Scrollbar : Control {
                 context.DrawGeometry(null, fgPen, downArrow);
             }
         } else {
-            Application.Current!.TryGetResource(
-                "chevronLeftIcon",
-                Application.Current.ActualThemeVariant,
-                out object? icon
-            );
-            var leftArrow = (StreamGeometry)icon!;
+            var leftArrow = GetResource<StreamGeometry>("chevronLeftIcon");
+            var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
 
-            Application.Current!.TryGetResource(
-                "chevronRightIcon",
-                Application.Current.ActualThemeVariant,
-                out icon
-            );
-            var rightArrow = (StreamGeometry)icon!;
+            var rcLeft = new Rect(0, 0, 24, 24);
+            var rcRight = new Rect(Bounds.Width - 24, 0, 24, 24);
+            context.DrawRectangle(scroller, null, rcLeft);
+            context.DrawRectangle(scroller, null, rcRight);
+
+            var rcScroller = new Rect(24, 0, 24, 24);
+            context.DrawRectangle(scroller, null, rcScroller);
 
             var translate = new TranslateTransform(
                 3.0,

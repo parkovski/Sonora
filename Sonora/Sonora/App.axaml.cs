@@ -1,7 +1,7 @@
 global using Avalonia;
 global using System;
 global using Sonora.Utility;
-global using static Sonora.Utility.ViewStatics;
+global using static Sonora.Utility.Statics;
 
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
