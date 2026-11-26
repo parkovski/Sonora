@@ -19,6 +19,15 @@ public class TrackViewModel : ViewModelBase {
         }
     }
 
+    private double _scale;
+    public double Scale {
+        get => _scale;
+        set {
+            _scale = value;
+            this.OnPropertyChanged(nameof(Scale));
+        }
+    }
+
     public bool GroupedWithAboveTrack {
         get => _track.Grouped;
         set {

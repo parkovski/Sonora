@@ -43,6 +43,10 @@ public partial class Playlist : Control {
         return (IBrush)bg!;
     }
 
+    private IBrush GetHighlightBrush() {
+        return GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
+    }
+
     static Playlist() {
         AffectsRender<Playlist>(BackgroundProperty);
     }
@@ -65,5 +69,15 @@ public partial class Playlist : Control {
     public override void Render(DrawingContext context) {
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
         context.DrawRectangle(GetBackground(), null, rc);
+
+        var hl = new Pen(GetHighlightBrush());
+        var height = Math.Min(Bounds.Height, _viewModel!.Tracks.Count * 64);
+        for (int x = 0; x < Bounds.Width; x += 20) {
+            context.DrawLine(hl, new(x, 0), new(x, height));
+        }
+
+        for (int y = 0, i = 0; y < Bounds.Height && i <= _viewModel!.Tracks.Count; y += 64, ++i) {
+            context.DrawLine(hl, new(0, y), new(Bounds.Width, y));
+        }
     }
 }

@@ -209,6 +209,7 @@ public class TrackList : Control {
         var foreground = GetForeground();
         var fgPen = new Pen(foreground);
         var separatorBrush = GetSeparatorBrush();
+        var ellipsis = GetResource<StreamGeometry>("ellipsisIcon");
         var translate = new TranslateTransform();
         var scale = new ScaleTransform();
 
@@ -227,12 +228,7 @@ public class TrackList : Control {
             );
 
             if (i == ViewModel.SelectedIndex) {
-                Application.Current!.TryGetResource(
-                    "chevronRightIcon",
-                    Application.Current.ActualThemeVariant,
-                    out object? icon
-                );
-                var rightArrow = (StreamGeometry)icon!;
+                var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
                 translate.X = 0;
                 translate.Y = 3 + (i * DefaultTrackHeight);
                 scale.ScaleX = 0.75;
@@ -245,6 +241,16 @@ public class TrackList : Control {
             } else {
                 context.DrawText(text, new(4, (i * DefaultTrackHeight) + 4));
             }
+
+            translate.X = 3;
+            translate.Y = (i + 1) * DefaultTrackHeight - 15;
+            scale.ScaleX = 1.5;
+            scale.ScaleY = 1.5;
+            using (var state = context.PushTransform(translate.Value))
+            using (var state2 = context.PushTransform(scale.Value)) {
+                context.DrawGeometry(null, separatorPen, ellipsis);
+            }
+
             context.DrawLine(
                 separatorPen,
                 new(0.5, (i + 1) * DefaultTrackHeight),
