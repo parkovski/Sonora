@@ -12,6 +12,7 @@ public class TrackList : Control {
 
     private bool _mouseOverNewButton = false;
     private bool _pointerPressed = false;
+    private ContextMenu _newTrackMenu;
 
     public static readonly DirectProperty<TrackList, PlaylistViewModel> ViewModelProperty =
         AvaloniaProperty.RegisterDirect<TrackList, PlaylistViewModel>(
@@ -121,6 +122,10 @@ public class TrackList : Control {
     }
 
     public TrackList() {
+        _newTrackMenu = new ContextMenu();
+        _newTrackMenu.Items.Add(new MenuItem { Header = "MIDI Track" });
+        _newTrackMenu.Items.Add(new MenuItem { Header = "Automation Track" });
+        _newTrackMenu.Items.Add(new MenuItem { Header = "Audio Track" });
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -169,11 +174,22 @@ public class TrackList : Control {
 
         _pointerPressed = true;
 
+        if (_mouseOverNewButton) {
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        if (_pointerPressed) {
+            _pointerPressed = false;
+            InvalidateVisual();
+        }
+
         var pt = e.GetPosition(relativeTo: this);
-        // TODO: Account for scrolling.
+        // TODO: Account for scrolling and track resizing.
         var track = (int)(pt.Y / DefaultTrackHeight);
         if (_mouseOverNewButton) {
-            Log.Debug("New track clicked");
+            _newTrackMenu.Open(this);
         } else if (track >= ViewModel.Tracks.Count) {
             return;
         } else if (track == ViewModel.SelectedIndex) {
@@ -182,13 +198,6 @@ public class TrackList : Control {
             ViewModel.SelectedIndex = track;
         }
         InvalidateVisual();
-    }
-
-    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
-        if (_pointerPressed) {
-            _pointerPressed = false;
-            InvalidateVisual();
-        }
     }
 
     public override void Render(DrawingContext context) {
