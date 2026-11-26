@@ -79,12 +79,10 @@ public class ScrollSizer : Control {
         );
 
         IBrush fg;
-        if (_pointerOver) {
-            if (_pointerPressed) {
-                fg = GetResource<IBrush>("ScrollBarThumbFillPressed");
-            } else {
-                fg = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
-            }
+        if (_pointerPressed) {
+            fg = GetResource<IBrush>("ScrollBarThumbFillPressed");
+        } else if (_pointerOver) {
+            fg = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
         } else {
             fg = GetResource<IBrush>("ScrollBarPanningThumbBackground");
         }
