@@ -5,7 +5,15 @@ using Avalonia.Media;
 namespace Sonora.Controls;
 
 public class ScrollSizer : Control {
+    private const double MinPercentSize = 0.2;
+    private const double ScrollerMargin = 2.5;
+
     private bool _pointerOver = false;
+    private bool _pointerPressed = false;
+    private double _pointerY;
+    private double _percentSize = 0.5;
+
+    public double Percent => _percentSize;
 
     static ScrollSizer() {
     }
@@ -36,13 +44,50 @@ public class ScrollSizer : Control {
         InvalidateVisual();
     }
 
+    protected override void OnPointerPressed(PointerPressedEventArgs e) {
+        _pointerPressed = true;
+        _pointerY = e.GetPosition(relativeTo: this).Y;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        _pointerPressed = false;
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e) {
+        if (_pointerPressed) {
+            var delta = _pointerY - e.GetPosition(relativeTo: this).Y;
+            _percentSize = delta * .0005 + _percentSize;
+            if (_percentSize < MinPercentSize) {
+                _percentSize = MinPercentSize;
+            } else if (_percentSize > 1.0) {
+                _percentSize = 1.0;
+            }
+            InvalidateVisual();
+        }
+    }
+
     public override void Render(DrawingContext context) {
         var bgArea = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        var sizerArea = new Rect(2, 10, 20, 4);
+        var height = (Bounds.Height - ScrollerMargin * 2) * _percentSize;
+        var sizerArea = new Rect(
+            ScrollerMargin,
+            (Bounds.Height - ScrollerMargin - height) * 0.5,
+            Bounds.Width - ScrollerMargin * 2,
+            height
+        );
 
-        var fg = _pointerOver
-            ? GetResource<IBrush>("ScrollBarThumbFillPointerOver")
-            : GetResource<IBrush>("ScrollBarPanningThumbBackground");
+        IBrush fg;
+        if (_pointerOver) {
+            if (_pointerPressed) {
+                fg = GetResource<IBrush>("ScrollBarThumbFillPressed");
+            } else {
+                fg = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
+            }
+        } else {
+            fg = GetResource<IBrush>("ScrollBarPanningThumbBackground");
+        }
 
         context.DrawRectangle(
             GetResource<IBrush>("ScrollBarTrackFill"),
