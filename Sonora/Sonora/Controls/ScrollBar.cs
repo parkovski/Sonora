@@ -26,6 +26,8 @@ public class ScrollBar : Control {
     private double _pointerOffset;
     private double _percent = 0.0;
     private double _scrollerSize = MinScrollerSize;
+    private Cursor _westEastCursor;
+    private Cursor _northSouthCursor;
 
     public double ScrollPercent => _percent;
 
@@ -89,6 +91,8 @@ public class ScrollBar : Control {
         }
     }
 
+    // This gets the offset into the scrollable part of the scrollbar - it does
+    // not include the size of the top/left button.
     private double GetScrollOffset() {
         if (Orientation == Orientation.Vertical) {
             double height = Bounds.Height - CrossSize * 2 - _scrollerSize;
@@ -109,7 +113,8 @@ public class ScrollBar : Control {
     }
 
     public ScrollBar() {
-        _percent = 0.1;
+        _westEastCursor = new Cursor(StandardCursorType.SizeWestEast);
+        _northSouthCursor = new Cursor(StandardCursorType.SizeNorthSouth);
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -242,6 +247,16 @@ public class ScrollBar : Control {
             }
         }
 
+        if (_pointerTarget == PointerTarget.ScrollHandleUpLeft
+            || _pointerTarget == PointerTarget.ScrollHandleDownRight) {
+            if (Orientation == Orientation.Vertical) {
+                this.Cursor = _northSouthCursor;
+            } else {
+                this.Cursor = _westEastCursor;
+            }
+        } else {
+            this.Cursor = Cursor.Default;
+        }
         if (oldTarget != _pointerTarget) {
             InvalidateVisual();
         }

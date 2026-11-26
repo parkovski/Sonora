@@ -11,6 +11,7 @@ public class ScrollSizer : Control {
     }
 
     public ScrollSizer() {
+        this.Cursor = new Cursor(StandardCursorType.SizeNorthSouth);
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
