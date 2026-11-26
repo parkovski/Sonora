@@ -7,7 +7,7 @@ using Avalonia.Input;
 namespace Sonora.Controls;
 
 public class ScrollBar : Control {
-    private const double MagicHandleSize = 3.0;
+    private const double MagicHandleSize = 6.0;
     private const double MinScrollerSize = 24.0;
 
     private enum PointerTarget {
@@ -139,6 +139,52 @@ public class ScrollBar : Control {
                     InvalidateVisual();
                 }
                 return;
+            } else if (_pointerTarget == PointerTarget.ScrollHandleUpLeft) {
+                if (Orientation == Orientation.Vertical) {
+                    var delta = GetScrollOffset() - pt.Y + _pointerOffset;
+                    _scrollerSize += delta;
+                    SetScrollPercent(pt.X);
+                    if (_scrollerSize >= Bounds.Height - 2 * CrossSize) {
+                        _scrollerSize = Bounds.Height - 2 * CrossSize;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                    SetScrollPercent(pt.Y);
+                } else {
+                    var delta = GetScrollOffset() - pt.X + _pointerOffset;
+                    _scrollerSize += delta;
+                    SetScrollPercent(pt.X);
+                    if (_scrollerSize >= Bounds.Width - 2 * CrossSize) {
+                        _scrollerSize = Bounds.Width - 2 * CrossSize;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                    SetScrollPercent(pt.X);
+                }
+                InvalidateVisual();
+                return;
+            } else if (_pointerTarget == PointerTarget.ScrollHandleDownRight) {
+                if (Orientation == Orientation.Vertical) {
+                    var delta = pt.Y - GetScrollOffset() - _scrollerSize - CrossSize;
+                    _pointerOffset += delta;
+                    _scrollerSize += delta;
+                    if (_scrollerSize >= Bounds.Height - 2 * CrossSize) {
+                        _scrollerSize = Bounds.Height - 2 * CrossSize;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                } else {
+                    var delta = pt.X - GetScrollOffset() - _scrollerSize - CrossSize;
+                    _pointerOffset += delta;
+                    _scrollerSize += delta;
+                    if (_scrollerSize >= Bounds.Width - 2 * CrossSize) {
+                        _scrollerSize = Bounds.Width - 2 * CrossSize;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                }
+                InvalidateVisual();
+                return;
             }
         }
 
@@ -214,10 +260,16 @@ public class ScrollBar : Control {
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         _pointerPressed = true;
         var pt = e.GetPosition(relativeTo: this);
-        if (Orientation == Orientation.Vertical) {
-            _pointerOffset = pt.Y - GetScrollOffset();
-        } else {
-            _pointerOffset = pt.X - GetScrollOffset();
+        switch (_pointerTarget) {
+        case PointerTarget.ScrollHandle:
+        case PointerTarget.ScrollHandleUpLeft:
+        case PointerTarget.ScrollHandleDownRight:
+            if (Orientation == Orientation.Vertical) {
+                _pointerOffset = pt.Y - GetScrollOffset();
+            } else {
+                _pointerOffset = pt.X - GetScrollOffset();
+            }
+            break;
         }
         InvalidateVisual();
     }
