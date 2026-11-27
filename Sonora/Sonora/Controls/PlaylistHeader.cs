@@ -7,6 +7,7 @@ namespace Sonora.Controls;
 public class PlaylistHeader : Control {
     public override void Render(DrawingContext context) {
         var bg = new Rect(0, 0, Bounds.Width, Bounds.Height);
+        var fg = GetResource<IBrush>("TextControlForeground");
 
         context.DrawRectangle(
             GetResource<IBrush>("SystemControlBackgroundChromeMediumLowBrush"),
@@ -31,7 +32,7 @@ public class PlaylistHeader : Control {
                 FlowDirection.LeftToRight,
                 Typeface.Default,
                 fontSize,
-                Brushes.White
+                fg
             );
 
             context.DrawText(text, new Point(x, y));
