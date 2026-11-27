@@ -88,8 +88,7 @@
                 Orientation="Vertical"
                 Width="24"/>
             <DockPanel>
-                <ContentControl DockPanel.Dock="Top" Height="48"
-                    Background="Chocolate"/>
+                <ctrl:PlaylistHeader x:Name="header" DockPanel.Dock="Top" Height="48"/>
                 <ctrl:Playlist x:Name="playlist" ViewModel="{Binding}"/>
             </DockPanel>
         </DockPanel>
