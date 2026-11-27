@@ -169,23 +169,42 @@ public class ScrollBar : Control {
                 InvalidateVisual();
                 return;
             } else if (_pointerTarget == PointerTarget.ScrollHandleDownRight) {
+                var offset = GetScrollOffset();
                 if (Orientation == Orientation.Vertical) {
+                    var height = Bounds.Height - 2 * CrossSize;
                     var delta = pt.Y - GetScrollOffset() - _scrollerSize - CrossSize;
                     _pointerOffset += delta;
                     _scrollerSize += delta;
-                    if (_scrollerSize >= Bounds.Height - 2 * CrossSize) {
-                        _scrollerSize = Bounds.Height - 2 * CrossSize;
+                    if (_scrollerSize >= height) {
+                        _scrollerSize = height;
                     } else if (_scrollerSize <= MinScrollerSize) {
                         _scrollerSize = MinScrollerSize;
                     }
+                    if (height <= _scrollerSize) {
+                        _percent = 0;
+                    } else {
+                        _percent = offset / (height - _scrollerSize);
+                    }
+                    if (_percent > 1) {
+                        _percent = 1;
+                    }
                 } else {
+                    var width = Bounds.Width - 2 * CrossSize;
                     var delta = pt.X - GetScrollOffset() - _scrollerSize - CrossSize;
                     _pointerOffset += delta;
                     _scrollerSize += delta;
-                    if (_scrollerSize >= Bounds.Width - 2 * CrossSize) {
-                        _scrollerSize = Bounds.Width - 2 * CrossSize;
+                    if (_scrollerSize >= width) {
+                        _scrollerSize = width;
                     } else if (_scrollerSize <= MinScrollerSize) {
                         _scrollerSize = MinScrollerSize;
+                    }
+                    if (width <= _scrollerSize) {
+                        _percent = 0;
+                    } else {
+                        _percent = offset / (width - _scrollerSize);
+                    }
+                    if (_percent > 1) {
+                        _percent = 1;
                     }
                 }
                 InvalidateVisual();

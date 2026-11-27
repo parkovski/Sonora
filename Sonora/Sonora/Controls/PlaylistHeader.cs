@@ -17,9 +17,9 @@ public class PlaylistHeader : Control {
         for (int i = 0; i * 20 < Bounds.Width; ++i) {
             double fontSize = 8;
             double y = 4;
-            double x = i * 20 - 3;
+            double x = i * 20 - 4;
             if (i == 0) {
-                x += 3;
+                x += 4;
             }
             if (i % 4 == 0) {
                 fontSize = 10;
