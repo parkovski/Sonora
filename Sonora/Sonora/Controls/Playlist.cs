@@ -7,7 +7,6 @@ using Sonora.ViewModels;
 namespace Sonora.Controls;
 
 public partial class Playlist : Control {
-    public const double MinCellWidth = 8;
     public const double DefaultTrackHeight = 64;
 
     public static readonly DirectProperty<Playlist, PlaylistViewModel> ViewModelProperty =
@@ -88,10 +87,12 @@ public partial class Playlist : Control {
         var hl = new Pen(GetHighlightBrush());
         var colWidth = Bounds.Width
             / (ViewModel.HorizontalScale * ViewModel.Length);
+        var colsOnScreen = Math.Floor(Bounds.Width / colWidth);
+        int startCol = (int)(ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen));
         var height = Math.Min(Bounds.Height, _viewModel!.Tracks.Count * 64);
         context.DrawLine(hl, new(0, 0), new(0, height));
-        for (int i = 0; i < ViewModel.Length; ++i) {
-            var x = (i + 1) * colWidth;
+        for (int i = startCol; i < ViewModel.Length; ++i) {
+            var x = (i + 1 - startCol) * colWidth;
             if (x > Bounds.Width) {
                 break;
             }
