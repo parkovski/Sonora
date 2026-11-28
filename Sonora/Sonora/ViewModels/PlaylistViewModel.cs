@@ -4,6 +4,8 @@ using Sonora.Models;
 namespace Sonora.ViewModels;
 
 public class PlaylistViewModel : ViewModelBase {
+    private const int DefaultLength = 64;
+
     public IList<TrackViewModel> Tracks { get; init; } = new List<TrackViewModel>() {
         new(new(TrackKind.Midi, 0)),
         new(new(TrackKind.Midi, 1)),
@@ -61,7 +63,17 @@ public class PlaylistViewModel : ViewModelBase {
         }
     }
 
+    private int _length;
+    public int Length {
+        get => _length;
+        set {
+            _length = value;
+            this.OnPropertyChanged(nameof(Length));
+        }
+    }
+
     public PlaylistViewModel() {
-        SelectedIndex = 1;
+        SelectedIndex = 0;
+        Length = DefaultLength;
     }
 }

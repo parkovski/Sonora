@@ -34,6 +34,10 @@ public partial class PlaylistView : UserControl {
         }
         if (e.WidthChanged) {
             // TODO
+            hscroll.SetContentSize(
+                e.NewSize.Width,
+                e.NewSize.Width / ViewModel.HorizontalScale
+            );
         }
     }
 }

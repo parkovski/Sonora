@@ -1,8 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Data;
-using Sonora.ViewModels;
 using System.ComponentModel;
+using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
@@ -51,14 +51,6 @@ public partial class Playlist : Control {
         return GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
     }
 
-    // Scale 1 shows all content. Smaller scale values require scrolling to
-    // see the content.
-    private double _hscale = 1;
-
-    private double _vscale = ScrollSizer.DefaultPercentSize;
-    private double _hoffset = 0;
-    private double _voffset = 0;
-
     static Playlist() {
         AffectsRender<Playlist>(BackgroundProperty);
     }
@@ -71,17 +63,10 @@ public partial class Playlist : Control {
     }
 
     private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e) {
-        if (e.PropertyName == "HorizontalScale") {
-            _hscale = ViewModel.HorizontalScale;
-            InvalidateVisual();
-        } else if (e.PropertyName == "HorizontalOffset") {
-            _hoffset = ViewModel.HorizontalOffset;
-            InvalidateVisual();
-        } else if (e.PropertyName == "VerticalScale") {
-            _vscale = ViewModel.VerticalScale;
-            InvalidateVisual();
-        } else if (e.PropertyName == "VerticalOffset") {
-            _voffset = ViewModel.VerticalOffset;
+        if (e.PropertyName == nameof(ViewModel.HorizontalScale)
+            || e.PropertyName == nameof(ViewModel.HorizontalOffset)
+            || e.PropertyName == nameof(ViewModel.VerticalScale)
+            || e.PropertyName == nameof(ViewModel.VerticalOffset)) {
             InvalidateVisual();
         }
     }
@@ -101,13 +86,21 @@ public partial class Playlist : Control {
         context.DrawRectangle(GetBackground(), null, rc);
 
         var hl = new Pen(GetHighlightBrush());
-        var colWidth = MinCellWidth / _hscale;
+        var colWidth = Bounds.Width
+            / (ViewModel.HorizontalScale * ViewModel.Length);
         var height = Math.Min(Bounds.Height, _viewModel!.Tracks.Count * 64);
-        for (double x = 0; x < Bounds.Width; x += colWidth) {
+        context.DrawLine(hl, new(0, 0), new(0, height));
+        for (int i = 0; i < ViewModel.Length; ++i) {
+            var x = (i + 1) * colWidth;
+            if (x > Bounds.Width) {
+                break;
+            }
             context.DrawLine(hl, new(x, 0), new(x, height));
         }
 
-        for (int y = 0, i = 0; y < Bounds.Height && i <= _viewModel!.Tracks.Count; y += (int)DefaultTrackHeight, ++i) {
+        for (int y = 0, i = 0;
+             y < Bounds.Height && i <= _viewModel!.Tracks.Count;
+             y += (int)DefaultTrackHeight, ++i) {
             context.DrawLine(hl, new(0, y), new(Bounds.Width, y));
         }
     }

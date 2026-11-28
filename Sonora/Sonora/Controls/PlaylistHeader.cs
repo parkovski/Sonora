@@ -56,11 +56,8 @@ public class PlaylistHeader : Control {
             bg
         );
 
-        var hscale = ViewModel.HorizontalScale;
-        if (hscale == 0) {
-            hscale = 1;
-        }
-        var colWidth = Playlist.MinCellWidth / hscale;
+        var colWidth = Bounds.Width
+            / (ViewModel.HorizontalScale * ViewModel.Length);
         for (int i = 0; i * colWidth < Bounds.Width; ++i) {
             double fontSize = 8;
             double y = 4;
