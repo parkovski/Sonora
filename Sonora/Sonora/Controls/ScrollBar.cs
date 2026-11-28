@@ -448,11 +448,15 @@ public class ScrollBar : Control {
             }
 
             // TODO: Scale these to match CrossSize.
+            var origSize = 24;
+            var padding = 3.0 * Bounds.Width / origSize;
+            var newSize = Bounds.Width - padding * 2;
+            var scaleFactor = newSize / origSize;
             var translate = new TranslateTransform(
-                Bounds.Width / 2 - 9.0,
-                3.0
+                (Bounds.Width - newSize) / 2,
+                padding
             );
-            var scale = new ScaleTransform(0.75, 0.75);
+            var scale = new ScaleTransform(scaleFactor, scaleFactor);
             using (var state = context.PushTransform(translate.Value))
             using (var state2 = context.PushTransform(scale.Value)) {
                 if (_pointerTarget == PointerTarget.UpLeftArrow) {
@@ -473,7 +477,7 @@ public class ScrollBar : Control {
                     context.DrawGeometry(null, fgPen, upArrow);
                 }
             }
-            translate.Y = Bounds.Height - 3.0 - 18.0;
+            translate.Y = Bounds.Height - padding - newSize;
             using (var state = context.PushTransform(translate.Value))
             using (var state2 = context.PushTransform(scale.Value)) {
                 if (_pointerTarget == PointerTarget.DownRightArrow) {
@@ -569,11 +573,15 @@ public class ScrollBar : Control {
             }
 
             // TODO: Scale these to match CrossSize.
+            var origSize = 24;
+            var padding = 3.0 * Bounds.Height / origSize;
+            var newSize = Bounds.Height - padding * 2;
+            var scaleFactor = newSize / origSize;
             var translate = new TranslateTransform(
-                3.0,
-                Bounds.Height / 2 - 9.0
+                padding,
+                (Bounds.Height - newSize) / 2
             );
-            var scale = new ScaleTransform(0.75, 0.75);
+            var scale = new ScaleTransform(scaleFactor, scaleFactor);
             using (var state = context.PushTransform(translate.Value))
             using (var state2 = context.PushTransform(scale.Value)) {
                 if (_pointerTarget == PointerTarget.UpLeftArrow) {
@@ -594,7 +602,7 @@ public class ScrollBar : Control {
                     context.DrawGeometry(null, fgPen, leftArrow);
                 }
             }
-            translate.X = Bounds.Width - 3.0 - 18.0;
+            translate.X = Bounds.Width - padding - newSize;
             using (var state = context.PushTransform(translate.Value))
             using (var state2 = context.PushTransform(scale.Value)) {
                 if (_pointerTarget == PointerTarget.DownRightArrow) {
