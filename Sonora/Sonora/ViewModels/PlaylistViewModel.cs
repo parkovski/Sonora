@@ -25,6 +25,42 @@ public class PlaylistViewModel : ViewModelBase {
     public TrackViewModel? SelectedTrack =>
         SelectedIndex == -1 ? null : Tracks[SelectedIndex];
 
+    private double _hscale;
+    public double HorizontalScale {
+        get => _hscale;
+        set {
+            _hscale = value;
+            this.OnPropertyChanged(nameof(HorizontalScale));
+        }
+    }
+
+    private double _hoffset;
+    public double HorizontalOffset {
+        get => _hoffset;
+        set {
+            _hoffset = value;
+            this.OnPropertyChanged(nameof(HorizontalOffset));
+        }
+    }
+
+    private double _vscale;
+    public double VerticalScale {
+        get => _vscale;
+        set {
+            _vscale = value;
+            this.OnPropertyChanged(nameof(VerticalScale));
+        }
+    }
+
+    private double _voffset;
+    public double VerticalOffset {
+        get => _voffset;
+        set {
+            _voffset = value;
+            this.OnPropertyChanged(nameof(VerticalOffset));
+        }
+    }
+
     public PlaylistViewModel() {
         SelectedIndex = 1;
     }

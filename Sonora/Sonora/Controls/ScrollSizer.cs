@@ -6,7 +6,7 @@ namespace Sonora.Controls;
 
 public class ScrollSizer : Control {
     private const double MinPercentSize = 0.1;
-    private const double DefaultPercentSize = 0.25;
+    public const double DefaultPercentSize = 0.25;
     private const double ScrollerMargin = 2.5;
 
     private bool _pointerOver = false;

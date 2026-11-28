@@ -93,7 +93,10 @@
                 Width="24"
                 Scrolled="ScrolledVertical"/>
             <DockPanel>
-                <ctrl:PlaylistHeader x:Name="header" DockPanel.Dock="Top" Height="48"/>
+                <ctrl:PlaylistHeader x:Name="header"
+                    ViewModel="{Binding}"
+                    DockPanel.Dock="Top"
+                    Height="48"/>
                 <ctrl:Playlist x:Name="playlist" ViewModel="{Binding}"
                     SizeChanged="PlaylistSizeChanged"/>
             </DockPanel>
