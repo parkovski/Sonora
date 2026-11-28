@@ -87,12 +87,14 @@ public partial class Playlist : Control {
         var hl = new Pen(GetHighlightBrush());
         var colWidth = Bounds.Width
             / (ViewModel.HorizontalScale * ViewModel.Length);
-        var colsOnScreen = Math.Floor(Bounds.Width / colWidth);
-        int startCol = (int)(ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen));
+        var colsOnScreen = Bounds.Width / colWidth;
+        var startColDbl = ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen);
+        int startCol = (int)Math.Floor(startColDbl);
+        double xOffset = ((double)startCol - startColDbl) * colWidth;
         var height = Math.Min(Bounds.Height, _viewModel!.Tracks.Count * 64);
         context.DrawLine(hl, new(0, 0), new(0, height));
         for (int i = startCol; i < ViewModel.Length; ++i) {
-            var x = (i + 1 - startCol) * colWidth;
+            var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
                 break;
             }

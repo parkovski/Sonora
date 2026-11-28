@@ -93,15 +93,20 @@ public class PlaylistHeader : Control {
 
         var colWidth = Bounds.Width
             / (ViewModel.HorizontalScale * ViewModel.Length);
-        var colsOnScreen = Math.Floor(Bounds.Width / colWidth);
-        int startCol = (int)(ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen));
+        var colsOnScreen = Bounds.Width / colWidth;
+        var startColDbl = ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen);
+        int startCol = (int)Math.Floor(startColDbl);
+        double xOffset = ((double)startCol - startColDbl) * colWidth;
         for (int i = startCol; i <= ViewModel.Length; ++i) {
             double y = 4;
-            double x = (i - startCol) * colWidth - 4;
+            double x = (i - startCol) * colWidth + xOffset - 4;
             if (x > Bounds.Width - 8) {
                 break;
             }
-            if (i == 0) {
+            if (x < -4) {
+                continue;
+            }
+            if (x <= 0) {
                 x += 4;
             }
             if (i % 4 == 0) {
