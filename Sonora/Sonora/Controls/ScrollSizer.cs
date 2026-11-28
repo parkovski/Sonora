@@ -5,15 +5,18 @@ using Avalonia.Media;
 namespace Sonora.Controls;
 
 public class ScrollSizer : Control {
-    private const double MinPercentSize = 0.2;
+    private const double MinPercentSize = 0.1;
+    private const double DefaultPercentSize = 0.25;
     private const double ScrollerMargin = 2.5;
 
     private bool _pointerOver = false;
     private bool _pointerPressed = false;
     private double _pointerY;
-    private double _percentSize = 0.5;
+    private double _percentSize = DefaultPercentSize;
 
-    public double Percent => _percentSize;
+    public double PercentSize => _percentSize;
+
+    public event EventHandler<ResizeEventArgs>? ScrollResized;
 
     static ScrollSizer() {
     }
@@ -45,9 +48,14 @@ public class ScrollSizer : Control {
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
-        _pointerPressed = true;
-        _pointerY = e.GetPosition(relativeTo: this).Y;
-        InvalidateVisual();
+        if (e.Properties.IsMiddleButtonPressed) {
+            _percentSize = DefaultPercentSize;
+            InvalidateVisual();
+        } else if (e.Properties.IsLeftButtonPressed) {
+            _pointerPressed = true;
+            _pointerY = e.GetPosition(relativeTo: this).Y;
+            InvalidateVisual();
+        }
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
@@ -64,6 +72,13 @@ public class ScrollSizer : Control {
             } else if (_percentSize > 1.0) {
                 _percentSize = 1.0;
             }
+            ScrollResized?.Invoke(
+                this,
+                new ResizeEventArgs {
+                    PercentOffset = 0,
+                    PercentSize = _percentSize,
+                }
+            );
             InvalidateVisual();
         }
     }

@@ -78,19 +78,24 @@
             <DockPanel DockPanel.Dock="Top">
                 <ctrl:ScrollSizer x:Name="sizer"
                     DockPanel.Dock="Right"
-                    Width="24" Height="24"/>
+                    Width="24" Height="24"
+                    ScrollResized="ScrollSizerResized"/>
                 <ctrl:ScrollBar x:Name="hscroll"
                     Orientation="Horizontal"
                     Magic="True"
-                    Height="24"/>
+                    Height="24"
+                    Scrolled="ScrolledHorizontal"
+                    ScrollResized="ScrollResizedHorizontal"/>
             </DockPanel>
             <ctrl:ScrollBar x:Name="vscroll"
                 DockPanel.Dock="Right"
                 Orientation="Vertical"
-                Width="24"/>
+                Width="24"
+                Scrolled="ScrolledVertical"/>
             <DockPanel>
                 <ctrl:PlaylistHeader x:Name="header" DockPanel.Dock="Top" Height="48"/>
-                <ctrl:Playlist x:Name="playlist" ViewModel="{Binding}"/>
+                <ctrl:Playlist x:Name="playlist" ViewModel="{Binding}"
+                    SizeChanged="PlaylistSizeChanged"/>
             </DockPanel>
         </DockPanel>
     </DockPanel>
