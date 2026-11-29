@@ -11,4 +11,8 @@
     <Design.DataContext>
         <vm:PianoRollViewModel />
     </Design.DataContext>
+    <DockPanel>
+        <ctrl:Piano DockPanel.Dock="Left" Width="64"/>
+        <ctrl:PianoRoll/>
+    </DockPanel>
 </UserControl>
