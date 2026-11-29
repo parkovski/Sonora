@@ -25,7 +25,7 @@
         <DockPanel DockPanel.Dock="Left">
             <ContentControl DockPanel.Dock="Top" Height="72"
                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" ZIndex="-1">
                 <DockPanel Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
                     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*">
                         <Button Grid.Column="0"

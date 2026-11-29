@@ -4,15 +4,14 @@ using Avalonia.Media;
 using Avalonia.Data;
 using Avalonia.Input;
 using Sonora.ViewModels;
+using System.ComponentModel;
 
 namespace Sonora.Controls;
 
 public class TrackList : Control {
     const int DefaultTrackHeight = 64;
 
-    private bool _mouseOverNewButton = false;
     private bool _pointerPressed = false;
-    private ContextMenu _newTrackMenu;
 
     public static readonly DirectProperty<TrackList, PlaylistViewModel> ViewModelProperty =
         AvaloniaProperty.RegisterDirect<TrackList, PlaylistViewModel>(
@@ -122,49 +121,38 @@ public class TrackList : Control {
     }
 
     public TrackList() {
-        _newTrackMenu = new ContextMenu();
-        _newTrackMenu.Items.Add(new MenuItem { Header = "MIDI Track" });
-        _newTrackMenu.Items.Add(new MenuItem { Header = "Automation Track" });
-        _newTrackMenu.Items.Add(new MenuItem { Header = "Audio Track" });
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
         this.InvalidateVisual();
     }
 
+    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e) {
+        if (e.PropertyName == nameof(ViewModel.VerticalScale)
+            || e.PropertyName == nameof(ViewModel.VerticalOffset)) {
+            InvalidateVisual();
+        }
+        // else if tracks changed...
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged += OnThemeVariantChanged;
+        ViewModel.PropertyChanged += OnPropertyChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
+        ViewModel.PropertyChanged -= OnPropertyChanged;
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {
         if (ViewModel is null) {
             return;
         }
-
-        var pt = e.GetPosition(relativeTo: this);
-        // TODO: Account for scrolling.
-        var y = DefaultTrackHeight * ViewModel.Tracks.Count;
-        if (new Rect(0, y, Bounds.Width, 18 + 16).Contains(pt)) {
-            if (!_mouseOverNewButton) {
-                _mouseOverNewButton = true;
-                InvalidateVisual();
-            }
-        } else if (_mouseOverNewButton) {
-            _mouseOverNewButton = false;
-            InvalidateVisual();
-        }
     }
 
     protected override void OnPointerExited(PointerEventArgs e) {
         _pointerPressed = false;
-        if (_mouseOverNewButton) {
-            _mouseOverNewButton = false;
-            InvalidateVisual();
-        }
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
@@ -173,10 +161,6 @@ public class TrackList : Control {
         }
 
         _pointerPressed = true;
-
-        if (_mouseOverNewButton) {
-            InvalidateVisual();
-        }
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
@@ -188,9 +172,7 @@ public class TrackList : Control {
         var pt = e.GetPosition(relativeTo: this);
         // TODO: Account for scrolling and track resizing.
         var track = (int)(pt.Y / DefaultTrackHeight);
-        if (_mouseOverNewButton) {
-            _newTrackMenu.Open(this);
-        } else if (track >= ViewModel.Tracks.Count) {
+        if (track >= ViewModel.Tracks.Count) {
             return;
         } else if (track == ViewModel.SelectedIndex) {
             ViewModel.SelectedIndex = -1;
@@ -215,9 +197,29 @@ public class TrackList : Control {
 
         var area = new Rect(0, 0, Bounds.Width, Bounds.Height);
         context.DrawRectangle(background, null, area);
+
         var separatorPen = new Pen(separatorBrush);
         context.DrawLine(separatorPen, new(0, 0), new(Bounds.Width, 0));
-        for (int i = 0; i < ViewModel.Tracks.Count; ++i) {
+
+        var rowHeight = DefaultTrackHeight;
+        var rowsOnScreen = Math.Min(
+            Bounds.Height / rowHeight,
+            ViewModel.Tracks.Count
+        );
+        var startRowDbl = ViewModel.VerticalOffset
+            * (ViewModel.Tracks.Count - rowsOnScreen);
+        int startRow = (int)Math.Floor(startRowDbl);
+        double yOffset = ((double)startRow - startRowDbl) * rowHeight;
+
+        var height = Math.Min(
+            Bounds.Height,
+            rowsOnScreen * DefaultTrackHeight
+        );
+        context.DrawLine(separatorPen, new(0, 0), new(0, height));
+        context.DrawLine(separatorPen, new(0, 0), new(Bounds.Width, 0));
+        context.DrawLine(separatorPen, new(0, height - 1),
+                         new(Bounds.Width, height - 1));
+        for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
             var text = new FormattedText(
                 ViewModel.Tracks[i].Name,
                 CultureInfo.CurrentCulture,
@@ -227,23 +229,24 @@ public class TrackList : Control {
                 foreground
             );
 
+            var y = (i - startRow) * DefaultTrackHeight + yOffset;
             if (i == ViewModel.SelectedIndex) {
                 var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
                 translate.X = 0;
-                translate.Y = 3 + (i * DefaultTrackHeight);
+                translate.Y = y + 3;
                 scale.ScaleX = 0.75;
                 scale.ScaleY = 0.75;
                 using (var state1 = context.PushTransform(translate.Value))
                 using (var state2 = context.PushTransform(scale.Value)) {
                     context.DrawGeometry(null, fgPen, rightArrow);
                 }
-                context.DrawText(text, new(0 + 18, (i * DefaultTrackHeight) + 4));
+                context.DrawText(text, new(0 + 18, y + 4));
             } else {
-                context.DrawText(text, new(4, (i * DefaultTrackHeight) + 4));
+                context.DrawText(text, new(4, y + 4));
             }
 
             translate.X = 3;
-            translate.Y = (i + 1) * DefaultTrackHeight - 15;
+            translate.Y = y + DefaultTrackHeight - 15;
             scale.ScaleX = 1.5;
             scale.ScaleY = 1.5;
             using (var state = context.PushTransform(translate.Value))
@@ -253,42 +256,9 @@ public class TrackList : Control {
 
             context.DrawLine(
                 separatorPen,
-                new(0.5, (i + 1) * DefaultTrackHeight),
-                new(Bounds.Width, (i + 1) * DefaultTrackHeight)
+                new(0, y + DefaultTrackHeight),
+                new(Bounds.Width, y + DefaultTrackHeight)
             );
-            context.DrawLine(
-                separatorPen,
-                new(0.5, i * DefaultTrackHeight),
-                new(0.5, (i + 1) * DefaultTrackHeight)
-            );
-        }
-
-        if (_mouseOverNewButton) {
-            context.DrawRectangle(
-                _pointerPressed
-                    ? GetPointerPressedBackground()
-                    : GetHighlightBackground(),
-                null,
-                new Rect(
-                    0, DefaultTrackHeight * ViewModel.Tracks.Count,
-                    Bounds.Width, 16 + 18
-                )
-            );
-        }
-
-        Application.Current!.TryGetResource(
-            "plusIcon",
-            Application.Current.ActualThemeVariant,
-            out object? plus
-        );
-        StreamGeometry geom = (StreamGeometry)plus!;
-        translate.X = Bounds.Width / 2 - 9.0;
-        translate.Y = DefaultTrackHeight * ViewModel.Tracks.Count + 8.0;
-        scale.ScaleX = 1.5;
-        scale.ScaleY = 1.5;
-        using (var state1 = context.PushTransform(translate.Value))
-        using (var state2 = context.PushTransform(scale.Value)) {
-            context.DrawGeometry(foreground, fgPen, geom);
         }
     }
 }

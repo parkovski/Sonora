@@ -85,14 +85,31 @@ public partial class Playlist : Control {
         context.DrawRectangle(GetBackground(), null, rc);
 
         var hl = new Pen(GetHighlightBrush());
+
         var colWidth = Bounds.Width
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
-        var startColDbl = ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen);
+        var startColDbl = ViewModel.HorizontalOffset
+            * (ViewModel.Length - colsOnScreen);
         int startCol = (int)Math.Floor(startColDbl);
         double xOffset = ((double)startCol - startColDbl) * colWidth;
-        var height = Math.Min(Bounds.Height, _viewModel!.Tracks.Count * 64);
+
+        var rowHeight = DefaultTrackHeight;
+        var rowsOnScreen = Math.Min(
+            Bounds.Height / rowHeight,
+            ViewModel.Tracks.Count
+        );
+        var startRowDbl = ViewModel.VerticalOffset
+            * (ViewModel.Tracks.Count - rowsOnScreen);
+        int startRow = (int)Math.Floor(startRowDbl);
+        double yOffset = ((double)startRow - startRowDbl) * rowHeight;
+
+        var height = Math.Min(
+            Bounds.Height,
+            rowsOnScreen * DefaultTrackHeight
+        );
         context.DrawLine(hl, new(0, 0), new(0, height));
+        context.DrawLine(hl, new(0, 0), new(Bounds.Width, 0));
         for (int i = startCol; i < ViewModel.Length; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
@@ -101,9 +118,11 @@ public partial class Playlist : Control {
             context.DrawLine(hl, new(x, 0), new(x, height));
         }
 
-        for (int y = 0, i = 0;
-             y < Bounds.Height && i <= _viewModel!.Tracks.Count;
-             y += (int)DefaultTrackHeight, ++i) {
+        for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
+            var y = (i + 1 - startRow) * DefaultTrackHeight + yOffset;
+            if (y > Bounds.Height) {
+                break;
+            }
             context.DrawLine(hl, new(0, y), new(Bounds.Width, y));
         }
     }
