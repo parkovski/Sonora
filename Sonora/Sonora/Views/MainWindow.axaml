@@ -101,6 +101,7 @@
                     Command="{Binding ViewPlaylistCommand}">
                     <MenuItem.Icon>
                         <RadioButton
+                            x:Name="viewPlaylistRadio"
                             GroupName="mainViewMenuGroup"
                             IsChecked="True"
                             BorderThickness="0"
@@ -114,6 +115,7 @@
                     Command="{Binding ViewPianoRollCommand}">
                     <MenuItem.Icon>
                         <RadioButton
+                            x:Name="viewPianoRollRadio"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -127,6 +129,7 @@
                     Command="{Binding ViewAutomationEditorCommand}">
                     <MenuItem.Icon>
                         <RadioButton
+                            x:Name="viewAutomationRadio"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -140,6 +143,7 @@
                     Command="{Binding ViewAudioEditorCommand}">
                     <MenuItem.Icon>
                         <RadioButton
+                            x:Name="viewAudioRadio"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -153,6 +157,7 @@
                     Command="{Binding ViewCommunityCommand}">
                     <MenuItem.Icon>
                         <RadioButton
+                            x:Name="viewCommunityRadio"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -230,9 +235,12 @@
                 ResizeDirection="Columns"/>
             <DockPanel Grid.Row="0" Grid.Column="2">
                 <views:WorkspaceToolbarView x:Name="workspaceToolbar"
+                    DataContext="{Binding WorkspaceToolbar}"
                     DockPanel.Dock="Top"/>
-                <views:PlaylistView x:Name="playlist"
-                    DataContext="{Binding Playlist}"/>
+                <ContentControl x:Name="mainContent">
+                    <views:PlaylistView x:Name="playlist"
+                        DataContext="{Binding Playlist}"/>
+                </ContentControl>
             </DockPanel>
             <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
                 ResizeDirection="Rows"/>

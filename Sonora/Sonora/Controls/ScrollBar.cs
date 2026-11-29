@@ -101,12 +101,23 @@ public class ScrollBar : Control {
         InvalidateVisual();
     }
 
+    public void ScrollTo(double percent) {
+        if (_percent < 0) {
+            _percent = 0;
+        }
+        if (_percent > 1) {
+            _percent = 1;
+        }
+        _percent = percent;
+        InvalidateVisual();
+    }
+
     private double CrossSize =>
         Orientation == Orientation.Vertical
         ? Bounds.Width
         : Bounds.Height;
 
-    private void SetScrollPercent(double pointer) {
+    private void SetScrollPointer(double pointer) {
         double coord = pointer - _pointerOffset;
         double size = ScrollBodySize - _scrollerSize;
         if (size <= 0 || coord <= 0) {
@@ -167,11 +178,11 @@ public class ScrollBar : Control {
         if (_pointerPressed) {
             if (_pointerTarget == PointerTarget.ScrollHandle) {
                 if (Orientation == Orientation.Vertical) {
-                    SetScrollPercent(pt.Y);
+                    SetScrollPointer(pt.Y);
                     EmitScroll();
                     InvalidateVisual();
                 } else {
-                    SetScrollPercent(pt.X);
+                    SetScrollPointer(pt.X);
                     EmitScroll();
                     InvalidateVisual();
                 }
@@ -185,7 +196,7 @@ public class ScrollBar : Control {
                     } else if (_scrollerSize <= MinScrollerSize) {
                         _scrollerSize = MinScrollerSize;
                     }
-                    SetScrollPercent(pt.Y);
+                    SetScrollPointer(pt.Y);
                 } else {
                     var delta = GetScrollOffset() - pt.X + _pointerOffset;
                     _scrollerSize += delta;
@@ -194,7 +205,7 @@ public class ScrollBar : Control {
                     } else if (_scrollerSize <= MinScrollerSize) {
                         _scrollerSize = MinScrollerSize;
                     }
-                    SetScrollPercent(pt.X);
+                    SetScrollPointer(pt.X);
                 }
                 EmitResize();
                 InvalidateVisual();

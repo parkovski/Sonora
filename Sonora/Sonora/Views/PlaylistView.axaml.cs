@@ -9,6 +9,10 @@ public partial class PlaylistView : UserControl {
 
     public PlaylistView() {
         InitializeComponent();
+        Loaded += (_, _) => {
+            hscroll.ScrollTo(ViewModel.HorizontalOffset);
+            vscroll.ScrollTo(ViewModel.VerticalOffset);
+        };
     }
 
     private void ScrolledHorizontal(object sender, ScrollEventArgs e) {
@@ -33,7 +37,6 @@ public partial class PlaylistView : UserControl {
             vscroll.SetContentSize(e.NewSize.Height, 64 * 5);
         }
         if (e.WidthChanged) {
-            // TODO
             hscroll.SetContentSize(
                 e.NewSize.Width,
                 e.NewSize.Width / ViewModel.HorizontalScale

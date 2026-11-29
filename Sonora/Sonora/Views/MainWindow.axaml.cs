@@ -15,4 +15,18 @@ public partial class MainWindow : Window {
             InitView<MixerView, MixerViewModel>(mixer, vm.Mixer);
         };
     }
+
+    public bool HasMainContent<T>() {
+        return mainContent.Content is T;
+    }
+
+    public void SetMainContent(object content) {
+        mainContent.Content = content;
+
+        if (content is PlaylistView) {
+            viewPlaylistRadio.IsChecked = true;
+        } else if (content is PianoRollView) {
+            viewPianoRollRadio.IsChecked = true;
+        }
+    }
 }

@@ -8,6 +8,8 @@ namespace Sonora.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
+    public WorkspaceToolbarViewModel WorkspaceToolbar { get; init; }
+
     public BrowserViewModel Browser { get; init; }
 
     public PlaylistViewModel Playlist { get; init; }
@@ -17,11 +19,14 @@ public partial class MainWindowViewModel : ViewModelBase
     public MixerViewModel Mixer { get; init; }
 
     public MainWindowViewModel() {
+        WorkspaceToolbar = new(this);
         Browser = new();
         Playlist = new();
         PianoRoll = new();
         Mixer = new();
     }
+
+    private MainWindow MainWindow => (MainWindow)View!;
 
 #region File menu
     [RelayCommand]
@@ -82,23 +87,35 @@ public partial class MainWindowViewModel : ViewModelBase
 
 #region View menu
     [RelayCommand]
-    private void ViewPlaylist() {
+    public void ViewPlaylist() {
+        if (MainWindow.HasMainContent<PlaylistView>()) {
+            return;
+        }
+        MainWindow.SetMainContent(new PlaylistView {
+            DataContext = Playlist
+        });
     }
 
     [RelayCommand]
-    private void ViewPianoRoll() {
+    public void ViewPianoRoll() {
+        if (MainWindow.HasMainContent<PianoRollView>()) {
+            return;
+        }
+        MainWindow.SetMainContent(new PianoRollView {
+            DataContext = PianoRoll
+        });
     }
 
     [RelayCommand]
-    private void ViewAutomationEditor() {
+    public void ViewAutomationEditor() {
     }
 
     [RelayCommand]
-    private void ViewAudioEditor() {
+    public void ViewAudioEditor() {
     }
 
     [RelayCommand]
-    private void ViewCommunity() {
+    public void ViewCommunity() {
     }
 
     [RelayCommand]
