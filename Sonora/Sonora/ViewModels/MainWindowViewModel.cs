@@ -16,6 +16,10 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public PianoRollViewModel PianoRoll { get; init; }
 
+    public AutomationEditorViewModel AutomationEditor { get; init; }
+
+    public AudioEditorViewModel AudioEditor { get; init; }
+
     public MixerViewModel Mixer { get; init; }
 
     public MainWindowViewModel() {
@@ -23,6 +27,8 @@ public partial class MainWindowViewModel : ViewModelBase
         Browser = new();
         Playlist = new();
         PianoRoll = new();
+        AutomationEditor = new();
+        AudioEditor = new();
         Mixer = new();
     }
 
@@ -108,10 +114,22 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand]
     public void ViewAutomationEditor() {
+        if (MainWindow.HasMainContent<AutomationEditorView>()) {
+            return;
+        }
+        MainWindow.SetMainContent(new AutomationEditorView {
+            DataContext = AutomationEditor
+        });
     }
 
     [RelayCommand]
     public void ViewAudioEditor() {
+        if (MainWindow.HasMainContent<AudioEditorView>()) {
+            return;
+        }
+        MainWindow.SetMainContent(new AudioEditorView {
+            DataContext = AudioEditor
+        });
     }
 
     [RelayCommand]

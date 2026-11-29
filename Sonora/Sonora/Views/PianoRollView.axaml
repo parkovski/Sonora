@@ -6,7 +6,8 @@
              xmlns:vm="using:Sonora.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Sonora.Views.PianoRollView"
-             x:DataType="vm:PianoRollViewModel">
+             x:DataType="vm:PianoRollViewModel"
+             Background="Purple">
     <Design.DataContext>
         <vm:PianoRollViewModel />
     </Design.DataContext>

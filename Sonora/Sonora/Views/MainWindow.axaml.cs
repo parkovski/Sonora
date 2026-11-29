@@ -27,6 +27,10 @@ public partial class MainWindow : Window {
             viewPlaylistRadio.IsChecked = true;
         } else if (content is PianoRollView) {
             viewPianoRollRadio.IsChecked = true;
+        } else if (content is AutomationEditorView) {
+            viewAutomationRadio.IsChecked = true;
+        } else if (content is AudioEditorView) {
+            viewAudioRadio.IsChecked = true;
         }
     }
 }
