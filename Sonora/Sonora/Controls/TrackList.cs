@@ -114,6 +114,23 @@ public class TrackList : Control {
         return (IBrush)sep!;
     }
 
+    private void GetRowInfo(out int startRow, out double yOffset,
+                            out double height) {
+        var rowHeight = DefaultTrackHeight;
+        var rowsOnScreen = Math.Min(
+            Bounds.Height / rowHeight,
+            ViewModel.Tracks.Count
+        );
+        var startRowDbl = ViewModel.VerticalOffset
+            * (ViewModel.Tracks.Count - rowsOnScreen);
+        startRow = (int)Math.Floor(startRowDbl);
+        yOffset = ((double)startRow - startRowDbl) * rowHeight;
+        height = Math.Min(
+            Bounds.Height,
+            rowsOnScreen * DefaultTrackHeight
+        );
+    }
+
     static TrackList() {
         AffectsRender<TrackList>(BackgroundProperty);
         AffectsRender<TrackList>(ForegroundProperty);
@@ -171,7 +188,8 @@ public class TrackList : Control {
 
         var pt = e.GetPosition(relativeTo: this);
         // TODO: Account for scrolling and track resizing.
-        var track = (int)(pt.Y / DefaultTrackHeight);
+        GetRowInfo(out var startRow, out var yOffset, out _);
+        var track = (int)((pt.Y - yOffset) / DefaultTrackHeight) + startRow;
         if (track >= ViewModel.Tracks.Count) {
             return;
         } else if (track == ViewModel.SelectedIndex) {
@@ -196,29 +214,10 @@ public class TrackList : Control {
         var scale = new ScaleTransform();
 
         var area = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        context.DrawRectangle(background, null, area);
-
         var separatorPen = new Pen(separatorBrush);
-        context.DrawLine(separatorPen, new(0, 0), new(Bounds.Width, 0));
+        context.DrawRectangle(background, separatorPen, area);
 
-        var rowHeight = DefaultTrackHeight;
-        var rowsOnScreen = Math.Min(
-            Bounds.Height / rowHeight,
-            ViewModel.Tracks.Count
-        );
-        var startRowDbl = ViewModel.VerticalOffset
-            * (ViewModel.Tracks.Count - rowsOnScreen);
-        int startRow = (int)Math.Floor(startRowDbl);
-        double yOffset = ((double)startRow - startRowDbl) * rowHeight;
-
-        var height = Math.Min(
-            Bounds.Height,
-            rowsOnScreen * DefaultTrackHeight
-        );
-        context.DrawLine(separatorPen, new(0, 0), new(0, height));
-        context.DrawLine(separatorPen, new(0, 0), new(Bounds.Width, 0));
-        context.DrawLine(separatorPen, new(0, height - 1),
-                         new(Bounds.Width, height - 1));
+        GetRowInfo(out var startRow, out var yOffset, out var height);
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
             var text = new FormattedText(
                 ViewModel.Tracks[i].Name,

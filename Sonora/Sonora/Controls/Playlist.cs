@@ -50,6 +50,35 @@ public partial class Playlist : Control {
         return GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
     }
 
+    private void GetColInfo(out double colWidth, out int startCol,
+                            out double xOffset) {
+        colWidth = Bounds.Width
+            / (ViewModel.HorizontalScale * ViewModel.Length);
+        var colsOnScreen = Bounds.Width / colWidth;
+        var startColDbl = ViewModel.HorizontalOffset
+            * (ViewModel.Length - colsOnScreen);
+        startCol = (int)Math.Floor(startColDbl);
+        xOffset = ((double)startCol - startColDbl) * colWidth;
+
+    }
+
+    private void GetRowInfo(out int startRow, out double yOffset,
+                            out double height) {
+        var rowHeight = DefaultTrackHeight;
+        var rowsOnScreen = Math.Min(
+            Bounds.Height / rowHeight,
+            ViewModel.Tracks.Count
+        );
+        var startRowDbl = ViewModel.VerticalOffset
+            * (ViewModel.Tracks.Count - rowsOnScreen);
+        startRow = (int)Math.Floor(startRowDbl);
+        yOffset = ((double)startRow - startRowDbl) * rowHeight;
+        height = Math.Min(
+            Bounds.Height,
+            rowsOnScreen * DefaultTrackHeight
+        );
+    }
+
     static Playlist() {
         AffectsRender<Playlist>(BackgroundProperty);
     }
@@ -82,34 +111,12 @@ public partial class Playlist : Control {
 
     public override void Render(DrawingContext context) {
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        context.DrawRectangle(GetBackground(), null, rc);
-
         var hl = new Pen(GetHighlightBrush());
 
-        var colWidth = Bounds.Width
-            / (ViewModel.HorizontalScale * ViewModel.Length);
-        var colsOnScreen = Bounds.Width / colWidth;
-        var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length - colsOnScreen);
-        int startCol = (int)Math.Floor(startColDbl);
-        double xOffset = ((double)startCol - startColDbl) * colWidth;
+        context.DrawRectangle(GetBackground(), hl, rc);
 
-        var rowHeight = DefaultTrackHeight;
-        var rowsOnScreen = Math.Min(
-            Bounds.Height / rowHeight,
-            ViewModel.Tracks.Count
-        );
-        var startRowDbl = ViewModel.VerticalOffset
-            * (ViewModel.Tracks.Count - rowsOnScreen);
-        int startRow = (int)Math.Floor(startRowDbl);
-        double yOffset = ((double)startRow - startRowDbl) * rowHeight;
-
-        var height = Math.Min(
-            Bounds.Height,
-            rowsOnScreen * DefaultTrackHeight
-        );
-        context.DrawLine(hl, new(0, 0), new(0, height));
-        context.DrawLine(hl, new(0, 0), new(Bounds.Width, 0));
+        GetColInfo(out var colWidth, out var startCol, out var xOffset);
+        GetRowInfo(out var startRow, out var yOffset, out var height);
         for (int i = startCol; i < ViewModel.Length; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
