@@ -18,6 +18,11 @@ public class ScrollSizer : Control {
 
     public event EventHandler<ResizeEventArgs>? ScrollResized;
 
+    public void SetSize(double percent) {
+        _percentSize = percent;
+        InvalidateVisual();
+    }
+
     static ScrollSizer() {
     }
 
@@ -50,6 +55,13 @@ public class ScrollSizer : Control {
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (e.Properties.IsMiddleButtonPressed) {
             _percentSize = DefaultPercentSize;
+            ScrollResized?.Invoke(
+                this,
+                new ResizeEventArgs {
+                    PercentOffset = 0,
+                    PercentSize = _percentSize,
+                }
+            );
             InvalidateVisual();
         } else if (e.Properties.IsLeftButtonPressed) {
             _pointerPressed = true;
@@ -66,7 +78,8 @@ public class ScrollSizer : Control {
     protected override void OnPointerMoved(PointerEventArgs e) {
         if (_pointerPressed) {
             var delta = _pointerY - e.GetPosition(relativeTo: this).Y;
-            _percentSize = delta * .0005 + _percentSize;
+            _pointerY -= delta;
+            _percentSize += delta * .0125;
             if (_percentSize < MinPercentSize) {
                 _percentSize = MinPercentSize;
             } else if (_percentSize > 1.0) {
@@ -88,7 +101,7 @@ public class ScrollSizer : Control {
         var height = (Bounds.Height - ScrollerMargin * 2) * _percentSize;
         var sizerArea = new Rect(
             ScrollerMargin,
-            (Bounds.Height - ScrollerMargin - height) * 0.5,
+            (Bounds.Height - height) * 0.5,
             Bounds.Width - ScrollerMargin * 2,
             height
         );

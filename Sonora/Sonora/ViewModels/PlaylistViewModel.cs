@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sonora.Models;
+using Sonora.Controls;
 
 namespace Sonora.ViewModels;
 
@@ -78,7 +79,7 @@ public class PlaylistViewModel : ViewModelBase {
         _length = DefaultLength;
         _hscale = DefaultCellWidth / _length;
         _hoffset = 0;
-        _vscale = 1;
+        _vscale = ScrollSizer.DefaultPercentSize;
         _voffset = 0;
     }
 }

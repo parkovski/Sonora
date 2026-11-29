@@ -458,7 +458,6 @@ public class ScrollBar : Control {
                 break;
             }
 
-            // TODO: Scale these to match CrossSize.
             var origSize = 24;
             var padding = 3.0 * Bounds.Width / origSize;
             var newSize = Bounds.Width - padding * 2;
@@ -583,7 +582,6 @@ public class ScrollBar : Control {
                 break;
             }
 
-            // TODO: Scale these to match CrossSize.
             var origSize = 24;
             var padding = 3.0 * Bounds.Height / origSize;
             var newSize = Bounds.Height - padding * 2;

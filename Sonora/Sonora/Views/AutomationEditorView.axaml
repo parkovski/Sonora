@@ -7,7 +7,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Sonora.Views.AutomationEditorView"
              x:DataType="vm:AutomationEditorViewModel"
-             Background="Red">
+             Background="Purple">
     <Design.DataContext>
         <vm:AutomationEditorViewModel />
     </Design.DataContext>

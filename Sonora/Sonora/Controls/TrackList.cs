@@ -241,7 +241,7 @@ public class TrackList : Control {
                 using (var state2 = context.PushTransform(scale.Value)) {
                     context.DrawGeometry(null, fgPen, rightArrow);
                 }
-                context.DrawText(text, new(0 + 18, y + 4));
+                context.DrawText(text, new(0 + 16, y + 4));
             } else {
                 context.DrawText(text, new(4, y + 4));
             }

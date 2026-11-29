@@ -7,7 +7,7 @@ using Sonora.ViewModels;
 namespace Sonora.Controls;
 
 public partial class Playlist : Control {
-    public const double DefaultTrackHeight = 64;
+    public const double DefaultTrackHeight = 48;
 
     public static readonly DirectProperty<Playlist, PlaylistViewModel> ViewModelProperty =
         AvaloniaProperty.RegisterDirect<Playlist, PlaylistViewModel>(

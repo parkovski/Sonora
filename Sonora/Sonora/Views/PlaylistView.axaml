@@ -23,25 +23,25 @@
 
     <DockPanel>
         <DockPanel DockPanel.Dock="Left">
-            <Grid DockPanel.Dock="Top" Height="72"
+            <Grid DockPanel.Dock="Top"
                 ColumnDefinitions="140,100"
-                RowDefinitions="36,36"
+                RowDefinitions="32,32"
                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-            <Button Grid.Row="1" Grid.Column="1"
-                Classes="noRoundedCorners"
-                Background="{StaticResource transparentBrush}"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                Padding="11,11,0,0">
-                <Path Stroke="{DynamicResource ButtonForeground}"
-                    StrokeThickness="1"
-                    Data="{StaticResource plusIcon}"
-                    Width="18" Height="18">
-                    <Path.RenderTransform>
-                        <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
-                    </Path.RenderTransform>
-                </Path>
-            </Button>
+                <Button Grid.Row="1" Grid.Column="1"
+                    Classes="noRoundedCorners"
+                    Background="{StaticResource transparentBrush}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="11,11,0,0">
+                    <Path Stroke="{DynamicResource ButtonForeground}"
+                        StrokeThickness="1"
+                        Data="{StaticResource plusIcon}"
+                        Width="18" Height="18">
+                        <Path.RenderTransform>
+                            <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                        </Path.RenderTransform>
+                    </Path>
+                </Button>
             </Grid>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" ZIndex="-1">
                 <DockPanel Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
@@ -96,25 +96,25 @@
             <DockPanel DockPanel.Dock="Top">
                 <ctrl:ScrollSizer x:Name="sizer"
                     DockPanel.Dock="Right"
-                    Width="24" Height="24"
+                    Width="20" Height="20"
                     ScrollResized="ScrollSizerResized"/>
                 <ctrl:ScrollBar x:Name="hscroll"
                     Orientation="Horizontal"
                     Magic="True"
-                    Height="24"
+                    Height="20"
                     Scrolled="ScrolledHorizontal"
                     ScrollResized="ScrollResizedHorizontal"/>
             </DockPanel>
             <ctrl:ScrollBar x:Name="vscroll"
                 DockPanel.Dock="Right"
                 Orientation="Vertical"
-                Width="24"
+                Width="20"
                 Scrolled="ScrolledVertical"/>
             <DockPanel>
                 <ctrl:PlaylistHeader x:Name="header"
                     ViewModel="{Binding}"
                     DockPanel.Dock="Top"
-                    Height="48"/>
+                    Height="44"/>
                 <ctrl:Playlist x:Name="playlist" ViewModel="{Binding}"
                     SizeChanged="PlaylistSizeChanged"/>
             </DockPanel>
