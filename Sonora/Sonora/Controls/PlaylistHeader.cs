@@ -106,7 +106,7 @@ public class PlaylistHeader : Control {
             if (x < -4) {
                 continue;
             }
-            if (x <= 0) {
+            if (x <= 4) {
                 x += 4;
             }
             if (i % 4 == 0) {

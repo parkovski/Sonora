@@ -9,8 +9,6 @@ using System.ComponentModel;
 namespace Sonora.Controls;
 
 public class TrackList : Control {
-    const int DefaultTrackHeight = 64;
-
     private bool _pointerPressed = false;
 
     public static readonly DirectProperty<TrackList, PlaylistViewModel> ViewModelProperty =
@@ -116,7 +114,7 @@ public class TrackList : Control {
 
     private void GetRowInfo(out int startRow, out double yOffset,
                             out double height) {
-        var rowHeight = DefaultTrackHeight;
+        var rowHeight = Playlist.DefaultTrackHeight;
         var rowsOnScreen = Math.Min(
             Bounds.Height / rowHeight,
             ViewModel.Tracks.Count
@@ -127,7 +125,7 @@ public class TrackList : Control {
         yOffset = ((double)startRow - startRowDbl) * rowHeight;
         height = Math.Min(
             Bounds.Height,
-            rowsOnScreen * DefaultTrackHeight
+            rowsOnScreen * Playlist.DefaultTrackHeight
         );
     }
 
@@ -187,9 +185,10 @@ public class TrackList : Control {
         }
 
         var pt = e.GetPosition(relativeTo: this);
-        // TODO: Account for scrolling and track resizing.
+        // TODO: Account for track resizing.
         GetRowInfo(out var startRow, out var yOffset, out _);
-        var track = (int)((pt.Y - yOffset) / DefaultTrackHeight) + startRow;
+        var track = (int)((pt.Y - yOffset) / Playlist.DefaultTrackHeight)
+            + startRow;
         if (track >= ViewModel.Tracks.Count) {
             return;
         } else if (track == ViewModel.SelectedIndex) {
@@ -209,15 +208,18 @@ public class TrackList : Control {
         var foreground = GetForeground();
         var fgPen = new Pen(foreground);
         var separatorBrush = GetSeparatorBrush();
+        var separatorPen = new Pen(separatorBrush);
         var ellipsis = GetResource<StreamGeometry>("ellipsisIcon");
         var translate = new TranslateTransform();
         var scale = new ScaleTransform();
 
-        var area = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        var separatorPen = new Pen(separatorBrush);
-        context.DrawRectangle(background, separatorPen, area);
-
         GetRowInfo(out var startRow, out var yOffset, out var height);
+
+        context.DrawRectangle(background, null,
+                              new Rect(0, 0, Bounds.Width, Bounds.Height));
+        context.DrawRectangle(null, separatorPen,
+                              new Rect(0, 0, Bounds.Width, height));
+
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
             var text = new FormattedText(
                 ViewModel.Tracks[i].Name,
@@ -228,7 +230,7 @@ public class TrackList : Control {
                 foreground
             );
 
-            var y = (i - startRow) * DefaultTrackHeight + yOffset;
+            var y = (i - startRow) * Playlist.DefaultTrackHeight + yOffset;
             if (i == ViewModel.SelectedIndex) {
                 var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
                 translate.X = 0;
@@ -245,7 +247,7 @@ public class TrackList : Control {
             }
 
             translate.X = 3;
-            translate.Y = y + DefaultTrackHeight - 15;
+            translate.Y = y + Playlist.DefaultTrackHeight - 15;
             scale.ScaleX = 1.5;
             scale.ScaleY = 1.5;
             using (var state = context.PushTransform(translate.Value))
@@ -255,8 +257,8 @@ public class TrackList : Control {
 
             context.DrawLine(
                 separatorPen,
-                new(0, y + DefaultTrackHeight),
-                new(Bounds.Width, y + DefaultTrackHeight)
+                new(0, y + Playlist.DefaultTrackHeight),
+                new(Bounds.Width, y + Playlist.DefaultTrackHeight)
             );
         }
     }

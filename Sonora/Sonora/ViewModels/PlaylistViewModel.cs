@@ -5,6 +5,7 @@ namespace Sonora.ViewModels;
 
 public class PlaylistViewModel : ViewModelBase {
     private const int DefaultLength = 64;
+    private const double DefaultCellWidth = 32;
 
     public IList<TrackViewModel> Tracks { get; init; } = new List<TrackViewModel>() {
         new(new(TrackKind.Midi, 0)),
@@ -26,6 +27,15 @@ public class PlaylistViewModel : ViewModelBase {
 
     public TrackViewModel? SelectedTrack =>
         SelectedIndex == -1 ? null : Tracks[SelectedIndex];
+
+    private int _length;
+    public int Length {
+        get => _length;
+        set {
+            _length = value;
+            this.OnPropertyChanged(nameof(Length));
+        }
+    }
 
     private double _hscale;
     public double HorizontalScale {
@@ -63,17 +73,12 @@ public class PlaylistViewModel : ViewModelBase {
         }
     }
 
-    private int _length;
-    public int Length {
-        get => _length;
-        set {
-            _length = value;
-            this.OnPropertyChanged(nameof(Length));
-        }
-    }
-
     public PlaylistViewModel() {
-        SelectedIndex = 0;
-        Length = DefaultLength;
+        _selectedIndex = 0;
+        _length = DefaultLength;
+        _hscale = DefaultCellWidth / _length;
+        _hoffset = 0;
+        _vscale = 1;
+        _voffset = 0;
     }
 }

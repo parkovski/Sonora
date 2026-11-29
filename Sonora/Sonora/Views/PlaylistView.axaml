@@ -23,8 +23,26 @@
 
     <DockPanel>
         <DockPanel DockPanel.Dock="Left">
-            <ContentControl DockPanel.Dock="Top" Height="72"
-                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+            <Grid DockPanel.Dock="Top" Height="72"
+                ColumnDefinitions="140,100"
+                RowDefinitions="36,36"
+                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+            <Button Grid.Row="1" Grid.Column="1"
+                Classes="noRoundedCorners"
+                Background="{StaticResource transparentBrush}"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Padding="11,11,0,0">
+                <Path Stroke="{DynamicResource ButtonForeground}"
+                    StrokeThickness="1"
+                    Data="{StaticResource plusIcon}"
+                    Width="18" Height="18">
+                    <Path.RenderTransform>
+                        <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                    </Path.RenderTransform>
+                </Path>
+            </Button>
+            </Grid>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" ZIndex="-1">
                 <DockPanel Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
                     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*">
