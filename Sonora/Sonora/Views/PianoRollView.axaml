@@ -6,13 +6,37 @@
              xmlns:vm="using:Sonora.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Sonora.Views.PianoRollView"
-             x:DataType="vm:PianoRollViewModel"
-             Background="Purple">
+             x:DataType="vm:PianoRollViewModel">
     <Design.DataContext>
         <vm:PianoRollViewModel />
     </Design.DataContext>
     <DockPanel>
-        <ctrl:Piano DockPanel.Dock="Left" Width="64"/>
-        <ctrl:PianoRoll/>
+        <DockPanel DockPanel.Dock="Top">
+            <TextBlock
+                DockPanel.Dock="Left"
+                Width="64"
+                Height="20"
+                TextAlignment="Center"
+                Padding="0,2,0,0"
+                Foreground="Black"
+                Background="LightGreen">
+                Ch. 1
+            </TextBlock>
+            <ctrl:ScrollSizer x:Name="sizer"
+                DockPanel.Dock="Right"
+                Width="20" Height="20"/>
+            <ctrl:ScrollBar x:Name="hscroll"
+                Orientation="Horizontal"
+                Magic="True"
+                Height="20"/>
+        </DockPanel>
+        <ctrl:ScrollBar x:Name="vscroll"
+            DockPanel.Dock="Right"
+            Orientation="Vertical"
+            Width="20"/>
+        <DockPanel>
+            <ctrl:Piano DockPanel.Dock="Left" Width="64"/>
+            <ctrl:PianoRoll/>
+        </DockPanel>
     </DockPanel>
 </UserControl>

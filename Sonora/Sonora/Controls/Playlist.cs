@@ -59,7 +59,6 @@ public partial class Playlist : Control {
             * (ViewModel.Length - colsOnScreen);
         startCol = (int)Math.Floor(startColDbl);
         xOffset = ((double)startCol - startColDbl) * colWidth;
-
     }
 
     private void GetRowInfo(out int startRow, out double yOffset,

@@ -6,7 +6,7 @@ namespace Sonora.ViewModels;
 
 public class PlaylistViewModel : ViewModelBase {
     private const int DefaultLength = 64;
-    private const double DefaultCellWidth = 32;
+    private const double DefaultCellsOnScreen = 16;
 
     public IList<TrackViewModel> Tracks { get; init; } = new List<TrackViewModel>() {
         new(new(TrackKind.Midi, 0)),
@@ -16,7 +16,7 @@ public class PlaylistViewModel : ViewModelBase {
         new(new(TrackKind.Audio, 4)),
     };
 
-    private int _selectedIndex = -1;
+    private int _selectedIndex;
     public int SelectedIndex {
         get => _selectedIndex;
         set {
@@ -75,9 +75,9 @@ public class PlaylistViewModel : ViewModelBase {
     }
 
     public PlaylistViewModel() {
-        _selectedIndex = 0;
+        _selectedIndex = -1;
         _length = DefaultLength;
-        _hscale = DefaultCellWidth / _length;
+        _hscale = DefaultCellsOnScreen / _length;
         _hoffset = 0;
         _vscale = ScrollSizer.DefaultPercentSize;
         _voffset = 0;

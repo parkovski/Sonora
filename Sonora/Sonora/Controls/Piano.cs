@@ -4,7 +4,8 @@ using Avalonia.Media;
 namespace Sonora.Controls;
 
 public class Piano : Control {
-    private const double DefaultTrackHeight = 16;
+    public const double DefaultTrackHeight = 16;
+    public const int Tracks = 88;
     private const double DefaultBlackKeyHeight = DefaultTrackHeight;
     private const double DefaultWhiteKeyHeight = 24;
     private const double BlackKeyWidthDifference = 24;
@@ -37,7 +38,7 @@ public class Piano : Control {
                     Bounds.Width - BlackKeyWidthDifference,
                     trackHeight
                 );
-                context.DrawRectangle(Brushes.Black, grayPen, rc);
+                context.DrawRectangle(Brushes.Black, null, rc);
             }
             for (var i = 0; i < 2; ++i) {
                 var rc = new Rect(
@@ -46,7 +47,7 @@ public class Piano : Control {
                     Bounds.Width - BlackKeyWidthDifference,
                     trackHeight
                 );
-                context.DrawRectangle(Brushes.Black, grayPen, rc);
+                context.DrawRectangle(Brushes.Black, null, rc);
             }
         }
     }
