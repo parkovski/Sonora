@@ -1,7 +1,6 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Data;
 using Avalonia.Input;
 using Sonora.ViewModels;
 using System.ComponentModel;
@@ -11,19 +10,7 @@ namespace Sonora.Controls;
 public class TrackList : Control {
     private bool _pointerPressed = false;
 
-    public static readonly DirectProperty<TrackList, PlaylistViewModel> ViewModelProperty =
-        AvaloniaProperty.RegisterDirect<TrackList, PlaylistViewModel>(
-            nameof(ViewModel),
-            o => o.ViewModel,
-            (o, v) => o.ViewModel = v,
-            defaultBindingMode: BindingMode.OneWay
-        );
-
-    PlaylistViewModel? _viewModel;
-    public PlaylistViewModel ViewModel {
-        get => _viewModel!;
-        set => SetAndRaise(ViewModelProperty, ref _viewModel!, value);
-    }
+    private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
     public static readonly StyledProperty<IBrush?> BackgroundProperty =
         AvaloniaProperty.Register<TrackList, IBrush?>(

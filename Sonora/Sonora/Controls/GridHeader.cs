@@ -1,14 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Data;
-using System.ComponentModel;
-using System.Globalization;
 using System.Collections.Generic;
+using System.Globalization;
+using System.ComponentModel;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
-public class PlaylistHeader : Control {
+public class GridHeader : Control {
     private IList<FormattedText> _numbers;
 
     private void GenerateNumbers(bool regen) {
@@ -37,19 +36,8 @@ public class PlaylistHeader : Control {
         }
     }
 
-    public static readonly DirectProperty<PlaylistHeader, PlaylistViewModel> ViewModelProperty =
-        AvaloniaProperty.RegisterDirect<PlaylistHeader, PlaylistViewModel>(
-            nameof(ViewModel),
-            o => o.ViewModel,
-            (o, v) => o.ViewModel = v,
-            defaultBindingMode: BindingMode.OneWay
-        );
-
-    PlaylistViewModel? _viewModel;
-    public PlaylistViewModel ViewModel {
-        get => _viewModel!;
-        set => SetAndRaise(ViewModelProperty, ref _viewModel!, value);
-    }
+    private EditableGridViewModelBase ViewModel =>
+        (EditableGridViewModelBase)DataContext!;
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
         GenerateNumbers(regen: true);
@@ -76,7 +64,7 @@ public class PlaylistHeader : Control {
         ViewModel.PropertyChanged -= OnPropertyChanged;
     }
 
-    public PlaylistHeader() {
+    public GridHeader() {
         _numbers = new List<FormattedText>();
         this.Loaded += (s, e) => InvalidateVisual();
     }
