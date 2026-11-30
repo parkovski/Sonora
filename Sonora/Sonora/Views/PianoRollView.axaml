@@ -11,29 +11,35 @@
         <vm:PianoRollViewModel />
     </Design.DataContext>
     <DockPanel>
-        <DockPanel DockPanel.Dock="Top">
-            <TextBlock
-                DockPanel.Dock="Left"
-                Width="64"
-                Height="20"
-                TextAlignment="Center"
-                Padding="0,2,0,0"
-                Foreground="Black"
-                Background="LightGreen">
-                Ch. 1
-            </TextBlock>
+        <DockPanel DockPanel.Dock="Right">
             <ctrl:ScrollSizer x:Name="sizer"
-                DockPanel.Dock="Right"
+                DockPanel.Dock="Top"
                 Width="20" Height="20"/>
-            <ctrl:ScrollBar x:Name="hscroll"
-                Orientation="Horizontal"
-                Magic="True"
-                Height="20"/>
+            <ctrl:ScrollBar x:Name="vscroll"
+                Orientation="Vertical"
+                Width="20"/>
         </DockPanel>
-        <ctrl:ScrollBar x:Name="vscroll"
-            DockPanel.Dock="Right"
-            Orientation="Vertical"
-            Width="20"/>
+        <DockPanel DockPanel.Dock="Top">
+            <ContentControl DockPanel.Dock="Left"
+                Width="64" Height="64"
+                Background="LightGreen">
+                <TextBlock
+                    Width="64"
+                    TextAlignment="Center"
+                    VerticalAlignment="Center"
+                    Padding="0,2,0,0"
+                    Foreground="Black">
+                    Ch. 1
+                </TextBlock>
+            </ContentControl>
+            <StackPanel>
+                <ctrl:ScrollBar x:Name="hscroll"
+                    Orientation="Horizontal"
+                    Magic="True"
+                    Height="20"/>
+                <ctrl:GridHeader Height="44" DataContext="{Binding}"/>
+            </StackPanel>
+        </DockPanel>
         <DockPanel>
             <ctrl:Piano DockPanel.Dock="Left" Width="64"/>
             <ctrl:PianoRoll/>
