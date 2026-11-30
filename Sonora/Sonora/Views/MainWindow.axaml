@@ -43,6 +43,7 @@
         <KeyBinding Gesture="F9" Command="{Binding ViewMixerCommand}"/>
         <KeyBinding Gesture="F10" Command="{Binding ViewBrowserCommand}"/>
         <KeyBinding Gesture="F11" Command="{Binding ViewCommunityCommand}"/>
+        <!--KeyBinding Gesture="F12" Command="{Binding ViewStoreCommand}"/-->
 
         <KeyBinding Gesture="{OnPlatform Ctrl+P, macOS=Cmd+P}"
             Command="{Binding ProjectSettingsCommand}"/>
@@ -158,6 +159,20 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewCommunityRadio"
+                            GroupName="mainViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Store"
+                    InputGesture="F12"
+                    Command="{Binding ViewStoreCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            x:Name="viewStoreRadio"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"

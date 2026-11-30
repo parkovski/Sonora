@@ -137,6 +137,10 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    public void ViewStore() {
+    }
+
+    [RelayCommand]
     private void ViewMixer() {
     }
 

@@ -33,4 +33,9 @@ public partial class WorkspaceToolbarViewModel : ViewModelBase {
     private void ViewCommunity() {
         _mainWindow.ViewCommunity();
     }
+
+    [RelayCommand]
+    private void ViewStore() {
+        _mainWindow.ViewStore();
+    }
 }
