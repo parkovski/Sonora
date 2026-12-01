@@ -12,7 +12,6 @@ public class TrackList : Control {
     private bool _pointerPressed = false;
 
     private IBrush _backgroundBrush;
-    private IBrush _highlightBrush;
     private IBrush _foregroundBrush;
     private IBrush _separatorBrush;
     private Pen _foregroundPen;
@@ -24,14 +23,13 @@ public class TrackList : Control {
 
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
-    [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
+    [MemberNotNull(nameof(_backgroundBrush),
                    nameof(_foregroundBrush), nameof(_separatorBrush),
                    nameof(_foregroundPen), nameof(_separatorPen))]
     private void RefreshResources() {
         _backgroundBrush = GetResource<IBrush>("SystemControlBackgroundChromeMediumLowBrush");
-        _highlightBrush = GetResource<IBrush>("SystemControlHighlightListLowBrush");
         _foregroundBrush = GetResource<IBrush>("TextControlForeground");
-        _separatorBrush = GetResource<IBrush>("SystemControlHighlightListLowBrush");
+        _separatorBrush = GetResource<IBrush>("ButtonBorderBrush");
         _foregroundPen = new Pen(_foregroundBrush);
         _separatorPen = new Pen(_separatorBrush);
     }
@@ -132,9 +130,8 @@ public class TrackList : Control {
 
         context.DrawRectangle(_backgroundBrush, null,
                               new Rect(0, 0, Bounds.Width, Bounds.Height));
-        context.DrawRectangle(null, _separatorPen,
-                              new Rect(0, 0, Bounds.Width, height));
 
+        bool first = true;
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
             var text = new FormattedText(
                 ViewModel.Tracks[i].Name,
@@ -173,6 +170,22 @@ public class TrackList : Control {
                 context.DrawGeometry(null, _separatorPen, _ellipsisIcon);
             }
 
+            if (first) {
+                first = false;
+                // top
+                context.DrawLine(
+                    _separatorPen,
+                    new(0, y),
+                    new(Bounds.Width, y)
+                );
+            }
+            // left
+            context.DrawLine(
+                _separatorPen,
+                new(0, y),
+                new(0, y + Playlist.DefaultTrackHeight)
+            );
+            // bottom
             context.DrawLine(
                 _separatorPen,
                 new(0, y + Playlist.DefaultTrackHeight),

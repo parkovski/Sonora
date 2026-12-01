@@ -12,8 +12,12 @@
     </Design.DataContext>
 
     <Control.Styles>
-        <Style Selector="Button.noRoundedCorners /template/ ContentPresenter#PART_ContentPresenter">
+        <Style Selector="Button.flatBtn /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.blCorner /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="0,0,0,10"/>
         </Style>
     </Control.Styles>
 
@@ -23,79 +27,86 @@
 
     <DockPanel>
         <DockPanel DockPanel.Dock="Left">
-            <Grid DockPanel.Dock="Top"
-                ColumnDefinitions="140,100"
-                RowDefinitions="20,32"
+            <Border DockPanel.Dock="Top" CornerRadius="10,0,0,0"
                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                <TextBlock Grid.Row="1" Grid.Column="0"
-                    VerticalAlignment="Bottom"
-                    Padding="10,0,0,2">
-                    Clips:
-                </TextBlock>
-                <Button Grid.Row="1" Grid.Column="1"
-                    Classes="noRoundedCorners"
-                    Background="{StaticResource transparentBrush}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Center"
-                    Padding="10,10,0,0">
-                    <Path Stroke="{DynamicResource ButtonForeground}"
-                        StrokeThickness="1"
-                        Data="{StaticResource plusIcon}"
-                        Width="18" Height="18">
-                        <Path.RenderTransform>
-                            <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
-                        </Path.RenderTransform>
-                    </Path>
-                </Button>
-            </Grid>
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" ZIndex="-1">
-                <DockPanel Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-                    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*">
-                        <Button Grid.Column="0"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center"
-                            VerticalContentAlignment="Center"
-                            Background="{StaticResource transparentBrush}"
-                            Classes="noRoundedCorners">
-                            <Path Stroke="{DynamicResource ButtonForeground}"
-                                StrokeThickness="1"
-                                Data="{StaticResource duplicateIcon}"
-                                Width="18" Height="18">
-                                <Path.RenderTransform>
-                                    <ScaleTransform ScaleX="0.75" ScaleY="0.75"/>
-                                </Path.RenderTransform>
-                            </Path>
-                        </Button>
-                        <Button Grid.Column="1"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center"
-                            VerticalContentAlignment="Center"
-                            Padding="12,12,0,0"
-                            Background="{StaticResource transparentBrush}"
-                            Classes="noRoundedCorners">
-                            <Path Stroke="{DynamicResource ButtonForeground}"
-                                StrokeThickness="1"
-                                Data="{StaticResource plusIcon}"
-                                Width="18" Height="18">
-                                <Path.RenderTransform>
-                                    <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
-                                </Path.RenderTransform>
-                            </Path>
-                        </Button>
-                    </Grid>
-                    <ListBox x:Name="patterns" Width="140"
-                        ItemsSource="{Binding SelectedTrack?.Patterns}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Name}"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
-                <ctrl:TrackList x:Name="tracklist"
-                    DataContext="{Binding}"
-                    Width="100"/>
-            </StackPanel>
+                <Grid
+                    ColumnDefinitions="140,100"
+                    RowDefinitions="20,32">
+                    <TextBlock Grid.Row="1" Grid.Column="0"
+                        VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center"
+                        Padding="0,0,0,2">
+                        Clips
+                    </TextBlock>
+                    <Button Grid.Row="1" Grid.Column="1"
+                        Classes="flatBtn"
+                        Background="{StaticResource transparentBrush}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Padding="10,10,0,0">
+                        <Path Stroke="{DynamicResource ButtonForeground}"
+                            StrokeThickness="1"
+                            Data="{StaticResource plusIcon}"
+                            Width="18" Height="18">
+                            <Path.RenderTransform>
+                                <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+                </Grid>
+            </Border>
+            <Border DockPanel.Dock="Left" ZIndex="-1"
+                CornerRadius="0,0,0,10"
+                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*">
+                            <Button Grid.Column="0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Background="{StaticResource transparentBrush}"
+                                Classes="flatBtn blCorner">
+                                <Path Stroke="{DynamicResource ButtonForeground}"
+                                    StrokeThickness="1"
+                                    Data="{StaticResource duplicateIcon}"
+                                    Width="18" Height="18">
+                                    <Path.RenderTransform>
+                                        <ScaleTransform ScaleX="0.75" ScaleY="0.75"/>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Button>
+                            <Button Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Padding="12,12,0,0"
+                                Background="{StaticResource transparentBrush}"
+                                Classes="flatBtn">
+                                <Path Stroke="{DynamicResource ButtonForeground}"
+                                    StrokeThickness="1"
+                                    Data="{StaticResource plusIcon}"
+                                    Width="18" Height="18">
+                                    <Path.RenderTransform>
+                                        <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Button>
+                        </Grid>
+                        <ListBox x:Name="patterns" Width="140"
+                            ItemsSource="{Binding SelectedTrack?.Patterns}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    <ctrl:TrackList x:Name="tracklist"
+                        DataContext="{Binding}"
+                        Width="100"/>
+                </StackPanel>
+            </Border>
         </DockPanel>
         <DockPanel>
             <DockPanel DockPanel.Dock="Top">

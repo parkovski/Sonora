@@ -28,12 +28,15 @@
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="VerticalContentAlignment" Value="Top"/>
         </Style>
+        <Style Selector="Button.marginRight">
+            <Setter Property="Margin" Value="0,0,2,0"/>
+        </Style>
     </Control.Styles>
 
-    <DockPanel Margin="2,0,2,0">
+    <DockPanel Margin="2,0,0,0">
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
             <Button Command="{Binding ViewPianoRollCommand}"
-                Classes="iconbtn"
+                Classes="iconbtn marginRight"
                 ToolTip.Tip="Piano roll">
                 <Path Stroke="{DynamicResource ButtonForeground}"
                     StrokeThickness="2"
@@ -45,7 +48,7 @@
                 </Path>
             </Button>
             <Button Command="{Binding ViewAutomationEditorCommand}"
-                Classes="iconbtn"
+                Classes="iconbtn marginRight"
                 ToolTip.Tip="Automation editor">
                 <Path Stroke="{DynamicResource ButtonForeground}"
                     StrokeThickness="2"
@@ -57,7 +60,7 @@
                 </Path>
             </Button>
             <Button Command="{Binding ViewAudioEditorCommand}"
-                Classes="iconbtn"
+                Classes="iconbtn marginRight"
                 ToolTip.Tip="Audio editor">
                 <Path Stroke="{DynamicResource ButtonForeground}"
                     StrokeThickness="2"
@@ -69,7 +72,7 @@
                 </Path>
             </Button>
             <Button Command="{Binding ViewMixerCommand}"
-                Classes="iconbtn"
+                Classes="iconbtn marginRight"
                 ToolTip.Tip="Mixer">
                 <Path Stroke="{DynamicResource ButtonForeground}"
                     StrokeThickness="2"
@@ -80,13 +83,15 @@
                     </Path.RenderTransform>
                 </Path>
             </Button>
-            <Button Margin="2,0,0,0" ToolTip.Tip="Pop window out">
+            <Button Margin="2,0,2,0"
+                ToolTip.Tip="Pop window out">
                 <Path Stroke="{DynamicResource ButtonForeground}"
                     StrokeThickness="1"
                     Data="{StaticResource popOutIcon}"
                     Width="12" Height="12"/>
             </Button>
-            <Button ToolTip.Tip="Close window">
+            <Button Classes="marginRight"
+                ToolTip.Tip="Close panel">
                 <Path Stroke="{DynamicResource ButtonForeground}"
                     StrokeThickness="1"
                     Data="{StaticResource xIcon}"
@@ -94,9 +99,9 @@
             </Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-            <Button Classes="toolbtn">A</Button>
-            <Button Classes="toolbtn">B</Button>
-            <Button Classes="toolbtn">C</Button>
+            <Button Classes="toolbtn marginRight">A</Button>
+            <Button Classes="toolbtn marginRight">B</Button>
+            <Button Classes="toolbtn marginRight">C</Button>
         </StackPanel>
     </DockPanel>
 </UserControl>
