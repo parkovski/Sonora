@@ -185,7 +185,7 @@ public class ScrollBar : Control {
     )]
     private void RefreshResources() {
         _bgBrush = GetResource<IBrush>("ScrollBarTrackFill");
-        _thumbBrush = new SolidColorBrush(GetResource<Color>("ScrollBarThumbBackgroundColor"));
+        _thumbBrush = GetResource<IBrush>("ScrollBarThumbBackground");
         _thumbPointerOverBrush = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
         _thumbPressedBrush = GetResource<IBrush>("ScrollBarThumbFillPressed");
         _arrowForegroundBrush = GetResource<IBrush>("ScrollBarButtonArrowForeground");

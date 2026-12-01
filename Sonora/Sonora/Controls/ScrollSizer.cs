@@ -33,9 +33,7 @@ public class ScrollSizer : Control {
                    nameof(_innerPressedBrush), nameof(_innerPointerOverBrush))]
     private void RefreshResources() {
         _bgBrush = GetResource<IBrush>("ScrollBarTrackFill");
-        _innerBrush = new SolidColorBrush(
-            GetResource<Color>("ScrollBarThumbBackgroundColor")
-        );
+        _innerBrush = GetResource<IBrush>("ScrollBarThumbBackground");
         _innerPressedBrush = GetResource<IBrush>("ScrollBarThumbFillPressed");
         _innerPointerOverBrush = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
     }
