@@ -25,8 +25,23 @@ public class ScrollSizer : Control {
     public event EventHandler<ResizeEventArgs>? ScrollResized;
 
     public void SetSize(double percent) {
-        _percentSize = percent;
-        InvalidateVisual();
+        if (percent < MinPercentSize) {
+            percent = MinPercentSize;
+        }
+        if (percent > 1) {
+            percent = 1;
+        }
+        if (percent != _percentSize) {
+            _percentSize = percent;
+            ScrollResized?.Invoke(
+                this,
+                new ResizeEventArgs {
+                    PercentOffset = 0,
+                    PercentSize = _percentSize,
+                }
+            );
+            InvalidateVisual();
+        }
     }
 
     [MemberNotNull(nameof(_bgBrush), nameof(_innerBrush),
@@ -68,15 +83,7 @@ public class ScrollSizer : Control {
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (e.Properties.IsMiddleButtonPressed) {
-            _percentSize = DefaultPercentSize;
-            ScrollResized?.Invoke(
-                this,
-                new ResizeEventArgs {
-                    PercentOffset = 0,
-                    PercentSize = _percentSize,
-                }
-            );
-            InvalidateVisual();
+            SetSize(DefaultPercentSize);
         } else if (e.Properties.IsLeftButtonPressed) {
             _pointerPressed = true;
             _pointerY = e.GetPosition(relativeTo: this).Y;
@@ -93,21 +100,12 @@ public class ScrollSizer : Control {
         if (_pointerPressed) {
             var delta = _pointerY - e.GetPosition(relativeTo: this).Y;
             _pointerY -= delta;
-            _percentSize += delta * .0125;
-            if (_percentSize < MinPercentSize) {
-                _percentSize = MinPercentSize;
-            } else if (_percentSize > 1.0) {
-                _percentSize = 1.0;
-            }
-            ScrollResized?.Invoke(
-                this,
-                new ResizeEventArgs {
-                    PercentOffset = 0,
-                    PercentSize = _percentSize,
-                }
-            );
-            InvalidateVisual();
+            SetSize(_percentSize + delta * 0.0125);
         }
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        SetSize(_percentSize + e.Delta.Y * 0.1);
     }
 
     public override void Render(DrawingContext context) {

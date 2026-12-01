@@ -121,14 +121,30 @@ public class ScrollBar : Control {
     }
 
     public void ScrollTo(double percent) {
-        if (_percent < 0) {
-            _percent = 0;
+        if (percent < 0) {
+            percent = 0;
         }
-        if (_percent > 1) {
-            _percent = 1;
+        if (percent > 1) {
+            percent = 1;
         }
-        _percent = percent;
-        InvalidateVisual();
+        if (percent != _percent) {
+            _percent = percent;
+            EmitScroll();
+            InvalidateVisual();
+        }
+    }
+
+    // <summary>
+    // <c>delta</c> is positive for a right/down scroll, which is the opposite
+    // of the delta that Avalonia sends.
+    // </summary>
+    // <param name="delta">
+    //  A single 'unit' of scroll, the size of which is determined by the thumb
+    //  size vs the length of the whole scrollbar.
+    // </param>
+    public void ScrollBy(double delta) {
+        delta *= 0.5 * _scrollerSize / ScrollBodySize;
+        ScrollTo(_percent + delta);
     }
 
     private double CrossSize =>
@@ -139,12 +155,18 @@ public class ScrollBar : Control {
     private void SetScrollPointer(double pointer) {
         double coord = pointer - _pointerOffset;
         double size = ScrollBodySize - _scrollerSize;
+        double percent;
         if (size <= 0 || coord <= 0) {
-            _percent = 0;
+            percent = 0;
         } else if (coord > size) {
-            _percent = 1;
+            percent = 1;
         } else {
-            _percent = coord / size;
+            percent = coord / size;
+        }
+        if (percent != _percent) {
+            _percent = percent;
+            EmitScroll();
+            InvalidateVisual();
         }
     }
 
@@ -231,12 +253,8 @@ public class ScrollBar : Control {
             if (_pointerTarget == PointerTarget.ScrollHandle) {
                 if (Orientation == Orientation.Vertical) {
                     SetScrollPointer(pt.Y);
-                    EmitScroll();
-                    InvalidateVisual();
                 } else {
                     SetScrollPointer(pt.X);
-                    EmitScroll();
-                    InvalidateVisual();
                 }
                 return;
             } else if (_pointerTarget == PointerTarget.ScrollHandleUpLeft) {
@@ -259,8 +277,6 @@ public class ScrollBar : Control {
                     }
                     SetScrollPointer(pt.X);
                 }
-                EmitResize();
-                InvalidateVisual();
                 return;
             } else if (_pointerTarget == PointerTarget.ScrollHandleDownRight) {
                 var offset = GetScrollOffset();
@@ -424,6 +440,10 @@ public class ScrollBar : Control {
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
         _pointerPressed = false;
         InvalidateVisual();
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        ScrollBy(-e.Delta.Y);
     }
 
     public override void Render(DrawingContext context) {
