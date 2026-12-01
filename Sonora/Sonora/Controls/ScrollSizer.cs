@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -14,6 +15,11 @@ public class ScrollSizer : Control {
     private double _pointerY;
     private double _percentSize = DefaultPercentSize;
 
+    private IBrush _bgBrush;
+    private IBrush _innerBrush;
+    private IBrush _innerPressedBrush;
+    private IBrush _innerPointerOverBrush;
+
     public double PercentSize => _percentSize;
 
     public event EventHandler<ResizeEventArgs>? ScrollResized;
@@ -23,14 +29,24 @@ public class ScrollSizer : Control {
         InvalidateVisual();
     }
 
-    static ScrollSizer() {
+    [MemberNotNull(nameof(_bgBrush), nameof(_innerBrush),
+                   nameof(_innerPressedBrush), nameof(_innerPointerOverBrush))]
+    private void RefreshResources() {
+        _bgBrush = GetResource<IBrush>("ScrollBarTrackFill");
+        _innerBrush = new SolidColorBrush(
+            GetResource<Color>("ScrollBarThumbBackgroundColor")
+        );
+        _innerPressedBrush = GetResource<IBrush>("ScrollBarThumbFillPressed");
+        _innerPointerOverBrush = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
     }
 
     public ScrollSizer() {
         this.Cursor = new Cursor(StandardCursorType.SizeNorthSouth);
+        RefreshResources();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        RefreshResources();
         this.InvalidateVisual();
     }
 
@@ -108,17 +124,15 @@ public class ScrollSizer : Control {
 
         IBrush fg;
         if (_pointerPressed) {
-            fg = GetResource<IBrush>("ScrollBarThumbFillPressed");
+            fg = _innerPressedBrush;
         } else if (_pointerOver) {
-            fg = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
+            fg = _innerPointerOverBrush;
         } else {
-            fg = new SolidColorBrush(
-                GetResource<Color>("ScrollBarThumbBackgroundColor")
-            );
+            fg = _innerBrush;
         }
 
         context.DrawRectangle(
-            GetResource<IBrush>("ScrollBarTrackFill"),
+            _bgBrush,
             null,
             bgArea
         );

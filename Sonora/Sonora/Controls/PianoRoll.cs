@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Sonora.ViewModels;
@@ -8,13 +9,9 @@ namespace Sonora.Controls;
 public class PianoRoll : Control {
     private PianoRollViewModel ViewModel => (PianoRollViewModel)DataContext!;
 
-    private IBrush GetBackground() {
-        return GetResource<IBrush>("SystemControlHighlightListAccentLowBrush");
-    }
-
-    private IBrush GetHighlightBrush() {
-        return GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
-    }
+    private IBrush _backgroundBrush;
+    private IBrush _highlightBrush;
+    private Pen _highlightPen;
 
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
@@ -44,10 +41,20 @@ public class PianoRoll : Control {
         );
     }
 
+    [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
+                   nameof(_highlightPen))]
+    private void RefreshResources() {
+        _backgroundBrush = GetResource<IBrush>("SystemControlHighlightListAccentLowBrush");
+        _highlightBrush = GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
+        _highlightPen = new Pen(_highlightBrush);
+    }
+
     public PianoRoll() {
+        RefreshResources();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        RefreshResources();
         this.InvalidateVisual();
     }
 
@@ -71,9 +78,8 @@ public class PianoRoll : Control {
     }
 
     public override void Render(DrawingContext context) {
-        var hl = new Pen(GetHighlightBrush());
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        context.DrawRectangle(GetBackground(), hl, rc);
+        context.DrawRectangle(_backgroundBrush, _highlightPen, rc);
 
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
@@ -82,7 +88,7 @@ public class PianoRoll : Control {
             if (x > Bounds.Width) {
                 break;
             }
-            context.DrawLine(hl, new(x, 0), new(x, height));
+            context.DrawLine(_highlightPen, new(x, 0), new(x, height));
         }
 
         for (int i = startRow; i < Piano.Tracks; ++i) {
@@ -90,7 +96,7 @@ public class PianoRoll : Control {
             if (y > Bounds.Height) {
                 break;
             }
-            context.DrawLine(hl, new(0, y), new(Bounds.Width, y));
+            context.DrawLine(_highlightPen, new(0, y), new(Bounds.Width, y));
         }
     }
 }

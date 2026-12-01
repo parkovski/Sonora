@@ -3,6 +3,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Data;
 using Avalonia.Input;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Sonora.Controls;
 
@@ -51,6 +52,24 @@ public class ScrollBar : Control {
     private double _scrollerSize = MinScrollerSize;
     private Cursor _westEastCursor;
     private Cursor _northSouthCursor;
+
+    private IBrush _bgBrush;
+    private IBrush _thumbBrush;
+    private IBrush _thumbPointerOverBrush;
+    private IBrush _thumbPressedBrush;
+    private IBrush _arrowForegroundBrush;
+    private IBrush _arrowForegroundPointerOverBrush;
+    private IBrush _arrowForegroundPressedBrush;
+    private IBrush _arrowBackgroundBrush;
+    private IBrush _arrowBackgroundPointerOverBrush;
+    private IBrush _arrowBackgroundPressedBrush;
+    private Pen _arrowForegroundPen;
+    private Pen _arrowForegroundPointerOverPen;
+    private Pen _arrowForegroundPressedPen;
+    private StreamGeometry _chevronUpIcon;
+    private StreamGeometry _chevronDownIcon;
+    private StreamGeometry _chevronLeftIcon;
+    private StreamGeometry _chevronRightIcon;
 
     public double PercentOffset => _percent;
 
@@ -150,15 +169,48 @@ public class ScrollBar : Control {
         return _percent * size;
     }
 
-    static ScrollBar() {
+    [MemberNotNull(nameof(_bgBrush), nameof(_thumbBrush),
+                   nameof(_thumbPointerOverBrush), nameof(_thumbPressedBrush),
+                   nameof(_arrowForegroundBrush),
+                   nameof(_arrowForegroundPointerOverBrush),
+                   nameof(_arrowForegroundPressedBrush),
+                   nameof(_arrowBackgroundBrush),
+                   nameof(_arrowBackgroundPointerOverBrush),
+                   nameof(_arrowBackgroundPressedBrush),
+                   nameof(_arrowForegroundPen),
+                   nameof(_arrowForegroundPointerOverPen),
+                   nameof(_arrowForegroundPressedPen),
+                   nameof(_chevronUpIcon), nameof(_chevronDownIcon),
+                   nameof(_chevronLeftIcon), nameof(_chevronRightIcon)
+    )]
+    private void RefreshResources() {
+        _bgBrush = GetResource<IBrush>("ScrollBarTrackFill");
+        _thumbBrush = new SolidColorBrush(GetResource<Color>("ScrollBarThumbBackgroundColor"));
+        _thumbPointerOverBrush = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
+        _thumbPressedBrush = GetResource<IBrush>("ScrollBarThumbFillPressed");
+        _arrowForegroundBrush = GetResource<IBrush>("ScrollBarButtonArrowForeground");
+        _arrowForegroundPointerOverBrush = GetResource<IBrush>("ScrollBarButtonArrowForegroundPointerOver");
+        _arrowForegroundPressedBrush = GetResource<IBrush>("ScrollBarButtonArrowForegroundPressed");
+        _arrowBackgroundBrush = GetResource<IBrush>("ScrollBarButtonBackground");
+        _arrowBackgroundPointerOverBrush = GetResource<IBrush>("ScrollBarButtonBackgroundPointerOver");
+        _arrowBackgroundPressedBrush = GetResource<IBrush>("ScrollBarButtonBackgroundPressed");
+        _arrowForegroundPen = new Pen(_arrowForegroundBrush);
+        _arrowForegroundPointerOverPen = new Pen(_arrowForegroundPointerOverBrush);
+        _arrowForegroundPressedPen = new Pen(_arrowForegroundPressedBrush);
+        _chevronUpIcon = GetResource<StreamGeometry>("chevronUpIcon");
+        _chevronDownIcon = GetResource<StreamGeometry>("chevronDownIcon");
+        _chevronLeftIcon = GetResource<StreamGeometry>("chevronLeftIcon");
+        _chevronRightIcon = GetResource<StreamGeometry>("chevronRightIcon");
     }
 
     public ScrollBar() {
         _westEastCursor = new Cursor(StandardCursorType.SizeWestEast);
         _northSouthCursor = new Cursor(StandardCursorType.SizeNorthSouth);
+        RefreshResources();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        RefreshResources();
         this.InvalidateVisual();
     }
 
@@ -375,19 +427,11 @@ public class ScrollBar : Control {
     }
 
     public override void Render(DrawingContext context) {
-        var bg = GetResource<IBrush>("ScrollBarTrackFill");
-        var arrowFg = GetResource<IBrush>("ScrollBarButtonArrowForeground");
-        var arrowBg = GetResource<IBrush>("ScrollBarButtonBackground");
-        var fgPen = new Pen(arrowFg);
-
         var area = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        context.DrawRectangle(bg, null, area);
+        context.DrawRectangle(_bgBrush, null, area);
 
         var crossSize = CrossSize;
         if (Orientation == Orientation.Vertical) {
-            var upArrow = GetResource<StreamGeometry>("chevronUpIcon");
-            var downArrow = GetResource<StreamGeometry>("chevronDownIcon");
-
             var rcTop = new Rect(0, 0, crossSize, crossSize);
             var rcBottom = new Rect(0, Bounds.Height - crossSize, crossSize,
                                     crossSize);
@@ -395,37 +439,37 @@ public class ScrollBar : Control {
             if (_pointerTarget == PointerTarget.UpLeftArrow) {
                 if (_pointerPressed) {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPressed"),
+                        _arrowBackgroundPressedBrush,
                         null,
                         rcTop
                     );
                 } else {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPointerOver"),
+                        _arrowBackgroundPointerOverBrush,
                         null,
                         rcTop
                     );
                 }
             } else {
-                context.DrawRectangle(arrowBg, null, rcTop);
+                context.DrawRectangle(_arrowBackgroundBrush, null, rcTop);
             }
 
             if (_pointerTarget == PointerTarget.DownRightArrow) {
                 if (_pointerPressed) {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPressed"),
+                        _arrowBackgroundPressedBrush,
                         null,
                         rcBottom
                     );
                 } else {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPointerOver"),
+                        _arrowBackgroundPointerOverBrush,
                         null,
                         rcBottom
                     );
                 }
             } else {
-                context.DrawRectangle(arrowBg, null, rcBottom);
+                context.DrawRectangle(_arrowBackgroundBrush, null, rcBottom);
             }
 
             var y = crossSize + _percent * (ScrollBodySize - _scrollerSize);
@@ -435,28 +479,14 @@ public class ScrollBar : Control {
             case PointerTarget.ScrollHandleUpLeft:
             case PointerTarget.ScrollHandleDownRight:
                 if (_pointerPressed) {
-                    context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarThumbFillPressed"),
-                        null,
-                        rcScroller
-                    );
+                    context.DrawRectangle(_thumbPressedBrush, null, rcScroller);
                 } else {
-                    context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarThumbFillPointerOver"),
-                        null,
-                        rcScroller
-                    );
+                    context.DrawRectangle(_thumbPointerOverBrush, null, rcScroller);
                 }
                 break;
 
             default:
-                context.DrawRectangle(
-                    new SolidColorBrush(
-                        GetResource<Color>("ScrollBarThumbBackgroundColor")
-                    ),
-                    null,
-                    rcScroller
-                );
+                context.DrawRectangle(_thumbBrush, null, rcScroller);
                 break;
             }
 
@@ -475,18 +505,18 @@ public class ScrollBar : Control {
                     if (_pointerPressed) {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPressed")),
-                            upArrow
+                            _arrowForegroundPressedPen,
+                            _chevronUpIcon
                         );
                     } else {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPointerOver")),
-                            upArrow
+                            _arrowForegroundPointerOverPen,
+                            _chevronUpIcon
                         );
                     }
                 } else {
-                    context.DrawGeometry(null, fgPen, upArrow);
+                    context.DrawGeometry(null, _arrowForegroundPen, _chevronUpIcon);
                 }
             }
             translate.Y = Bounds.Height - padding - newSize;
@@ -496,24 +526,21 @@ public class ScrollBar : Control {
                     if (_pointerPressed) {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPressed")),
-                            downArrow
+                            _arrowForegroundPressedPen,
+                            _chevronDownIcon
                         );
                     } else {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPointerOver")),
-                            downArrow
+                            _arrowForegroundPointerOverPen,
+                            _chevronDownIcon
                         );
                     }
                 } else {
-                    context.DrawGeometry(null, fgPen, downArrow);
+                    context.DrawGeometry(null, _arrowForegroundPen, _chevronDownIcon);
                 }
             }
         } else {
-            var leftArrow = GetResource<StreamGeometry>("chevronLeftIcon");
-            var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
-
             var rcLeft = new Rect(0, 0, crossSize, crossSize);
             var rcRight = new Rect(Bounds.Width - crossSize, 0, crossSize,
                                    crossSize);
@@ -521,37 +548,37 @@ public class ScrollBar : Control {
             if (_pointerTarget == PointerTarget.UpLeftArrow) {
                 if (_pointerPressed) {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPressed"),
+                        _arrowBackgroundPressedBrush,
                         null,
                         rcLeft
                     );
                 } else {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPointerOver"),
+                        _arrowBackgroundPointerOverBrush,
                         null,
                         rcLeft
                     );
                 }
             } else {
-                context.DrawRectangle(arrowBg, null, rcLeft);
+                context.DrawRectangle(_arrowBackgroundBrush, null, rcLeft);
             }
 
             if (_pointerTarget == PointerTarget.DownRightArrow) {
                 if (_pointerPressed) {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPressed"),
+                        _arrowBackgroundPressedBrush,
                         null,
                         rcRight
                     );
                 } else {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarButtonBackgroundPointerOver"),
+                        _arrowBackgroundPointerOverBrush,
                         null,
                         rcRight
                     );
                 }
             } else {
-                context.DrawRectangle(arrowBg, null, rcRight);
+                context.DrawRectangle(_arrowBackgroundBrush, null, rcRight);
             }
 
             var x = crossSize + _percent * (ScrollBodySize - _scrollerSize);
@@ -562,13 +589,13 @@ public class ScrollBar : Control {
             case PointerTarget.ScrollHandleDownRight:
                 if (_pointerPressed) {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarThumbFillPressed"),
+                        _thumbPressedBrush,
                         null,
                         rcScroller
                     );
                 } else {
                     context.DrawRectangle(
-                        GetResource<IBrush>("ScrollBarThumbFillPointerOver"),
+                        _thumbPointerOverBrush,
                         null,
                         rcScroller
                     );
@@ -576,13 +603,7 @@ public class ScrollBar : Control {
                 break;
 
             default:
-                context.DrawRectangle(
-                    new SolidColorBrush(
-                        GetResource<Color>("ScrollBarThumbBackgroundColor")
-                    ),
-                    null,
-                    rcScroller
-                );
+                context.DrawRectangle(_thumbBrush, null, rcScroller);
                 break;
             }
 
@@ -601,18 +622,18 @@ public class ScrollBar : Control {
                     if (_pointerPressed) {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPressed")),
-                            leftArrow
+                            _arrowForegroundPressedPen,
+                            _chevronLeftIcon
                         );
                     } else {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPointerOver")),
-                            leftArrow
+                            _arrowForegroundPointerOverPen,
+                            _chevronLeftIcon
                         );
                     }
                 } else {
-                    context.DrawGeometry(null, fgPen, leftArrow);
+                    context.DrawGeometry(null, _arrowForegroundPen, _chevronLeftIcon);
                 }
             }
             translate.X = Bounds.Width - padding - newSize;
@@ -622,18 +643,18 @@ public class ScrollBar : Control {
                     if (_pointerPressed) {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPressed")),
-                            rightArrow
+                            _arrowForegroundPressedPen,
+                            _chevronRightIcon
                         );
                     } else {
                         context.DrawGeometry(
                             null,
-                            new Pen(GetResource<IBrush>("ScrollBarButtonArrowForegroundPointerOver")),
-                            rightArrow
+                            _arrowForegroundPointerOverPen,
+                            _chevronRightIcon
                         );
                     }
                 } else {
-                    context.DrawGeometry(null, fgPen, rightArrow);
+                    context.DrawGeometry(null, _arrowForegroundPen, _chevronRightIcon);
                 }
             }
         }

@@ -1,102 +1,39 @@
 using System.Globalization;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Input;
 using Sonora.ViewModels;
-using System.ComponentModel;
 
 namespace Sonora.Controls;
 
 public class TrackList : Control {
     private bool _pointerPressed = false;
 
+    private IBrush _backgroundBrush;
+    private IBrush _highlightBrush;
+    private IBrush _foregroundBrush;
+    private IBrush _separatorBrush;
+    private Pen _foregroundPen;
+    private Pen _separatorPen;
+    private StreamGeometry _ellipsisIcon;
+    private StreamGeometry _chevronRightIcon;
+    private TranslateTransform _translate;
+    private ScaleTransform _scale;
+
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
-    public static readonly StyledProperty<IBrush?> BackgroundProperty =
-        AvaloniaProperty.Register<TrackList, IBrush?>(
-            nameof(Background),
-            defaultValue: null
-        );
-
-    public IBrush? Background {
-        get => GetValue(BackgroundProperty);
-        set => SetValue(BackgroundProperty, value);
-    }
-
-    public static readonly StyledProperty<IBrush?> ForegroundProperty =
-        AvaloniaProperty.Register<TrackList, IBrush?>(
-            nameof(Foreground),
-            defaultValue: null
-        );
-
-    public IBrush? Foreground {
-        get => GetValue(ForegroundProperty);
-        set => SetValue(ForegroundProperty, value);
-    }
-
-    public static readonly StyledProperty<IBrush?> SeparatorBrushProperty =
-        AvaloniaProperty.Register<TrackList, IBrush?>(
-            nameof(SeparatorBrush),
-            defaultValue: null
-        );
-
-    public IBrush? SeparatorBrush {
-        get => GetValue(SeparatorBrushProperty);
-        set => SetValue(SeparatorBrushProperty, value);
-    }
-
-    private IBrush GetBackground() {
-        if (Background is not null) {
-            return Background;
-        }
-        Application.Current!.TryGetResource(
-            "SystemControlBackgroundChromeMediumLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? bg
-        );
-        return (IBrush)bg!;
-    }
-
-    private IBrush GetHighlightBackground() {
-        Application.Current!.TryGetResource(
-            "SystemControlHighlightListLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? bg
-        );
-        return (IBrush)bg!;
-    }
-
-    private IBrush GetPointerPressedBackground() {
-        Application.Current!.TryGetResource(
-            "ButtonBackgroundPressed",
-            Application.Current.ActualThemeVariant,
-            out object? bg
-        );
-        return (IBrush)bg!;
-    }
-
-    private IBrush GetForeground() {
-        if (Foreground is not null) {
-            return Foreground;
-        }
-        Application.Current!.TryGetResource(
-            "TextControlForeground",
-            Application.Current.ActualThemeVariant,
-            out object? fg
-        );
-        return (IBrush)fg!;
-    }
-
-    private IBrush GetSeparatorBrush() {
-        if (SeparatorBrush is not null) {
-            return SeparatorBrush;
-        }
-        Application.Current!.TryGetResource(
-            "SystemControlHighlightListLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? sep
-        );
-        return (IBrush)sep!;
+    [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
+                   nameof(_foregroundBrush), nameof(_separatorBrush),
+                   nameof(_foregroundPen), nameof(_separatorPen))]
+    private void RefreshResources() {
+        _backgroundBrush = GetResource<IBrush>("SystemControlBackgroundChromeMediumLowBrush");
+        _highlightBrush = GetResource<IBrush>("SystemControlHighlightListLowBrush");
+        _foregroundBrush = GetResource<IBrush>("TextControlForeground");
+        _separatorBrush = GetResource<IBrush>("SystemControlHighlightListLowBrush");
+        _foregroundPen = new Pen(_foregroundBrush);
+        _separatorPen = new Pen(_separatorBrush);
     }
 
     private void GetRowInfo(out int startRow, out double yOffset,
@@ -116,16 +53,16 @@ public class TrackList : Control {
         );
     }
 
-    static TrackList() {
-        AffectsRender<TrackList>(BackgroundProperty);
-        AffectsRender<TrackList>(ForegroundProperty);
-        AffectsRender<TrackList>(SeparatorBrushProperty);
-    }
-
     public TrackList() {
+        RefreshResources();
+        _ellipsisIcon = GetResource<StreamGeometry>("ellipsisIcon");
+        _chevronRightIcon = GetResource<StreamGeometry>("chevronRightIcon");
+        _translate = new();
+        _scale = new();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        RefreshResources();
         this.InvalidateVisual();
     }
 
@@ -191,20 +128,11 @@ public class TrackList : Control {
             return;
         }
 
-        var background = GetBackground();
-        var foreground = GetForeground();
-        var fgPen = new Pen(foreground);
-        var separatorBrush = GetSeparatorBrush();
-        var separatorPen = new Pen(separatorBrush);
-        var ellipsis = GetResource<StreamGeometry>("ellipsisIcon");
-        var translate = new TranslateTransform();
-        var scale = new ScaleTransform();
-
         GetRowInfo(out var startRow, out var yOffset, out var height);
 
-        context.DrawRectangle(background, null,
+        context.DrawRectangle(_backgroundBrush, null,
                               new Rect(0, 0, Bounds.Width, Bounds.Height));
-        context.DrawRectangle(null, separatorPen,
+        context.DrawRectangle(null, _separatorPen,
                               new Rect(0, 0, Bounds.Width, height));
 
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
@@ -214,7 +142,7 @@ public class TrackList : Control {
                 FlowDirection.LeftToRight,
                 Typeface.Default,
                 12,
-                foreground
+                _foregroundBrush
             );
 
             var y = (i - startRow) * Playlist.DefaultTrackHeight + yOffset;
@@ -223,31 +151,30 @@ public class TrackList : Control {
             }
 
             if (i == ViewModel.SelectedIndex) {
-                var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
-                translate.X = 0;
-                translate.Y = y + 3;
-                scale.ScaleX = 0.75;
-                scale.ScaleY = 0.75;
-                using (var state1 = context.PushTransform(translate.Value))
-                using (var state2 = context.PushTransform(scale.Value)) {
-                    context.DrawGeometry(null, fgPen, rightArrow);
+                _translate.X = 0;
+                _translate.Y = y + 3;
+                _scale.ScaleX = 0.75;
+                _scale.ScaleY = 0.75;
+                using (var state1 = context.PushTransform(_translate.Value))
+                using (var state2 = context.PushTransform(_scale.Value)) {
+                    context.DrawGeometry(null, _foregroundPen, _chevronRightIcon);
                 }
                 context.DrawText(text, new(0 + 16, y + 4));
             } else {
                 context.DrawText(text, new(4, y + 4));
             }
 
-            translate.X = 3;
-            translate.Y = y + Playlist.DefaultTrackHeight - 15;
-            scale.ScaleX = 1.5;
-            scale.ScaleY = 1.5;
-            using (var state = context.PushTransform(translate.Value))
-            using (var state2 = context.PushTransform(scale.Value)) {
-                context.DrawGeometry(null, separatorPen, ellipsis);
+            _translate.X = 3;
+            _translate.Y = y + Playlist.DefaultTrackHeight - 15;
+            _scale.ScaleX = 1.5;
+            _scale.ScaleY = 1.5;
+            using (var state = context.PushTransform(_translate.Value))
+            using (var state2 = context.PushTransform(_scale.Value)) {
+                context.DrawGeometry(null, _separatorPen, _ellipsisIcon);
             }
 
             context.DrawLine(
-                separatorPen,
+                _separatorPen,
                 new(0, y + Playlist.DefaultTrackHeight),
                 new(Bounds.Width, y + Playlist.DefaultTrackHeight)
             );

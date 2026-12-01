@@ -2,40 +2,18 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using System.ComponentModel;
 using Sonora.ViewModels;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Sonora.Controls;
 
 public partial class Playlist : Control {
     public const double DefaultTrackHeight = 48;
 
+    private IBrush _backgroundBrush;
+    private IBrush _highlightBrush;
+    private Pen _highlightPen;
+
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
-
-    public static readonly StyledProperty<IBrush?> BackgroundProperty =
-        AvaloniaProperty.Register<Playlist, IBrush?>(
-            nameof(Background),
-            defaultValue: null
-        );
-
-    public IBrush? Background {
-        get => GetValue(BackgroundProperty);
-        set => SetValue(BackgroundProperty, value);
-    }
-
-    private IBrush GetBackground() {
-        if (Background is not null) {
-            return Background;
-        }
-        Application.Current!.TryGetResource(
-            "SystemControlHighlightListAccentLowBrush",
-            Application.Current.ActualThemeVariant,
-            out object? bg
-        );
-        return (IBrush)bg!;
-    }
-
-    private IBrush GetHighlightBrush() {
-        return GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
-    }
 
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
@@ -65,14 +43,20 @@ public partial class Playlist : Control {
         );
     }
 
-    static Playlist() {
-        AffectsRender<Playlist>(BackgroundProperty);
+    [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
+                   nameof(_highlightPen))]
+    private void RefreshResources() {
+        _backgroundBrush = GetResource<IBrush>("SystemControlHighlightListAccentLowBrush");
+        _highlightBrush = GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
+        _highlightPen = new Pen(_highlightBrush);
     }
 
     public Playlist() {
+        RefreshResources();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        RefreshResources();
         this.InvalidateVisual();
     }
 
@@ -97,9 +81,8 @@ public partial class Playlist : Control {
 
     public override void Render(DrawingContext context) {
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        var hl = new Pen(GetHighlightBrush());
 
-        context.DrawRectangle(GetBackground(), hl, rc);
+        context.DrawRectangle(_backgroundBrush, _highlightPen, rc);
 
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
@@ -108,7 +91,7 @@ public partial class Playlist : Control {
             if (x > Bounds.Width) {
                 break;
             }
-            context.DrawLine(hl, new(x, 0), new(x, height));
+            context.DrawLine(_highlightPen, new(x, 0), new(x, height));
         }
 
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
@@ -116,7 +99,7 @@ public partial class Playlist : Control {
             if (y > Bounds.Height) {
                 break;
             }
-            context.DrawLine(hl, new(0, y), new(Bounds.Width, y));
+            context.DrawLine(_highlightPen, new(0, y), new(Bounds.Width, y));
         }
     }
 }

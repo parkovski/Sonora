@@ -3,12 +3,16 @@ using Avalonia.Media;
 using System.Collections.Generic;
 using System.Globalization;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
 public class GridHeader : Control {
     private IList<FormattedText> _numbers;
+
+    private IBrush _foregroundBrush;
+    private IBrush _backgroundBrush;
 
     private void GenerateNumbers(bool regen) {
         int i;
@@ -18,7 +22,6 @@ public class GridHeader : Control {
         } else {
             i = _numbers.Count;
         }
-        var fg = GetResource<IBrush>("TextControlForeground");
         for (; i <= ViewModel.Length; ++i) {
             double fontSize = 8;
             if (i % 4 == 0) {
@@ -30,7 +33,7 @@ public class GridHeader : Control {
                 FlowDirection.LeftToRight,
                 Typeface.Default,
                 fontSize,
-                fg
+                _foregroundBrush
             );
             _numbers.Add(text);
         }
@@ -39,7 +42,14 @@ public class GridHeader : Control {
     private EditableGridViewModelBase ViewModel =>
         (EditableGridViewModelBase)DataContext!;
 
+    [MemberNotNull(nameof(_foregroundBrush), nameof(_backgroundBrush))]
+    private void RefreshResources() {
+        _foregroundBrush = GetResource<IBrush>("TextControlForeground");
+        _backgroundBrush = GetResource<IBrush>("SystemControlBackgroundChromeMediumLowBrush");
+    }
+
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        RefreshResources();
         GenerateNumbers(regen: true);
         this.InvalidateVisual();
     }
@@ -67,22 +77,19 @@ public class GridHeader : Control {
     public GridHeader() {
         _numbers = new List<FormattedText>();
         this.Loaded += (s, e) => InvalidateVisual();
+        RefreshResources();
     }
 
     public override void Render(DrawingContext context) {
         var bg = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        var fg = GetResource<IBrush>("TextControlForeground");
 
-        context.DrawRectangle(
-            GetResource<IBrush>("SystemControlBackgroundChromeMediumLowBrush"),
-            null,
-            bg
-        );
+        context.DrawRectangle(_backgroundBrush, null, bg);
 
         var colWidth = Bounds.Width
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
-        var startColDbl = ViewModel.HorizontalOffset * (ViewModel.Length - colsOnScreen);
+        var startColDbl = ViewModel.HorizontalOffset
+            * (ViewModel.Length - colsOnScreen);
         int startCol = (int)Math.Floor(startColDbl);
         double xOffset = ((double)startCol - startColDbl) * colWidth;
         for (int i = startCol; i <= ViewModel.Length; ++i) {

@@ -21,15 +21,7 @@ public class BoolToBrushConverter : IValueConverter {
         var color = (bool)value ? TrueColor : FalseColor;
 
         if (color is null) {
-            var gotRes = Application.Current!
-                .TryGetResource(
-                    "TextControlForeground",
-                    Application.Current.ActualThemeVariant,
-                    out object? result
-                );
-            if (gotRes) {
-                color = result as IBrush;
-            }
+            color = GetResource<IBrush>("TextControlForeground");
         }
 
         return color;
