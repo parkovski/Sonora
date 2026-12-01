@@ -22,16 +22,63 @@
             <Setter Property="Width" Value="24"/>
             <Setter Property="Padding" Value="7.5,4"/>
         </Style>
+        <Style Selector="Button.iconbtn">
+            <Setter Property="Padding" Value="2,4,6,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+        </Style>
     </Control.Styles>
 
     <DockPanel Margin="0,0,2,0">
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-            <Button Command="{Binding ViewPlaylistCommand}">Playlist</Button>
-            <Button Command="{Binding ViewPianoRollCommand}">Piano roll</Button>
-            <Button Command="{Binding ViewAutomationEditorCommand}">Automation</Button>
-            <Button Command="{Binding ViewAudioEditorCommand}">Audio</Button>
-            <Button Command="{Binding ViewCommunityCommand}">Community</Button>
-            <Button Command="{Binding ViewStoreCommand}">Store</Button>
+            <Button Command="{Binding ViewPlaylistCommand}" Classes="iconbtn">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Stroke="{DynamicResource ButtonForeground}"
+                        StrokeThickness="2"
+                        Data="{StaticResource playlistIcon}"
+                        Width="12" Height="12">
+                        <Path.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+                                <TranslateTransform Y="-2"/>
+                            </TransformGroup>
+                        </Path.RenderTransform>
+                    </Path>
+                    <TextBlock Padding="0,1,0,0">Playlist</TextBlock>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding ViewCommunityCommand}" Classes="iconbtn">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Stroke="{DynamicResource ButtonForeground}"
+                        StrokeThickness="2"
+                        Data="{StaticResource usersIcon}"
+                        Width="12" Height="12">
+                        <Path.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+                                <TranslateTransform Y="-2"/>
+                            </TransformGroup>
+                        </Path.RenderTransform>
+                    </Path>
+                    <TextBlock Padding="0,1,0,0">Community</TextBlock>
+                </StackPanel>
+            </Button>
+            <Button Command="{Binding ViewStoreCommand}" Classes="iconbtn">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Stroke="{DynamicResource ButtonForeground}"
+                        StrokeThickness="2"
+                        Data="{StaticResource shoppingBagIcon}"
+                        Width="12" Height="12">
+                        <Path.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+                                <TranslateTransform Y="-2"/>
+                            </TransformGroup>
+                        </Path.RenderTransform>
+                    </Path>
+                    <TextBlock Padding="0,1,0,0">Store</TextBlock>
+                </StackPanel>
+            </Button>
         </StackPanel>
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
             <Button Classes="toolbtn">A</Button>

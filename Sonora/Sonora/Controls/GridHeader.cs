@@ -86,7 +86,7 @@ public class GridHeader : Control {
         int startCol = (int)Math.Floor(startColDbl);
         double xOffset = ((double)startCol - startColDbl) * colWidth;
         for (int i = startCol; i <= ViewModel.Length; ++i) {
-            double y = 4;
+            double y = 2;
             double x = (i - startCol) * colWidth + xOffset - 4;
             if (x > Bounds.Width - 8) {
                 break;
@@ -98,7 +98,7 @@ public class GridHeader : Control {
                 x += 4;
             }
             if (i % 4 == 0) {
-                y = 2;
+                y = 0;
             }
             if (colWidth < 16 && (i % 4) != 0) {
                 continue;

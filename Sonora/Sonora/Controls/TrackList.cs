@@ -218,6 +218,10 @@ public class TrackList : Control {
             );
 
             var y = (i - startRow) * Playlist.DefaultTrackHeight + yOffset;
+            if (y >= Bounds.Height) {
+                break;
+            }
+
             if (i == ViewModel.SelectedIndex) {
                 var rightArrow = GetResource<StreamGeometry>("chevronRightIcon");
                 translate.X = 0;

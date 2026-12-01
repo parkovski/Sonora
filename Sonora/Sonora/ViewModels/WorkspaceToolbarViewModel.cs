@@ -15,21 +15,6 @@ public partial class WorkspaceToolbarViewModel : ViewModelBase {
     }
 
     [RelayCommand]
-    private void ViewPianoRoll() {
-        _mainWindow.ViewPianoRoll();
-    }
-
-    [RelayCommand]
-    private void ViewAutomationEditor() {
-        _mainWindow.ViewAutomationEditor();
-    }
-
-    [RelayCommand]
-    private void ViewAudioEditor() {
-        _mainWindow.ViewAudioEditor();
-    }
-
-    [RelayCommand]
     private void ViewCommunity() {
         _mainWindow.ViewCommunity();
     }

@@ -10,6 +10,8 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     public WorkspaceToolbarViewModel WorkspaceToolbar { get; init; }
 
+    public BottomToolbarViewModel BottomToolbar { get; init; }
+
     public BrowserViewModel Browser { get; init; }
 
     public PlaylistViewModel Playlist { get; init; }
@@ -24,6 +26,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public MainWindowViewModel() {
         WorkspaceToolbar = new(this);
+        BottomToolbar = new(this);
         Browser = new();
         Playlist = new();
         PianoRoll = new();
@@ -103,36 +106,6 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void ViewPianoRoll() {
-        if (MainWindow.HasMainContent<PianoRollView>()) {
-            return;
-        }
-        MainWindow.SetMainContent(new PianoRollView {
-            DataContext = PianoRoll
-        });
-    }
-
-    [RelayCommand]
-    public void ViewAutomationEditor() {
-        if (MainWindow.HasMainContent<AutomationEditorView>()) {
-            return;
-        }
-        MainWindow.SetMainContent(new AutomationEditorView {
-            DataContext = AutomationEditor
-        });
-    }
-
-    [RelayCommand]
-    public void ViewAudioEditor() {
-        if (MainWindow.HasMainContent<AudioEditorView>()) {
-            return;
-        }
-        MainWindow.SetMainContent(new AudioEditorView {
-            DataContext = AudioEditor
-        });
-    }
-
-    [RelayCommand]
     public void ViewCommunity() {
     }
 
@@ -141,7 +114,43 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ViewMixer() {
+    public void ViewPianoRoll() {
+        if (MainWindow.HasBottomContent<PianoRollView>()) {
+            return;
+        }
+        MainWindow.SetBottomContent(new PianoRollView {
+            DataContext = PianoRoll
+        });
+    }
+
+    [RelayCommand]
+    public void ViewAutomationEditor() {
+        if (MainWindow.HasBottomContent<AutomationEditorView>()) {
+            return;
+        }
+        MainWindow.SetBottomContent(new AutomationEditorView {
+            DataContext = AutomationEditor
+        });
+    }
+
+    [RelayCommand]
+    public void ViewAudioEditor() {
+        if (MainWindow.HasBottomContent<AudioEditorView>()) {
+            return;
+        }
+        MainWindow.SetBottomContent(new AudioEditorView {
+            DataContext = AudioEditor
+        });
+    }
+
+    [RelayCommand]
+    public void ViewMixer() {
+        if (MainWindow.HasBottomContent<MixerView>()) {
+            return;
+        }
+        MainWindow.SetBottomContent(new MixerView {
+            DataContext = Mixer
+        });
     }
 
     [RelayCommand]

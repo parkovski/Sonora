@@ -25,12 +25,24 @@ public partial class MainWindow : Window {
 
         if (content is PlaylistView) {
             viewPlaylistRadio.IsChecked = true;
-        } else if (content is PianoRollView) {
+        }
+    }
+
+    public bool HasBottomContent<T>() {
+        return bottomContent.Content is T;
+    }
+
+    public void SetBottomContent(object content) {
+        bottomContent.Content = content;
+
+        if (content is PianoRollView) {
             viewPianoRollRadio.IsChecked = true;
         } else if (content is AutomationEditorView) {
             viewAutomationRadio.IsChecked = true;
         } else if (content is AudioEditorView) {
             viewAudioRadio.IsChecked = true;
+        } else if (content is MixerView) {
+            viewMixerRadio.IsChecked = true;
         }
     }
 }

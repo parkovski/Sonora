@@ -17,11 +17,12 @@
                 Width="20" Height="20"/>
             <ctrl:ScrollBar x:Name="vscroll"
                 Orientation="Vertical"
-                Width="20"/>
+                Width="20"
+                Scrolled="ScrolledVertical"/>
         </DockPanel>
-        <DockPanel DockPanel.Dock="Top">
-            <ContentControl DockPanel.Dock="Left"
-                Width="64" Height="64"
+        <DockPanel DockPanel.Dock="Top" ZIndex="1">
+            <Border DockPanel.Dock="Left"
+                Width="64" Height="52"
                 Background="LightGreen">
                 <TextBlock
                     Width="64"
@@ -31,18 +32,22 @@
                     Foreground="Black">
                     Ch. 1
                 </TextBlock>
-            </ContentControl>
+            </Border>
             <StackPanel>
                 <ctrl:ScrollBar x:Name="hscroll"
                     Orientation="Horizontal"
                     Magic="True"
-                    Height="20"/>
-                <ctrl:GridHeader Height="44" DataContext="{Binding}"/>
+                    Height="20"
+                    Scrolled="ScrolledHorizontal"
+                    ScrollResized="ScrollResizedHorizontal"/>
+                <ctrl:GridHeader Height="32" DataContext="{Binding}"/>
             </StackPanel>
         </DockPanel>
         <DockPanel>
-            <ctrl:Piano DockPanel.Dock="Left" Width="64"/>
-            <ctrl:PianoRoll/>
+            <ctrl:Piano x:Name="piano" DataContext="{Binding}"
+                DockPanel.Dock="Left" Width="64"/>
+            <ctrl:PianoRoll x:Name="pianoRoll" DataContext="{Binding}"
+                SizeChanged="PianoRollSizeChanged"/>
         </DockPanel>
     </DockPanel>
 </UserControl>

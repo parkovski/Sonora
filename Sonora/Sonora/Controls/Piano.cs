@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
@@ -10,7 +12,40 @@ public class Piano : Control {
     private const double DefaultWhiteKeyHeight = 24;
     private const double BlackKeyWidthDifference = 24;
 
+    private PianoRollViewModel ViewModel => (PianoRollViewModel)DataContext!;
+
+    private void GetRowInfo(out int startRow, out double yOffset,
+                            out double height) {
+        var rowHeight = DefaultTrackHeight;
+        var rowsOnScreen = Math.Min(Bounds.Height / rowHeight, Tracks);
+        var startRowDbl = ViewModel.VerticalOffset * (Tracks - rowsOnScreen);
+        startRow = (int)Math.Floor(startRowDbl);
+        yOffset = ((double)startRow - startRowDbl) * rowHeight;
+        height = Math.Min(Bounds.Height, rowsOnScreen * DefaultTrackHeight);
+    }
+
     public Piano() {
+    }
+
+    private void OnThemeVariantChanged(object? sender, EventArgs e) {
+        this.InvalidateVisual();
+    }
+
+    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e) {
+        if (e.PropertyName == nameof(ViewModel.VerticalScale)
+            || e.PropertyName == nameof(ViewModel.VerticalOffset)) {
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        Application.Current!.ActualThemeVariantChanged += OnThemeVariantChanged;
+        ViewModel.PropertyChanged += OnPropertyChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+        Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
+        ViewModel.PropertyChanged -= OnPropertyChanged;
     }
 
     public override void Render(DrawingContext context) {
@@ -18,32 +53,61 @@ public class Piano : Control {
 
         var trackHeight = DefaultTrackHeight;
 
-        for (double y = 0; y < Bounds.Height; y += trackHeight * 12) {
+        GetRowInfo(out var startRow, out var yOffset, out var height);
+        var mod = startRow % 12;
+        startRow -= mod;
+        yOffset -= trackHeight * mod;
+
+        for (int i = startRow; i < Tracks; i += 12) {
+            var y = (i - startRow) * trackHeight + yOffset;
             double yofs = 0;
-            for (var i = 0; i < 7; ++i) {
-                double height;
-                if (i == 0 || i == 3 || i == 4 || i == 6) {
-                    height = 1.5 * trackHeight;
-                } else {
-                    height = 2.0 * trackHeight;
+            for (var j = 0; j < 7; ++j) {
+                if (y + yofs >= Bounds.Height) {
+                    break;
                 }
-                var rc = new Rect(0, y + yofs, Bounds.Width, height);
+
+                double keyHeight;
+                if (j == 0 || j == 3 || j == 4 || j == 6) {
+                    keyHeight = 1.5 * trackHeight;
+                } else {
+                    keyHeight = 2.0 * trackHeight;
+                }
+                var rc = new Rect(0, y + yofs, Bounds.Width, keyHeight);
+                yofs += keyHeight;
+                // Test for trackHeight * 1.5 because the white keys are
+                // actually taller than a single track.
+                if (y + yofs < 0) {
+                    continue;
+                }
                 context.DrawRectangle(Brushes.White, grayPen, rc);
-                yofs += height;
             }
-            for (var i = 0; i < 3; ++i) {
+            for (var j = 0; j < 3; ++j) {
+                yofs = (j * 2 + 1) * trackHeight;
+                if (y + yofs + trackHeight < 0) {
+                    continue;
+                }
+                if (y + yofs >= Bounds.Height) {
+                    break;
+                }
                 var rc = new Rect(
                     0,
-                    y + (i * 2 + 1) * trackHeight,
+                    y + yofs,
                     Bounds.Width - BlackKeyWidthDifference,
                     trackHeight
                 );
                 context.DrawRectangle(Brushes.Black, null, rc);
             }
-            for (var i = 0; i < 2; ++i) {
+            for (var j = 0; j < 2; ++j) {
+                yofs = (j * 2 + 8) * trackHeight;
+                if (y + yofs + trackHeight < 0) {
+                    continue;
+                }
+                if (y + yofs >= Bounds.Height) {
+                    break;
+                }
                 var rc = new Rect(
                     0,
-                    y + (i * 2 + 8) * trackHeight,
+                    y + yofs,
                     Bounds.Width - BlackKeyWidthDifference,
                     trackHeight
                 );

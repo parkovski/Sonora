@@ -111,48 +111,6 @@
                         />
                     </MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="Piano _roll"
-                    InputGesture="F6"
-                    Command="{Binding ViewPianoRollCommand}">
-                    <MenuItem.Icon>
-                        <RadioButton
-                            x:Name="viewPianoRollRadio"
-                            GroupName="mainViewMenuGroup"
-                            IsChecked="False"
-                            BorderThickness="0"
-                            Background="Transparent"
-                            Content=""
-                        />
-                    </MenuItem.Icon>
-                </MenuItem>
-                <MenuItem Header="Au_tomation editor"
-                    InputGesture="F7"
-                    Command="{Binding ViewAutomationEditorCommand}">
-                    <MenuItem.Icon>
-                        <RadioButton
-                            x:Name="viewAutomationRadio"
-                            GroupName="mainViewMenuGroup"
-                            IsChecked="False"
-                            BorderThickness="0"
-                            Background="Transparent"
-                            Content=""
-                        />
-                    </MenuItem.Icon>
-                </MenuItem>
-                <MenuItem Header="_Audio editor"
-                    InputGesture="F8"
-                    Command="{Binding ViewAudioEditorCommand}">
-                    <MenuItem.Icon>
-                        <RadioButton
-                            x:Name="viewAudioRadio"
-                            GroupName="mainViewMenuGroup"
-                            IsChecked="False"
-                            BorderThickness="0"
-                            Background="Transparent"
-                            Content=""
-                        />
-                    </MenuItem.Icon>
-                </MenuItem>
                 <MenuItem Header="_Community"
                     InputGesture="F11"
                     Command="{Binding ViewCommunityCommand}">
@@ -182,11 +140,13 @@
                     </MenuItem.Icon>
                 </MenuItem>
                 <Separator/>
-                <MenuItem Header="_Mixer"
-                    InputGesture="F9"
-                    Command="{Binding ViewMixerCommand}">
+                <MenuItem Header="Piano _roll"
+                    InputGesture="F6"
+                    Command="{Binding ViewPianoRollCommand}">
                     <MenuItem.Icon>
-                        <CheckBox
+                        <RadioButton
+                            x:Name="viewPianoRollRadio"
+                            GroupName="bottomViewMenuGroup"
                             IsChecked="True"
                             BorderThickness="0"
                             Background="Transparent"
@@ -194,6 +154,49 @@
                         />
                     </MenuItem.Icon>
                 </MenuItem>
+                <MenuItem Header="Au_tomation editor"
+                    InputGesture="F7"
+                    Command="{Binding ViewAutomationEditorCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            x:Name="viewAutomationRadio"
+                            GroupName="bottomViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Audio editor"
+                    InputGesture="F8"
+                    Command="{Binding ViewAudioEditorCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            x:Name="viewAudioRadio"
+                            GroupName="bottomViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Mixer"
+                    InputGesture="F9"
+                    Command="{Binding ViewMixerCommand}">
+                    <MenuItem.Icon>
+                        <RadioButton
+                            x:Name="viewMixerRadio"
+                            GroupName="bottomViewMenuGroup"
+                            IsChecked="False"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Content=""
+                        />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
                 <MenuItem Header="_Browser"
                     InputGesture="F10"
                     Command="{Binding ViewBrowserCommand}">
@@ -259,9 +262,15 @@
             </DockPanel>
             <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
                 ResizeDirection="Rows"/>
-            <views:MixerView x:Name="mixer"
-                Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
-                DataContext="{Binding Mixer}"/>
+            <DockPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+                <views:BottomToolbarView x:Name="bottomToolbar"
+                    DataContext="{Binding BottomToolbar}"
+                    DockPanel.Dock="Top"/>
+                <ContentControl x:Name="bottomContent">
+                    <views:MixerView x:Name="mixer"
+                        DataContext="{Binding Mixer}"/>
+                </ContentControl>
+            </DockPanel>
         </Grid>
     </DockPanel>
 </Window>
