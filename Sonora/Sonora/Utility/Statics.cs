@@ -3,7 +3,7 @@ using Sonora.ViewModels;
 namespace Sonora.Utility;
 
 public static class Statics {
-    public static T GetResource<T>(string rc) where T : class {
+    public static T GetResource<T>(string rc) {
         Application.Current!.TryGetResource(
             rc,
             Application.Current.ActualThemeVariant,

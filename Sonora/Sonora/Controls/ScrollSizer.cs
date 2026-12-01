@@ -112,7 +112,9 @@ public class ScrollSizer : Control {
         } else if (_pointerOver) {
             fg = GetResource<IBrush>("ScrollBarThumbFillPointerOver");
         } else {
-            fg = GetResource<IBrush>("ScrollBarPanningThumbBackground");
+            fg = new SolidColorBrush(
+                GetResource<Color>("ScrollBarThumbBackgroundColor")
+            );
         }
 
         context.DrawRectangle(

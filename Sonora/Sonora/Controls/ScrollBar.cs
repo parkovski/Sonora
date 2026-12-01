@@ -451,7 +451,9 @@ public class ScrollBar : Control {
 
             default:
                 context.DrawRectangle(
-                    GetResource<IBrush>("ScrollBarPanningThumbBackground"),
+                    new SolidColorBrush(
+                        GetResource<Color>("ScrollBarThumbBackgroundColor")
+                    ),
                     null,
                     rcScroller
                 );
@@ -575,7 +577,9 @@ public class ScrollBar : Control {
 
             default:
                 context.DrawRectangle(
-                    GetResource<IBrush>("ScrollBarPanningThumbBackground"),
+                    new SolidColorBrush(
+                        GetResource<Color>("ScrollBarThumbBackgroundColor")
+                    ),
                     null,
                     rcScroller
                 );
