@@ -147,6 +147,49 @@ public class ScrollBar : Control {
         ScrollTo(_percent + delta);
     }
 
+    public void ZoomAt(double pt, double delta) {
+        if (pt < CrossSize) {
+            pt = CrossSize;
+        }
+        if (pt > ScrollBodySize + CrossSize) {
+            pt = ScrollBodySize + CrossSize;
+        }
+        pt -= CrossSize;
+
+        // pt should stay in the same place and the scroll bar should scale
+        // around it. This means when we scale by changing _percent and
+        // _scrollerSize, pct should stay the same.
+        // This algorithm works when the cursor is within the thumb bounds,
+        // but when it is outside this area it's questionable. Figure this out
+        // later.
+        var ss0 = _scrollerSize;
+        var x0 = _percent * (ScrollBodySize - _scrollerSize);
+        _scrollerSize += delta * 15;
+        if (_scrollerSize < MinScrollerSize) {
+            _scrollerSize = MinScrollerSize;
+        } else if (_scrollerSize > ScrollBodySize) {
+            _scrollerSize = ScrollBodySize;
+        }
+        if (pt < x0) {
+            // Scale to the left.
+            _percent -= Math.Abs(delta) * 0.25 * _scrollerSize / ScrollBodySize;
+        } else if (pt > x0 + _scrollerSize) {
+            // Scale to the right.
+            _percent += Math.Abs(delta) * 0.25 * _scrollerSize / ScrollBodySize;
+        } else {
+            // Scale around pt.
+            var x1 = (pt * (ss0 - _scrollerSize) + x0 * _scrollerSize) / ss0;
+            _percent = x1 / (ScrollBodySize - _scrollerSize);
+        }
+        if (_percent < 0) {
+            _percent = 0;
+        } else if (_percent > 1) {
+            _percent = 1;
+        }
+        EmitResize();
+        InvalidateVisual();
+    }
+
     private double CrossSize =>
         Orientation == Orientation.Vertical
         ? Bounds.Width

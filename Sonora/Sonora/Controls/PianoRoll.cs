@@ -16,6 +16,9 @@ public partial class PianoRoll : Control {
     [GeneratedDirectProperty]
     public partial ScrollBar? VScroll { get; set; }
 
+    [GeneratedDirectProperty]
+    public partial ScrollSizer? ScrollSizer { get; set; }
+
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
     private Pen _highlightPen;
@@ -86,7 +89,15 @@ public partial class PianoRoll : Control {
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
         if (e.Delta.Y != 0) {
-            VScroll?.ScrollBy(-e.Delta.Y);
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) {
+                HScroll?.ScrollBy(-e.Delta.Y);
+            } else if (e.KeyModifiers.HasFlag(KeyModifiers.Control)) {
+                HScroll?.ZoomAt(e.GetPosition(this).X, -e.Delta.Y);
+            } else if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) {
+                ScrollSizer?.OffsetSize(-e.Delta.Y);
+            } else {
+                VScroll?.ScrollBy(-e.Delta.Y);
+            }
         }
         if (e.Delta.X != 0) {
             HScroll?.ScrollBy(-e.Delta.X);

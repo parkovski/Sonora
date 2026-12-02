@@ -44,6 +44,10 @@ public class ScrollSizer : Control {
         }
     }
 
+    public void OffsetSize(double delta) {
+        SetSize(_percentSize + delta * 0.1);
+    }
+
     [MemberNotNull(nameof(_bgBrush), nameof(_innerBrush),
                    nameof(_innerPressedBrush), nameof(_innerPointerOverBrush))]
     private void RefreshResources() {

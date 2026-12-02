@@ -106,6 +106,7 @@
                         DataContext="{Binding}"
                         HScroll="{Binding ElementName=hscroll}"
                         VScroll="{Binding ElementName=vscroll}"
+                        ScrollSizer="{Binding ElementName=sizer}"
                         Width="100"/>
                 </StackPanel>
             </Border>
@@ -131,12 +132,14 @@
             <DockPanel>
                 <ctrl:GridHeader x:Name="header"
                     DataContext="{Binding}"
+                    HScroll="{Binding ElementName=hscroll}"
                     DockPanel.Dock="Top"
                     Height="32"/>
                 <ctrl:Playlist x:Name="playlist"
                     DataContext="{Binding}"
                     HScroll="{Binding ElementName=hscroll}"
                     VScroll="{Binding ElementName=vscroll}"
+                    ScrollSizer="{Binding ElementName=sizer}"
                     SizeChanged="PlaylistSizeChanged"/>
             </DockPanel>
         </DockPanel>

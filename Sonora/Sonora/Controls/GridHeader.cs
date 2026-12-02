@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Input;
 using System.Collections.Generic;
 using System.Globalization;
 using System.ComponentModel;
@@ -8,11 +9,14 @@ using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
-public class GridHeader : Control {
+public partial class GridHeader : Control {
     private IList<FormattedText> _numbers;
 
     private IBrush _foregroundBrush;
     private IBrush _backgroundBrush;
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? HScroll { get; set; }
 
     private void GenerateNumbers(bool regen) {
         int i;
@@ -72,6 +76,14 @@ public class GridHeader : Control {
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        if (e.Delta.Y != 0) {
+            HScroll?.ZoomAt(e.GetPosition(this).X, -e.Delta.Y);
+        } else if (e.Delta.X != 0) {
+            HScroll?.ZoomAt(e.GetPosition(this).X, -e.Delta.X);
+        }
     }
 
     public GridHeader() {
