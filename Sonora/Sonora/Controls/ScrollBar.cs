@@ -443,7 +443,11 @@ public class ScrollBar : Control {
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
-        ScrollBy(-e.Delta.Y);
+        if (e.Delta.Y != 0) {
+            ScrollBy(-e.Delta.Y);
+        } else if (e.Delta.X != 0 && Orientation == Orientation.Horizontal) {
+            ScrollBy(-e.Delta.X);
+        }
     }
 
     public override void Render(DrawingContext context) {

@@ -45,8 +45,12 @@
         </DockPanel>
         <DockPanel>
             <ctrl:Piano x:Name="piano" DataContext="{Binding}"
+                HScroll="{Binding ElementName=hscroll}"
+                VScroll="{Binding ElementName=vscroll}"
                 DockPanel.Dock="Left" Width="64"/>
             <ctrl:PianoRoll x:Name="pianoRoll" DataContext="{Binding}"
+                HScroll="{Binding ElementName=hscroll}"
+                VScroll="{Binding ElementName=vscroll}"
                 SizeChanged="PianoRollSizeChanged"/>
         </DockPanel>
     </DockPanel>

@@ -8,7 +8,7 @@ using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
-public class TrackList : Control {
+public partial class TrackList : Control {
     private bool _pointerPressed = false;
 
     private IBrush _backgroundBrush;
@@ -20,6 +20,12 @@ public class TrackList : Control {
     private StreamGeometry _chevronRightIcon;
     private TranslateTransform _translate;
     private ScaleTransform _scale;
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? HScroll { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? VScroll { get; set; }
 
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
@@ -119,6 +125,15 @@ public class TrackList : Control {
             ViewModel.SelectedIndex = track;
         }
         InvalidateVisual();
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        if (e.Delta.Y != 0) {
+            VScroll?.ScrollBy(-e.Delta.Y);
+        }
+        if (e.Delta.X != 0) {
+            HScroll?.ScrollBy(-e.Delta.X);
+        }
     }
 
     public override void Render(DrawingContext context) {

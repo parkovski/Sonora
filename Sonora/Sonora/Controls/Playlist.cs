@@ -1,8 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Input;
 using System.ComponentModel;
-using Sonora.ViewModels;
 using System.Diagnostics.CodeAnalysis;
+using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
@@ -12,6 +13,12 @@ public partial class Playlist : Control {
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
     private Pen _highlightPen;
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? HScroll { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? VScroll { get; set; }
 
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
@@ -77,6 +84,15 @@ public partial class Playlist : Control {
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        if (e.Delta.Y != 0) {
+            VScroll?.ScrollBy(-e.Delta.Y);
+        }
+        if (e.Delta.X != 0) {
+            HScroll?.ScrollBy(-e.Delta.X);
+        }
     }
 
     public override void Render(DrawingContext context) {

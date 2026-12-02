@@ -1,13 +1,20 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
-public class PianoRoll : Control {
+public partial class PianoRoll : Control {
     private PianoRollViewModel ViewModel => (PianoRollViewModel)DataContext!;
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? HScroll { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? VScroll { get; set; }
 
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
@@ -75,6 +82,15 @@ public class PianoRoll : Control {
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        if (e.Delta.Y != 0) {
+            VScroll?.ScrollBy(-e.Delta.Y);
+        }
+        if (e.Delta.X != 0) {
+            HScroll?.ScrollBy(-e.Delta.X);
+        }
     }
 
     public override void Render(DrawingContext context) {

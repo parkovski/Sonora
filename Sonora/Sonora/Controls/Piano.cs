@@ -1,16 +1,23 @@
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Input;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
-public class Piano : Control {
+public partial class Piano : Control {
     public const double DefaultTrackHeight = 16;
     public const int Tracks = 88;
     private const double DefaultBlackKeyHeight = DefaultTrackHeight;
     private const double DefaultWhiteKeyHeight = 24;
     private const double BlackKeyWidthDifference = 24;
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? HScroll { get; set; }
+
+    [GeneratedDirectProperty]
+    public partial ScrollBar? VScroll { get; set; }
 
     private PianoRollViewModel ViewModel => (PianoRollViewModel)DataContext!;
 
@@ -46,6 +53,15 @@ public class Piano : Control {
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
+        if (e.Delta.Y != 0) {
+            VScroll?.ScrollBy(-e.Delta.Y);
+        }
+        if (e.Delta.X != 0) {
+            HScroll?.ScrollBy(-e.Delta.X);
+        }
     }
 
     public override void Render(DrawingContext context) {

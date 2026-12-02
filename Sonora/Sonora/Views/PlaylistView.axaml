@@ -104,6 +104,8 @@
                     </DockPanel>
                     <ctrl:TrackList x:Name="tracklist"
                         DataContext="{Binding}"
+                        HScroll="{Binding ElementName=hscroll}"
+                        VScroll="{Binding ElementName=vscroll}"
                         Width="100"/>
                 </StackPanel>
             </Border>
@@ -131,7 +133,10 @@
                     DataContext="{Binding}"
                     DockPanel.Dock="Top"
                     Height="32"/>
-                <ctrl:Playlist x:Name="playlist" DataContext="{Binding}"
+                <ctrl:Playlist x:Name="playlist"
+                    DataContext="{Binding}"
+                    HScroll="{Binding ElementName=hscroll}"
+                    VScroll="{Binding ElementName=vscroll}"
                     SizeChanged="PlaylistSizeChanged"/>
             </DockPanel>
         </DockPanel>
