@@ -289,84 +289,8 @@ public class ScrollBar : Control {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
     }
 
-    protected override void OnPointerMoved(PointerEventArgs e) {
-        var pt = e.GetPosition(relativeTo: this);
-        var oldTarget = _pointerTarget;
+    private void CalcPointerTarget(Point pt) {
         var crossSize = CrossSize;
-
-        if (_pointerPressed) {
-            if (_pointerTarget == PointerTarget.ScrollHandle) {
-                if (Orientation == Orientation.Vertical) {
-                    SetScrollPointer(pt.Y);
-                } else {
-                    SetScrollPointer(pt.X);
-                }
-                return;
-            } else if (_pointerTarget == PointerTarget.ScrollHandleUpLeft) {
-                if (Orientation == Orientation.Vertical) {
-                    var delta = GetScrollOffset() - pt.Y + _pointerOffset;
-                    _scrollerSize += delta;
-                    if (_scrollerSize >= ScrollBodySize) {
-                        _scrollerSize = ScrollBodySize;
-                    } else if (_scrollerSize <= MinScrollerSize) {
-                        _scrollerSize = MinScrollerSize;
-                    }
-                    SetScrollPointer(pt.Y);
-                } else {
-                    var delta = GetScrollOffset() - pt.X + _pointerOffset;
-                    _scrollerSize += delta;
-                    if (_scrollerSize >= ScrollBodySize) {
-                        _scrollerSize = ScrollBodySize;
-                    } else if (_scrollerSize <= MinScrollerSize) {
-                        _scrollerSize = MinScrollerSize;
-                    }
-                    SetScrollPointer(pt.X);
-                }
-                return;
-            } else if (_pointerTarget == PointerTarget.ScrollHandleDownRight) {
-                var offset = GetScrollOffset();
-                if (Orientation == Orientation.Vertical) {
-                    var height = ScrollBodySize;
-                    var delta = pt.Y - GetScrollOffset() - _scrollerSize - CrossSize;
-                    _pointerOffset += delta;
-                    _scrollerSize += delta;
-                    if (_scrollerSize >= height) {
-                        _scrollerSize = height;
-                    } else if (_scrollerSize <= MinScrollerSize) {
-                        _scrollerSize = MinScrollerSize;
-                    }
-                    if (height <= _scrollerSize) {
-                        _percent = 0;
-                    } else {
-                        _percent = offset / (height - _scrollerSize);
-                    }
-                    if (_percent > 1) {
-                        _percent = 1;
-                    }
-                } else {
-                    var width = ScrollBodySize;
-                    var delta = pt.X - GetScrollOffset() - _scrollerSize - CrossSize;
-                    _pointerOffset += delta;
-                    _scrollerSize += delta;
-                    if (_scrollerSize >= width) {
-                        _scrollerSize = width;
-                    } else if (_scrollerSize <= MinScrollerSize) {
-                        _scrollerSize = MinScrollerSize;
-                    }
-                    if (width <= _scrollerSize) {
-                        _percent = 0;
-                    } else {
-                        _percent = offset / (width - _scrollerSize);
-                    }
-                    if (_percent > 1) {
-                        _percent = 1;
-                    }
-                }
-                EmitResize();
-                InvalidateVisual();
-                return;
-            }
-        }
 
         if (Orientation == Orientation.Vertical) {
             var rcTopArrow = new Rect(0, 0, crossSize, crossSize);
@@ -439,6 +363,88 @@ public class ScrollBar : Control {
                 _pointerTarget = PointerTarget.ScrollBodyDownRight;
             }
         }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e) {
+        var pt = e.GetPosition(relativeTo: this);
+        var oldTarget = _pointerTarget;
+        var crossSize = CrossSize;
+
+        if (_pointerPressed) {
+            if (_pointerTarget == PointerTarget.ScrollHandle) {
+                if (Orientation == Orientation.Vertical) {
+                    SetScrollPointer(pt.Y);
+                } else {
+                    SetScrollPointer(pt.X);
+                }
+                return;
+            } else if (_pointerTarget == PointerTarget.ScrollHandleUpLeft) {
+                if (Orientation == Orientation.Vertical) {
+                    var delta = GetScrollOffset() - pt.Y + _pointerOffset;
+                    _scrollerSize += delta;
+                    if (_scrollerSize >= ScrollBodySize) {
+                        _scrollerSize = ScrollBodySize;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                    SetScrollPointer(pt.Y);
+                } else {
+                    var delta = GetScrollOffset() - pt.X + _pointerOffset;
+                    _scrollerSize += delta;
+                    if (_scrollerSize >= ScrollBodySize) {
+                        _scrollerSize = ScrollBodySize;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                    SetScrollPointer(pt.X);
+                }
+                return;
+            } else if (_pointerTarget == PointerTarget.ScrollHandleDownRight) {
+                var offset = GetScrollOffset();
+                if (Orientation == Orientation.Vertical) {
+                    var height = ScrollBodySize;
+                    var delta = pt.Y - GetScrollOffset() - _scrollerSize - crossSize;
+                    _pointerOffset += delta;
+                    _scrollerSize += delta;
+                    if (_scrollerSize >= height) {
+                        _scrollerSize = height;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                    if (height <= _scrollerSize) {
+                        _percent = 0;
+                    } else {
+                        _percent = offset / (height - _scrollerSize);
+                    }
+                    if (_percent > 1) {
+                        _percent = 1;
+                    }
+                } else {
+                    var width = ScrollBodySize;
+                    var delta = pt.X - GetScrollOffset() - _scrollerSize - crossSize;
+                    _pointerOffset += delta;
+                    _scrollerSize += delta;
+                    if (_scrollerSize >= width) {
+                        _scrollerSize = width;
+                    } else if (_scrollerSize <= MinScrollerSize) {
+                        _scrollerSize = MinScrollerSize;
+                    }
+                    if (width <= _scrollerSize) {
+                        _percent = 0;
+                    } else {
+                        _percent = offset / (width - _scrollerSize);
+                    }
+                    if (_percent > 1) {
+                        _percent = 1;
+                    }
+                }
+                EmitResize();
+                InvalidateVisual();
+                return;
+            }
+        }
+
+        CalcPointerTarget(pt);
 
         if (_pointerTarget == PointerTarget.ScrollHandleUpLeft
             || _pointerTarget == PointerTarget.ScrollHandleDownRight) {
@@ -466,8 +472,13 @@ public class ScrollBar : Control {
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
+        if (!e.Properties.IsLeftButtonPressed) {
+            return;
+        }
+
         _pointerPressed = true;
         var pt = e.GetPosition(relativeTo: this);
+        CalcPointerTarget(pt);
         switch (_pointerTarget) {
         case PointerTarget.ScrollHandle:
         case PointerTarget.ScrollHandleUpLeft:
