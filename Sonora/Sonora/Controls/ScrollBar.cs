@@ -143,7 +143,7 @@ public class ScrollBar : Control {
     //  size vs the length of the whole scrollbar.
     // </param>
     public void ScrollBy(double delta) {
-        delta *= 0.5 * _scrollerSize / ScrollBodySize;
+        delta *= 0.25 * _scrollerSize / ScrollBodySize;
         ScrollTo(_percent + delta);
     }
 
