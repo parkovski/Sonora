@@ -38,7 +38,9 @@
                         Padding="0,0,0,2">
                         Clips
                     </TextBlock>
-                    <Button Grid.Row="1" Grid.Column="1"
+                    <Button x:Name="addTrack"
+                        Click="addTrack_Click"
+                        Grid.Row="1" Grid.Column="1"
                         Classes="flatBtn"
                         Background="{StaticResource transparentBrush}"
                         HorizontalAlignment="Stretch"

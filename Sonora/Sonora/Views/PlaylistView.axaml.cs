@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Sonora.Controls;
 using Sonora.ViewModels;
 
@@ -14,6 +15,18 @@ public partial class PlaylistView : UserControl {
             vscroll.ScrollTo(ViewModel.VerticalOffset);
             sizer.SetSize(ViewModel.VerticalScale);
         };
+    }
+
+    private void addTrack_Click(object? sender, RoutedEventArgs e) {
+        var btn = (Button)sender!;
+        var menu = new ContextMenu {
+            ItemsSource = new[] {
+                new MenuItem { Header = "MIDI track" },
+                new MenuItem { Header = "Automation track" },
+                new MenuItem { Header = "Audio track" },
+            }
+        };
+        menu.Open(btn);
     }
 
     private void ScrolledHorizontal(object sender, ScrollEventArgs e) {
