@@ -248,9 +248,7 @@ public class ScrollBar : Control {
                    nameof(_arrowBackgroundPressedBrush),
                    nameof(_arrowForegroundPen),
                    nameof(_arrowForegroundPointerOverPen),
-                   nameof(_arrowForegroundPressedPen),
-                   nameof(_chevronUpIcon), nameof(_chevronDownIcon),
-                   nameof(_chevronLeftIcon), nameof(_chevronRightIcon)
+                   nameof(_arrowForegroundPressedPen)
     )]
     private void RefreshResources() {
         _bgBrush = GetResource<IBrush>("ScrollBarTrackFill");
@@ -266,15 +264,15 @@ public class ScrollBar : Control {
         _arrowForegroundPen = new Pen(_arrowForegroundBrush);
         _arrowForegroundPointerOverPen = new Pen(_arrowForegroundPointerOverBrush);
         _arrowForegroundPressedPen = new Pen(_arrowForegroundPressedBrush);
-        _chevronUpIcon = GetResource<StreamGeometry>("chevronUpIcon");
-        _chevronDownIcon = GetResource<StreamGeometry>("chevronDownIcon");
-        _chevronLeftIcon = GetResource<StreamGeometry>("chevronLeftIcon");
-        _chevronRightIcon = GetResource<StreamGeometry>("chevronRightIcon");
     }
 
     public ScrollBar() {
         _westEastCursor = new Cursor(StandardCursorType.SizeWestEast);
         _northSouthCursor = new Cursor(StandardCursorType.SizeNorthSouth);
+        _chevronUpIcon = GetResource<StreamGeometry>("chevronUpIcon");
+        _chevronDownIcon = GetResource<StreamGeometry>("chevronDownIcon");
+        _chevronLeftIcon = GetResource<StreamGeometry>("chevronLeftIcon");
+        _chevronRightIcon = GetResource<StreamGeometry>("chevronRightIcon");
         RefreshResources();
     }
 
