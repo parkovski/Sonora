@@ -40,6 +40,7 @@
                     </TextBlock>
                     <Button x:Name="addTrack"
                         Click="addTrack_Click"
+                        ToolTip.Tip="New track"
                         Grid.Row="1" Grid.Column="1"
                         Classes="flatBtn"
                         Background="{StaticResource transparentBrush}"
@@ -63,7 +64,10 @@
                 <StackPanel Orientation="Horizontal">
                     <DockPanel>
                         <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,*">
-                            <Button Grid.Column="0"
+                            <Button x:Name="duplicatePattern"
+                                Command="{Binding DuplicatePatternCommand}"
+                                ToolTip.Tip="Duplicate clip"
+                                Grid.Column="0"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center"
                                 VerticalContentAlignment="Center"
@@ -78,7 +82,10 @@
                                     </Path.RenderTransform>
                                 </Path>
                             </Button>
-                            <Button Grid.Column="1"
+                            <Button x:Name="newPattern"
+                                Command="{Binding NewPatternCommand}"
+                                ToolTip.Tip="New clip"
+                                Grid.Column="1"
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center"
                                 VerticalContentAlignment="Center"
@@ -96,7 +103,8 @@
                             </Button>
                         </Grid>
                         <ListBox x:Name="patterns" Width="140"
-                            ItemsSource="{Binding SelectedTrack?.Patterns}">
+                            ItemsSource="{Binding SelectedTrack?.Patterns}"
+                            SelectedIndex="{Binding SelectedPatternIndex}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Name}"/>
