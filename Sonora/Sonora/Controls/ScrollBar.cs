@@ -177,9 +177,13 @@ public class ScrollBar : Control {
             // Scale to the right.
             _percent += Math.Abs(delta) * 0.25 * _scrollerSize / ScrollBodySize;
         } else {
-            // Scale around pt.
-            var x1 = (pt * (ss0 - _scrollerSize) + x0 * _scrollerSize) / ss0;
-            _percent = x1 / (ScrollBodySize - _scrollerSize);
+            if (_scrollerSize == ScrollBodySize) {
+                _percent = 0;
+            } else {
+                // Scale around pt.
+                var x1 = (pt * (ss0 - _scrollerSize) + x0 * _scrollerSize) / ss0;
+                _percent = x1 / (ScrollBodySize - _scrollerSize);
+            }
         }
         if (_percent < 0) {
             _percent = 0;
