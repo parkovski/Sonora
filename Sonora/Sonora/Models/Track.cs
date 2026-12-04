@@ -22,29 +22,9 @@ public class Track {
 
     public IList<Pattern> Patterns { get; } = new List<Pattern>();
 
-    private string BaseName() {
-        switch (Kind) {
-        case TrackKind.Midi:
-            return "Pattern";
-        case TrackKind.Audio:
-            return "Audio";
-        case TrackKind.Automation:
-            return "Automation";
-        default:
-            return "Error";
-        }
-    }
-
     public Track(TrackKind kind, string name) {
         Kind = kind;
         Name = name;
-
-        var baseName = BaseName();
-        Patterns.Add(new(this, baseName + " 1"));
-        Patterns.Add(new(this, baseName + " 2"));
-        Patterns.Add(new(this, baseName + " 3"));
-        Patterns.Add(new(this, baseName + " 4"));
-        Patterns.Add(new(this, baseName + " 5"));
     }
 
     public Track(TrackKind kind, int index)

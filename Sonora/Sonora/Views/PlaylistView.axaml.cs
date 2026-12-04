@@ -21,9 +21,18 @@ public partial class PlaylistView : UserControl {
         var btn = (Button)sender!;
         var menu = new ContextMenu {
             ItemsSource = new[] {
-                new MenuItem { Header = "MIDI track" },
-                new MenuItem { Header = "Automation track" },
-                new MenuItem { Header = "Audio track" },
+                new MenuItem {
+                    Header = "MIDI track",
+                    Command = ViewModel.NewMidiTrackCommand,
+                },
+                new MenuItem {
+                    Header = "Automation track",
+                    Command = ViewModel.NewAutomationTrackCommand,
+                },
+                new MenuItem {
+                    Header = "Audio track",
+                    Command = ViewModel.NewAudioTrackCommand,
+                },
             }
         };
         menu.Open(btn);

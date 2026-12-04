@@ -3,6 +3,7 @@ using Avalonia.Media;
 using Avalonia.Input;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Collections.Specialized;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
@@ -79,14 +80,20 @@ public partial class Playlist : Control {
         }
     }
 
+    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+        InvalidateVisual();
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged += OnThemeVariantChanged;
         ViewModel.PropertyChanged += OnPropertyChanged;
+        ViewModel.Tracks.CollectionChanged += OnCollectionChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
+        ViewModel.Tracks.CollectionChanged -= OnCollectionChanged;
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {

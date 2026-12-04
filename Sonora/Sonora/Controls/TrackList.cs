@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Collections.Specialized;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Input;
@@ -20,6 +21,7 @@ public partial class TrackList : Control {
     private StreamGeometry _chevronRightIcon;
     private TranslateTransform _translate;
     private ScaleTransform _scale;
+    private Cursor _resizeCursor;
 
     [GeneratedDirectProperty]
     public partial ScrollBar? HScroll { get; set; }
@@ -64,6 +66,7 @@ public partial class TrackList : Control {
         RefreshResources();
         _ellipsisIcon = GetResource<StreamGeometry>("ellipsisIcon");
         _chevronRightIcon = GetResource<StreamGeometry>("chevronRightIcon");
+        _resizeCursor = new Cursor(StandardCursorType.SizeNorthSouth);
         _translate = new();
         _scale = new();
     }
@@ -81,19 +84,47 @@ public partial class TrackList : Control {
         // else if tracks changed...
     }
 
+    private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) {
+        switch (e.Action) {
+        case NotifyCollectionChangedAction.Add:
+        case NotifyCollectionChangedAction.Remove:
+        case NotifyCollectionChangedAction.Replace:
+        case NotifyCollectionChangedAction.Move:
+        case NotifyCollectionChangedAction.Reset:
+            InvalidateVisual();
+            break;
+        }
+    }
+
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged += OnThemeVariantChanged;
         ViewModel.PropertyChanged += OnPropertyChanged;
+        ViewModel.Tracks.CollectionChanged += OnCollectionChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
         Application.Current!.ActualThemeVariantChanged -= OnThemeVariantChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
+        ViewModel.Tracks.CollectionChanged -= OnCollectionChanged;
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {
         if (ViewModel is null) {
             return;
+        }
+        var pt = e.GetPosition(relativeTo: this);
+        // TODO: Account for track resizing.
+        GetRowInfo(out var startRow, out var yOffset, out _);
+        var track = (int)((pt.Y - yOffset) / Playlist.DefaultTrackHeight);
+        var trackY = (int)((pt.Y - yOffset) % Playlist.DefaultTrackHeight);
+        if (track >= ViewModel.Tracks.Count) {
+            this.Cursor = Cursor.Default;
+            return;
+        }
+        if (trackY > Playlist.DefaultTrackHeight - 10) {
+            this.Cursor = this._resizeCursor;
+        } else {
+            this.Cursor = Cursor.Default;
         }
     }
 

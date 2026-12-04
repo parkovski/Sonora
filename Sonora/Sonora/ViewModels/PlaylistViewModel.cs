@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using Sonora.Models;
 
@@ -8,13 +8,7 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
     private const int DefaultLength = 64;
     private const int DefaultCellsOnScreen = 16;
 
-    public IList<TrackViewModel> Tracks { get; init; } = new List<TrackViewModel>() {
-        new(new(TrackKind.Midi, 0)),
-        new(new(TrackKind.Midi, 1)),
-        new(new(TrackKind.Automation, 2)),
-        new(new(TrackKind.Automation, 3)),
-        new(new(TrackKind.Audio, 4)),
-    };
+    public ObservableCollection<TrackViewModel> Tracks { get; init; } = new();
 
     private int _selectedIndex;
     public int SelectedIndex {
@@ -49,10 +43,12 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
 
     [RelayCommand(CanExecute = nameof(CanAddPattern))]
     public void NewPattern() {
+        Tracks[_selectedIndex].AddPattern();
     }
 
     [RelayCommand(CanExecute = nameof(CanDuplicatePattern))]
     public void DuplicatePattern() {
+        Tracks[_selectedIndex].DuplicatePattern(_selectedPatternIndex);
     }
 
     public bool CanAddPattern() {
@@ -61,5 +57,20 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
 
     public bool CanDuplicatePattern() {
         return SelectedIndex != -1 && SelectedPatternIndex != -1;
+    }
+
+    [RelayCommand]
+    public void NewMidiTrack() {
+        Tracks.Add(new(new(TrackKind.Midi, Tracks.Count)));
+    }
+
+    [RelayCommand]
+    public void NewAutomationTrack() {
+        Tracks.Add(new(new(TrackKind.Automation, Tracks.Count)));
+    }
+
+    [RelayCommand]
+    public void NewAudioTrack() {
+        Tracks.Add(new(new(TrackKind.Audio, Tracks.Count)));
     }
 }

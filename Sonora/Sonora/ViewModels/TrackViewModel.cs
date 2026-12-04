@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Avalonia.Media;
 using Sonora.Models;
 
@@ -62,9 +63,53 @@ public class TrackViewModel : ViewModelBase {
 
     public Color TextColor => Color.FromRgb(0, 0, 0);
 
-    public IList<Pattern> Patterns => _track.Patterns;
+    public ObservableCollection<Pattern> Patterns { get; init; }
+
+    private string PatternPrefix() {
+        switch (Kind) {
+        case TrackKind.Midi:
+            return "Pattern ";
+        case TrackKind.Audio:
+            return "Audio ";
+        case TrackKind.Automation:
+            return "Automation ";
+        default:
+            return "Error ";
+        }
+    }
+
+    private string NextPatternName() {
+        var names = new HashSet<string>();
+        var prefix = PatternPrefix();
+        foreach (var p in Patterns) {
+            names.Add(p.Name);
+        }
+        for (int i = 1;; ++i) {
+            var name = prefix + i;
+            if (!names.Contains(name)) {
+                return name;
+            }
+        }
+    }
+
+    public Pattern AddPattern(string? name = null) {
+        if (name == null) {
+            name = NextPatternName();
+        }
+        var pattern = new Pattern(_track, name);
+        Patterns.Add(pattern);
+        return pattern;
+    }
+
+    public Pattern DuplicatePattern(int index) {
+        var name = NextPatternName();
+        var pattern = new Pattern(_track, name);
+        Patterns.Add(pattern);
+        return pattern;
+    }
 
     public TrackViewModel(Track track) {
         _track = track;
+        Patterns = new();
     }
 }
