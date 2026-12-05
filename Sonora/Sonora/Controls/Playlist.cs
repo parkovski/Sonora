@@ -4,12 +4,49 @@ using Avalonia.Input;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Specialized;
+using System.Globalization;
+using RBush;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
+public class PatternRef : ISpatialData {
+    //Pattern _pattern;
+    private readonly Envelope _envelope;
+    public ref readonly Envelope Envelope => ref _envelope;
+
+    public uint Track => (uint)(_envelope.MinY);
+    public uint Offset => (uint)(_envelope.MinX);
+    public uint Length => (uint)(_envelope.MaxX - _envelope.MinX);
+
+    public FormattedText Header { get; set; }
+    public Color Color { get; set; }
+
+    public Color BorderColor { get; set; }
+    public Color TransparentColor { get; set; }
+
+    public PatternRef(uint track, uint offset, uint length, string title) {
+        _envelope = new(MinX: offset, MinY: track, MaxX: offset + length,
+                        MaxY: track + 1);
+        Header = new(
+            title,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            Typeface.Default,
+            10,
+            Brushes.White
+        );
+
+        Color = Color.FromRgb(0xff, 0, 0);
+        BorderColor = Color.FromRgb(0x80, 0, 0);
+        TransparentColor = Color.FromArgb(0x80, 0xff, 0, 0);
+    }
+}
+
 public partial class Playlist : Control {
     public const double DefaultTrackHeight = 48;
+
+    private RBush<PatternRef> _patterns;
 
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
@@ -64,6 +101,7 @@ public partial class Playlist : Control {
 
     public Playlist() {
         RefreshResources();
+        _patterns = new();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -113,6 +151,26 @@ public partial class Playlist : Control {
         }
     }
 
+    public void DrawPattern(DrawingContext context, PatternRef pattern) {
+        GetColInfo(out var colWidth, out var startCol, out var xOffset);
+        GetRowInfo(out var startRow, out var yOffset, out var height);
+
+        var x = (0 - startCol) * colWidth + xOffset;
+        var y = (0 - startRow) * DefaultTrackHeight + yOffset;
+        var length = pattern.Length / 96.0 / 4.0 * colWidth;
+        var rc = new RoundedRect(new(x, y, length, DefaultTrackHeight), 5);
+        context.DrawRectangle(new SolidColorBrush(pattern.TransparentColor),
+                              null, rc);
+        var rcHeader = new RoundedRect(new(x, y, length, 16), 5, 5, 0, 0);
+        context.DrawRectangle(new SolidColorBrush(pattern.Color), null, rcHeader);
+        context.DrawRectangle(
+            null,
+            new Pen(new SolidColorBrush(pattern.BorderColor)),
+            rc
+        );
+        context.DrawText(pattern.Header, new(x + 2, y));
+    }
+
     public override void Render(DrawingContext context) {
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
 
@@ -134,6 +192,10 @@ public partial class Playlist : Control {
                 break;
             }
             context.DrawLine(_highlightPen, new(0, y), new(Bounds.Width, y));
+        }
+
+        if (ViewModel.Tracks.Count >= 1) {
+            DrawPattern(context, new(0, 0, 96 * 4 * 4, "Pattern"));
         }
     }
 }

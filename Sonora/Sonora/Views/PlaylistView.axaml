@@ -26,7 +26,7 @@
     </Control.Resources>
 
     <DockPanel>
-        <DockPanel DockPanel.Dock="Left">
+        <DockPanel DockPanel.Dock="Left" ZIndex="1">
             <Border DockPanel.Dock="Top" CornerRadius="10,0,0,0"
                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
                 <Grid
@@ -122,7 +122,7 @@
             </Border>
         </DockPanel>
         <DockPanel>
-            <DockPanel DockPanel.Dock="Top">
+            <DockPanel DockPanel.Dock="Top" ZIndex="1">
                 <ctrl:ScrollSizer x:Name="sizer"
                     DockPanel.Dock="Right"
                     Width="20" Height="20"
@@ -134,23 +134,26 @@
                     Scrolled="ScrolledHorizontal"
                     ScrollResized="ScrollResizedHorizontal"/>
             </DockPanel>
-            <ctrl:ScrollBar x:Name="vscroll"
-                DockPanel.Dock="Right"
-                Orientation="Vertical"
-                Width="20"
-                Scrolled="ScrolledVertical"/>
+            <Border ZIndex="1" DockPanel.Dock="Right">
+                <ctrl:ScrollBar x:Name="vscroll"
+                    Orientation="Vertical"
+                    Width="20"
+                    Scrolled="ScrolledVertical"/>
+            </Border>
             <DockPanel>
                 <ctrl:GridHeader x:Name="header"
                     DataContext="{Binding}"
                     HScroll="{Binding ElementName=hscroll}"
                     DockPanel.Dock="Top"
                     Height="32"/>
-                <ctrl:Playlist x:Name="playlist"
-                    DataContext="{Binding}"
-                    HScroll="{Binding ElementName=hscroll}"
-                    VScroll="{Binding ElementName=vscroll}"
-                    ScrollSizer="{Binding ElementName=sizer}"
-                    SizeChanged="PlaylistSizeChanged"/>
+                <Border ZIndex="-1">
+                    <ctrl:Playlist x:Name="playlist"
+                        DataContext="{Binding}"
+                        HScroll="{Binding ElementName=hscroll}"
+                        VScroll="{Binding ElementName=vscroll}"
+                        ScrollSizer="{Binding ElementName=sizer}"
+                        SizeChanged="PlaylistSizeChanged"/>
+                </Border>
             </DockPanel>
         </DockPanel>
     </DockPanel>
