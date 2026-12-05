@@ -45,17 +45,29 @@
                     HScroll="{Binding ElementName=hscroll}"/>
             </StackPanel>
         </DockPanel>
-        <DockPanel>
-            <ctrl:Piano x:Name="piano" DataContext="{Binding}"
-                HScroll="{Binding ElementName=hscroll}"
-                VScroll="{Binding ElementName=vscroll}"
-                ScrollSizer="{Binding ElementName=sizer}"
-                DockPanel.Dock="Left" Width="64"/>
-            <ctrl:PianoRoll x:Name="pianoRoll" DataContext="{Binding}"
-                HScroll="{Binding ElementName=hscroll}"
-                VScroll="{Binding ElementName=vscroll}"
-                ScrollSizer="{Binding ElementName=sizer}"
-                SizeChanged="PianoRollSizeChanged"/>
-        </DockPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="50"/>
+                <RowDefinition Height="4"/>
+                <RowDefinition Height="80" MinHeight="50"/>
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0">
+                <ctrl:Piano x:Name="piano" DataContext="{Binding}"
+                    HScroll="{Binding ElementName=hscroll}"
+                    VScroll="{Binding ElementName=vscroll}"
+                    ScrollSizer="{Binding ElementName=sizer}"
+                    DockPanel.Dock="Left" Width="64"/>
+                <ctrl:PianoRoll x:Name="pianoRoll" DataContext="{Binding}"
+                    HScroll="{Binding ElementName=hscroll}"
+                    VScroll="{Binding ElementName=vscroll}"
+                    ScrollSizer="{Binding ElementName=sizer}"
+                    SizeChanged="PianoRollSizeChanged"/>
+            </DockPanel>
+            <GridSplitter Grid.Row="1"/>
+            <Border ZIndex="1" Grid.Row="2">
+                <ctrl:NoteParamEditor x:Name="noteParamEditor"
+                    DataContext="{Binding}"/>
+            </Border>
+        </Grid>
     </DockPanel>
 </UserControl>

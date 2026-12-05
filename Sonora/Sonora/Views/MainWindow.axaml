@@ -238,9 +238,9 @@
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="*" MinHeight="200"/>
+                <RowDefinition Height="*" MinHeight="126"/>
                 <RowDefinition Height="4"/>
-                <RowDefinition Height="200" MinHeight="100"/>
+                <RowDefinition Height="260" MinHeight="180"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320" MinWidth="150"/>
