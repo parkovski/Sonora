@@ -170,20 +170,21 @@ public class ScrollBar : Control {
         } else if (_scrollerSize > ScrollBodySize) {
             _scrollerSize = ScrollBodySize;
         }
+        // TODO: We should actually zoom in on pt, but as it is, this zooms in
+        // on pt and out away from pt. It should always focus in on pt.
         if (pt < x0) {
             // Scale to the left.
-            _percent -= Math.Abs(delta) * 0.25 * _scrollerSize / ScrollBodySize;
+            pt = x0;
         } else if (pt > x0 + _scrollerSize) {
             // Scale to the right.
-            _percent += Math.Abs(delta) * 0.25 * _scrollerSize / ScrollBodySize;
+            pt = x0 + _scrollerSize;
+        }
+        if (_scrollerSize == ScrollBodySize) {
+            _percent = 0;
         } else {
-            if (_scrollerSize == ScrollBodySize) {
-                _percent = 0;
-            } else {
-                // Scale around pt.
-                var x1 = (pt * (ss0 - _scrollerSize) + x0 * _scrollerSize) / ss0;
-                _percent = x1 / (ScrollBodySize - _scrollerSize);
-            }
+            // Scale around pt.
+            var x1 = (pt * (ss0 - _scrollerSize) + x0 * _scrollerSize) / ss0;
+            _percent = x1 / (ScrollBodySize - _scrollerSize);
         }
         if (_percent < 0) {
             _percent = 0;
