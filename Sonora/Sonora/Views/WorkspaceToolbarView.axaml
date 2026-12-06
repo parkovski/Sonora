@@ -20,7 +20,7 @@
         </Style>
         <Style Selector="Button.toolbtn">
             <Setter Property="Width" Value="24"/>
-            <Setter Property="Padding" Value="7.5,4"/>
+            <!--Setter Property="Padding" Value="7.5,4"/-->
         </Style>
         <Style Selector="Button.iconbtn">
             <Setter Property="Padding" Value="2,4,6,2"/>
@@ -86,13 +86,31 @@
                 </StackPanel>
             </Button>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-            <Button Classes="toolbtn marginRight">A</Button>
-            <Button Classes="toolbtn marginRight">B</Button>
-            <Button Classes="toolbtn marginRight">C</Button>
-            <Button Classes="toolbtn marginRight">X</Button>
-            <Button Classes="toolbtn marginRight">Y</Button>
-            <Button Classes="toolbtn marginRight">Z</Button>
-        </StackPanel>
+        <ItemsControl x:Name="workspaceToolbar" DockPanel.Dock="Left"
+            ItemsSource="{Binding ToolbarItems}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Classes="toolbtn iconbtn marginRight"
+                        ToolTip.Tip="{Binding ToolTip}">
+                        <Path Stroke="{DynamicResource ButtonForeground}"
+                            StrokeThickness="2"
+                            Data="{Binding Icon}"
+                            Width="12" Height="12">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+                                    <TranslateTransform Y="-2"/>
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </DockPanel>
 </UserControl>

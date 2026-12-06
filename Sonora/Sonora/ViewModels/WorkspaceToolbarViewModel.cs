@@ -1,9 +1,21 @@
+using System.Collections.Generic;
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Sonora.ViewModels;
 
+public class ToolbarItem {
+    public required StreamGeometry Icon { get; set; }
+    public required IRelayCommand Command { get; set; }
+    public string? ToolTip { get; set; }
+}
+
 public partial class WorkspaceToolbarViewModel : ViewModelBase {
     private MainWindowViewModel _mainWindow;
+
+    [ObservableProperty]
+    private IList<ToolbarItem>? _toolbarItems;
 
     public WorkspaceToolbarViewModel(MainWindowViewModel mainWindow) {
         _mainWindow = mainWindow;

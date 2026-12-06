@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
 using Sonora.Models;
 
@@ -9,6 +11,29 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
     private const int DefaultCellsOnScreen = 16;
 
     public ObservableCollection<TrackViewModel> Tracks { get; init; } = new();
+
+    public IList<ToolbarItem> ToolbarItems => new ToolbarItem[] {
+        new() {
+            Icon = GetResource<StreamGeometry>("brushIcon"),
+            ToolTip = "Brush tool (B)",
+            Command = BrushToolCommand,
+        },
+        new() {
+            Icon = GetResource<StreamGeometry>("pencilIcon"),
+            ToolTip = "Pencil tool (C)",
+            Command = PencilToolCommand,
+        },
+        new() {
+            Icon = GetResource<StreamGeometry>("marqueeIcon"),
+            ToolTip = "Select tool (S)",
+            Command = SelectToolCommand,
+        },
+        new() {
+            Icon = GetResource<StreamGeometry>("cancelIcon"),
+            ToolTip = "Erase tool (X)",
+            Command = EraseToolCommand,
+        }
+    };
 
     private int _selectedIndex;
     public int SelectedIndex {
@@ -72,5 +97,21 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
     [RelayCommand]
     public void NewAudioTrack() {
         Tracks.Add(new(new(TrackKind.Audio, Tracks.Count)));
+    }
+
+    [RelayCommand]
+    public void BrushTool() {
+    }
+
+    [RelayCommand]
+    public void PencilTool() {
+    }
+
+    [RelayCommand]
+    public void SelectTool() {
+    }
+
+    [RelayCommand]
+    public void EraseTool() {
     }
 }

@@ -33,6 +33,8 @@ public partial class MainWindowViewModel : ViewModelBase
         AutomationEditor = new();
         AudioEditor = new();
         Mixer = new();
+
+        WorkspaceToolbar.ToolbarItems = Playlist.ToolbarItems;
     }
 
     private MainWindow MainWindow => (MainWindow)View!;
@@ -103,6 +105,7 @@ public partial class MainWindowViewModel : ViewModelBase
         MainWindow.SetMainContent(new PlaylistView {
             DataContext = Playlist
         });
+        WorkspaceToolbar.ToolbarItems = Playlist.ToolbarItems;
     }
 
     [RelayCommand]

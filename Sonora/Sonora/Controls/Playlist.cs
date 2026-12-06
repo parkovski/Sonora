@@ -74,7 +74,6 @@ public class PatternRef : ISpatialData {
                 _borderColor = HsvColor.FromHsv(hsv.H, hsv.S, hsv.V * 0.5).ToRgb();
             }
             var luminance = _color.RelativeLuminance();
-            Log.Debug("Luminance = {0}", luminance);
             if (luminance < 0.5) {
                 headerBrush = Brushes.White;
             } else {
@@ -106,7 +105,7 @@ public class PatternRef : ISpatialData {
         _envelope = new(MinX: offset, MinY: track, MaxX: offset + length,
                         MaxY: track + 1);
         Title = title;
-        Color = Color.FromRgb(0xc8, 0xc8, 0);
+        Color = Color.FromRgb(0, 0, 0xb8);
     }
 }
 
@@ -226,15 +225,10 @@ public partial class Playlist : Control {
         var y = (0 - startRow) * DefaultTrackHeight + yOffset;
         var length = pattern.Length / 96.0 / 4.0 * colWidth;
         var rc = new RoundedRect(new(x, y, length, DefaultTrackHeight), 5);
-        context.DrawRectangle(new SolidColorBrush(pattern.TransparentColor),
-                              null, rc);
+        context.DrawRectangle(pattern.BackgroundBrush, null, rc);
         var rcHeader = new RoundedRect(new(x, y, length, 16), 5, 5, 0, 0);
-        context.DrawRectangle(new SolidColorBrush(pattern.Color), null, rcHeader);
-        context.DrawRectangle(
-            null,
-            new Pen(new SolidColorBrush(pattern.BorderColor)),
-            rc
-        );
+        context.DrawRectangle(pattern.HeaderBrush, null, rcHeader);
+        context.DrawRectangle(null, pattern.BorderPen, rc);
         context.DrawText(pattern.Header, new(x + 3, y + 1));
     }
 
