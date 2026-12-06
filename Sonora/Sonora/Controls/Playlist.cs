@@ -19,27 +19,94 @@ public class PatternRef : ISpatialData {
     public uint Offset => (uint)(_envelope.MinX);
     public uint Length => (uint)(_envelope.MaxX - _envelope.MinX);
 
-    public FormattedText Header { get; set; }
-    public Color Color { get; set; }
+    public FormattedText Header { get; private set; }
 
-    public Color BorderColor { get; set; }
-    public Color TransparentColor { get; set; }
+    private string _title;
+    public string Title {
+        get => _title;
+
+        [MemberNotNull(nameof(_title), nameof(Header))]
+        set {
+            _title = value;
+
+            var luminance = _color.RelativeLuminance();
+            IBrush headerBrush;
+            if (luminance < 0.5) {
+                headerBrush = Brushes.White;
+            } else {
+                headerBrush = Brushes.Black;
+            }
+            Header = new(
+                Title,
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                Typeface.Default,
+                10,
+                headerBrush
+            );
+        }
+    }
+
+    private Color _color;
+    private Color _transparentColor;
+    private Color _borderColor;
+
+    private IBrush _headerBrush;
+    private IBrush _backgroundBrush;
+    private IPen _borderPen;
+
+    public Color Color {
+        get => _color;
+
+        [MemberNotNull(nameof(_color), nameof(_transparentColor),
+                       nameof(_borderColor), nameof(_headerBrush),
+                       nameof(_backgroundBrush), nameof(_borderPen),
+                       nameof(Header)
+        )]
+        set {
+            _color = value;
+            _transparentColor = Color.FromArgb(0x80, _color.R, _color.G, _color.B);
+            var hsv = _color.ToHsv();
+            IBrush headerBrush;
+            if (hsv.V < 0.5) {
+                _borderColor = HsvColor.FromHsv(hsv.H, hsv.S, hsv.V + 0.25).ToRgb();
+            } else {
+                _borderColor = HsvColor.FromHsv(hsv.H, hsv.S, hsv.V * 0.5).ToRgb();
+            }
+            var luminance = _color.RelativeLuminance();
+            Log.Debug("Luminance = {0}", luminance);
+            if (luminance < 0.5) {
+                headerBrush = Brushes.White;
+            } else {
+                headerBrush = Brushes.Black;
+            }
+
+            _headerBrush = new SolidColorBrush(_color);
+            _backgroundBrush = new SolidColorBrush(_transparentColor);
+            _borderPen = new Pen(new SolidColorBrush(_borderColor));
+
+            Header = new(
+                Title,
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                Typeface.Default,
+                10,
+                headerBrush
+            );
+        }
+    }
+    public Color BorderColor => _borderColor;
+    public Color TransparentColor => _transparentColor;
+
+    public IBrush HeaderBrush => _headerBrush;
+    public IBrush BackgroundBrush => _backgroundBrush;
+    public IPen BorderPen => _borderPen;
 
     public PatternRef(uint track, uint offset, uint length, string title) {
         _envelope = new(MinX: offset, MinY: track, MaxX: offset + length,
                         MaxY: track + 1);
-        Header = new(
-            title,
-            CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
-            Typeface.Default,
-            10,
-            Brushes.White
-        );
-
-        Color = Color.FromRgb(0xff, 0, 0);
-        BorderColor = Color.FromRgb(0x80, 0, 0);
-        TransparentColor = Color.FromArgb(0x80, 0xff, 0, 0);
+        Title = title;
+        Color = Color.FromRgb(0xc8, 0xc8, 0);
     }
 }
 
@@ -168,7 +235,7 @@ public partial class Playlist : Control {
             new Pen(new SolidColorBrush(pattern.BorderColor)),
             rc
         );
-        context.DrawText(pattern.Header, new(x + 2, y));
+        context.DrawText(pattern.Header, new(x + 3, y + 1));
     }
 
     public override void Render(DrawingContext context) {
