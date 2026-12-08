@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Specialized;
 using System.Globalization;
+using System.Collections.Generic;
 using RBush;
 using Sonora.ViewModels;
 
@@ -19,7 +20,36 @@ public class PatternRef : ISpatialData {
     public uint Offset => (uint)(_envelope.MinX);
     public uint Length => (uint)(_envelope.MaxX - _envelope.MinX);
 
+    // If this pattern is selected, it should be drawn differently. It also
+    // could be moving if the playlist is in moving mode. If it is moving, it
+    // should be drawn in a different location than its regular track/offset.
+    public bool Selected { get; set; } = false;
+
     public FormattedText Header { get; private set; }
+
+    private FormattedText? _headerSelected;
+    public FormattedText GetHeaderSelected(Color headerColor) {
+        if (_headerSelected is not null) {
+            return _headerSelected;
+        }
+
+        var luminance = headerColor.RelativeLuminance();
+        IBrush brush;
+        if (luminance < 0.5) {
+            brush = Brushes.White;
+        } else {
+            brush = Brushes.Black;
+        }
+        _headerSelected = new(
+            Title,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            Typeface.Default,
+            10,
+            brush
+        );
+        return _headerSelected;
+    }
 
     private string _title;
     public string Title {
@@ -67,31 +97,18 @@ public class PatternRef : ISpatialData {
             _color = value;
             _transparentColor = Color.FromArgb(0x80, _color.R, _color.G, _color.B);
             var hsv = _color.ToHsv();
-            IBrush headerBrush;
             if (hsv.V < 0.5) {
                 _borderColor = HsvColor.FromHsv(hsv.H, hsv.S, hsv.V + 0.25).ToRgb();
             } else {
                 _borderColor = HsvColor.FromHsv(hsv.H, hsv.S, hsv.V * 0.5).ToRgb();
-            }
-            var luminance = _color.RelativeLuminance();
-            if (luminance < 0.5) {
-                headerBrush = Brushes.White;
-            } else {
-                headerBrush = Brushes.Black;
             }
 
             _headerBrush = new SolidColorBrush(_color);
             _backgroundBrush = new SolidColorBrush(_transparentColor);
             _borderPen = new Pen(new SolidColorBrush(_borderColor));
 
-            Header = new(
-                Title,
-                CultureInfo.CurrentCulture,
-                FlowDirection.LeftToRight,
-                Typeface.Default,
-                10,
-                headerBrush
-            );
+            // Refresh the title color.
+            Title = Title;
         }
     }
     public Color BorderColor => _borderColor;
@@ -103,20 +120,40 @@ public class PatternRef : ISpatialData {
 
     public PatternRef(uint track, uint offset, uint length, string title) {
         _envelope = new(MinX: offset, MinY: track, MaxX: offset + length,
-                        MaxY: track + 1);
+                        MaxY: track);
         Title = title;
-        Color = Color.FromRgb(0, 0, 0xb8);
+        Color = Color.FromRgb(0, 0x80, 0xff);
     }
 }
 
 public partial class Playlist : Control {
     public const double DefaultTrackHeight = 48;
+    private const uint PPQ = 96;
 
     private RBush<PatternRef> _patterns;
+    private IList<PatternRef>? _selectedPatterns;
+
+    private readonly Color _selectionColor = Color.FromRgb(0xff, 0, 0);
 
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
-    private Pen _highlightPen;
+    private IPen _highlightPen;
+    private IBrush _selectedBackgroundBrush;
+    private IBrush _selectedHeaderBrush;
+    private IPen _selectedBorderPen;
+    private Cursor _movingCursor;
+    private Cursor _resizeCursor;
+
+    // Quantized x value.
+    private uint _qx = 0;
+    // Quantized y value.
+    private uint _qy = 0;
+
+    private bool _pointerPressed = false;
+    // When dragging - pointer's start x coordinate.
+    private double _ptStartX = 0;
+    // When dragging - pointer's start y coordinate.
+    private double _ptStartY = 0;
 
     [GeneratedDirectProperty]
     public partial ScrollBar? HScroll { get; set; }
@@ -129,6 +166,7 @@ public partial class Playlist : Control {
 
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
+    // One column is one quarter note (default 96 ticks).
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
         colWidth = Bounds.Width
@@ -167,7 +205,21 @@ public partial class Playlist : Control {
 
     public Playlist() {
         RefreshResources();
+        _movingCursor = new Cursor(StandardCursorType.SizeAll);
+        _resizeCursor = new Cursor(StandardCursorType.SizeWestEast);
+        _selectedBackgroundBrush =
+            new SolidColorBrush(Color.FromArgb(
+                0x80, _selectionColor.R, _selectionColor.G, _selectionColor.B
+            ));
+        _selectedHeaderBrush =
+            new SolidColorBrush(_selectionColor);
+        var selHsl = _selectionColor.ToHsl();
+        _selectedBorderPen =
+            new Pen(new SolidColorBrush(
+                HslColor.FromHsl(selHsl.H, selHsl.S, selHsl.L * 0.5).ToRgb()
+            ));
         _patterns = new();
+        _patterns.Insert(new(0, 4 * PPQ, PPQ * 4 * 4, "Pattern"));
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -217,19 +269,90 @@ public partial class Playlist : Control {
         }
     }
 
-    public void DrawPattern(DrawingContext context, PatternRef pattern) {
+    protected override void OnPointerMoved(PointerEventArgs e) {
+        var pt = e.GetPosition(this);
+        GetColInfo(out var colWidth, out var startCol, out var xOffset);
+        GetRowInfo(out var startRow, out var yOffset, out var height);
+        var x = startCol + Math.Floor((pt.X - xOffset) * PPQ / colWidth);
+        var y = startRow + Math.Floor((pt.Y - yOffset) / DefaultTrackHeight);
+        _qx = (uint)x;
+        _qy = (uint)y;
+        var patterns = _patterns.Search(
+            new(MinX: x, MinY: y, MaxX: x, MaxY: y)
+        );
+        if (patterns.Count != 0) {
+            ref readonly var env = ref patterns[0].Envelope;
+            double pmin = (env.MinX / PPQ - startCol) * colWidth + xOffset,
+                pmax = (env.MaxX / PPQ - startCol) * colWidth + xOffset;
+            if ((pt.X < pmin + 8 && pt.X > pmin)
+                || (pt.X > pmax - 8 && pt.X < pmax)) {
+                this.Cursor = _resizeCursor;
+            } else {
+                this.Cursor = _movingCursor;
+            }
+        } else {
+            this.Cursor = Cursor.Default;
+        }
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e) {
+        var pt = e.GetPosition(this);
+        _pointerPressed = true;
+        _ptStartX = pt.X;
+        _ptStartY = pt.Y;
+        var patterns = _patterns.Search(
+            new(MinX: _qx, MinY: _qy, MaxX: _qx, MaxY: _qy)
+        );
+        if (patterns.Count == 0) {
+            // What to do depends on the selected tool.
+        } else {
+            _selectedPatterns = new[] { patterns[0] };
+            patterns[0].Selected = true;
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        _pointerPressed = false;
+        if (_selectedPatterns is not null) {
+            foreach (var pattern in _selectedPatterns) {
+                pattern.Selected = false;
+            }
+            _selectedPatterns = null;
+            InvalidateVisual();
+        }
+    }
+
+    private void GetPatternRects(PatternRef pattern, out RoundedRect rc,
+                                 out RoundedRect rcHeader) {
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
 
-        var x = (0 - startCol) * colWidth + xOffset;
+        var px0 = pattern.Envelope.MinX / PPQ;
+        var x = (px0 - startCol) * colWidth + xOffset;
         var y = (0 - startRow) * DefaultTrackHeight + yOffset;
-        var length = pattern.Length / 96.0 / 4.0 * colWidth;
-        var rc = new RoundedRect(new(x, y, length, DefaultTrackHeight), 5);
+        var length = pattern.Length * colWidth / PPQ;
+        rc = new RoundedRect(new(x, y, length, DefaultTrackHeight), 5);
+        rcHeader = new RoundedRect(new(x, y, length, 16), 5, 5, 0, 0);
+    }
+
+    private void DrawPattern(DrawingContext context, PatternRef pattern) {
+        GetPatternRects(pattern, out var rc, out var rcHeader);
         context.DrawRectangle(pattern.BackgroundBrush, null, rc);
-        var rcHeader = new RoundedRect(new(x, y, length, 16), 5, 5, 0, 0);
         context.DrawRectangle(pattern.HeaderBrush, null, rcHeader);
         context.DrawRectangle(null, pattern.BorderPen, rc);
-        context.DrawText(pattern.Header, new(x + 3, y + 1));
+        context.DrawText(pattern.Header, new(rc.Rect.Left + 3, rc.Rect.Top + 1));
+    }
+
+    private void DrawSelectedPattern(DrawingContext context, PatternRef pattern) {
+        GetPatternRects(pattern, out var rc, out var rcHeader);
+        context.DrawRectangle(_selectedBackgroundBrush, null, rc);
+        context.DrawRectangle(_selectedHeaderBrush, null, rcHeader);
+        context.DrawRectangle(null, _selectedBorderPen, rc);
+        context.DrawText(
+            pattern.GetHeaderSelected(_selectionColor),
+            new(rc.Rect.Left + 3, rc.Rect.Top + 1)
+        );
     }
 
     public override void Render(DrawingContext context) {
@@ -256,7 +379,23 @@ public partial class Playlist : Control {
         }
 
         if (ViewModel.Tracks.Count >= 1) {
-            DrawPattern(context, new(0, 0, 96 * 4 * 4, "Pattern"));
+            var x0 = startCol * PPQ;
+            var x1 = x0 + Math.Ceiling(Bounds.Width / colWidth) * PPQ;
+            var y0 = startRow;
+            var y1 = y0 + Math.Ceiling(height / DefaultTrackHeight);
+            var patterns = _patterns.Search(
+                new(MinX: x0, MinY: y0, MaxX: x1, MaxY: y1)
+            );
+            foreach (var pat in patterns) {
+                if (!pat.Selected) {
+                    DrawPattern(context, pat);
+                }
+            }
+            if (_selectedPatterns is not null) {
+                foreach (var pat in _selectedPatterns) {
+                    DrawSelectedPattern(context, pat);
+                }
+            }
         }
     }
 }

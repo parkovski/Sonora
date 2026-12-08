@@ -63,9 +63,9 @@ public class ScrollBar : Control {
     private IBrush _arrowBackgroundBrush;
     private IBrush _arrowBackgroundPointerOverBrush;
     private IBrush _arrowBackgroundPressedBrush;
-    private Pen _arrowForegroundPen;
-    private Pen _arrowForegroundPointerOverPen;
-    private Pen _arrowForegroundPressedPen;
+    private IPen _arrowForegroundPen;
+    private IPen _arrowForegroundPointerOverPen;
+    private IPen _arrowForegroundPressedPen;
     private StreamGeometry _chevronUpIcon;
     private StreamGeometry _chevronDownIcon;
     private StreamGeometry _chevronLeftIcon;
@@ -135,8 +135,8 @@ public class ScrollBar : Control {
     }
 
     // <summary>
-    // <c>delta</c> is positive for a right/down scroll, which is the opposite
-    // of the delta that Avalonia sends.
+    // <paramref name="delta"/> is positive for a right/down scroll, which is
+    // the opposite of the delta that Avalonia sends.
     // </summary>
     // <param name="delta">
     //  A single 'unit' of scroll, the size of which is determined by the thumb
@@ -447,18 +447,18 @@ public class ScrollBar : Control {
 
         CalcPointerTarget(pt);
 
-        if (_pointerTarget == PointerTarget.ScrollHandleUpLeft
-            || _pointerTarget == PointerTarget.ScrollHandleDownRight) {
-            if (Orientation == Orientation.Vertical) {
-                this.Cursor = _northSouthCursor;
-            } else {
-                this.Cursor = _westEastCursor;
-            }
-        } else {
-            this.Cursor = Cursor.Default;
-        }
         if (oldTarget != _pointerTarget) {
             InvalidateVisual();
+            if (_pointerTarget == PointerTarget.ScrollHandleUpLeft
+                || _pointerTarget == PointerTarget.ScrollHandleDownRight) {
+                if (Orientation == Orientation.Vertical) {
+                    this.Cursor = _northSouthCursor;
+                } else {
+                    this.Cursor = _westEastCursor;
+                }
+            } else {
+                this.Cursor = Cursor.Default;
+            }
         }
     }
 

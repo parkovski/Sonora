@@ -7,12 +7,17 @@ using Sonora.Models;
 namespace Sonora.ViewModels;
 
 public partial class PlaylistViewModel : EditableGridViewModelBase {
-    private const int DefaultLength = 64;
-    private const int DefaultCellsOnScreen = 16;
+    private const int DefaultLength = 64 * 4;
+    private const int DefaultCellsOnScreen = 16 * 4;
 
     public ObservableCollection<TrackViewModel> Tracks { get; init; } = new();
 
     public IList<ToolbarItem> ToolbarItems => new ToolbarItem[] {
+        new() {
+            Icon = GetResource<StreamGeometry>("magnetIcon"),
+            ToolTip = "Snap to grid (G)",
+            Command = SnapToGridCommand,
+        },
         new() {
             Icon = GetResource<StreamGeometry>("brushIcon"),
             ToolTip = "Brush tool (B)",
@@ -97,6 +102,10 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
     [RelayCommand]
     public void NewAudioTrack() {
         Tracks.Add(new(new(TrackKind.Audio, Tracks.Count)));
+    }
+
+    [RelayCommand]
+    public void SnapToGrid() {
     }
 
     [RelayCommand]
