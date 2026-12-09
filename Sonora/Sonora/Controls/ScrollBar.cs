@@ -218,6 +218,36 @@ public class ScrollBar : Control {
         }
     }
 
+    private void SetScrollPointerAndResize(double pointer, double size) {
+        double coord = pointer - _pointerOffset;
+        double percent;
+
+        if (size >= ScrollBodySize) {
+            size = ScrollBodySize;
+        } else if (size <= MinScrollerSize) {
+            size = MinScrollerSize;
+        }
+
+        if (coord <= 0) {
+            percent = 0;
+        } else if (coord > ScrollBodySize - size) {
+            percent = 1;
+        } else {
+            percent = coord / (ScrollBodySize - size);
+        }
+
+        if (size != _scrollerSize) {
+            _scrollerSize = size;
+            _percent = percent;
+            EmitResize();
+            InvalidateVisual();
+        } else if (percent != _percent) {
+            _percent = percent;
+            EmitScroll();
+            InvalidateVisual();
+        }
+    }
+
     private void EmitScroll() {
         this.Scrolled?.Invoke(this, new ScrollEventArgs { PercentOffset = _percent });
     }
@@ -382,22 +412,10 @@ public class ScrollBar : Control {
             } else if (_pointerTarget == PointerTarget.ScrollHandleUpLeft) {
                 if (Orientation == Orientation.Vertical) {
                     var delta = GetScrollOffset() - pt.Y + _pointerOffset;
-                    _scrollerSize += delta;
-                    if (_scrollerSize >= ScrollBodySize) {
-                        _scrollerSize = ScrollBodySize;
-                    } else if (_scrollerSize <= MinScrollerSize) {
-                        _scrollerSize = MinScrollerSize;
-                    }
-                    SetScrollPointer(pt.Y);
+                    SetScrollPointerAndResize(pt.Y, _scrollerSize + delta);
                 } else {
                     var delta = GetScrollOffset() - pt.X + _pointerOffset;
-                    _scrollerSize += delta;
-                    if (_scrollerSize >= ScrollBodySize) {
-                        _scrollerSize = ScrollBodySize;
-                    } else if (_scrollerSize <= MinScrollerSize) {
-                        _scrollerSize = MinScrollerSize;
-                    }
-                    SetScrollPointer(pt.X);
+                    SetScrollPointerAndResize(pt.X, _scrollerSize + delta);
                 }
                 return;
             } else if (_pointerTarget == PointerTarget.ScrollHandleDownRight) {

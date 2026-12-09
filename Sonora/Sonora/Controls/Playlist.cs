@@ -339,7 +339,7 @@ public partial class Playlist : Control {
                         var dy = pt.Y - _ptStartY;
                         var qx = (int)(Math.Round(
                             dx * PPQ / (colWidth * _quantize)
-                        ) * (int)_quantize);
+                        ) * _quantize);
                         if (qx != _qx) {
                             foreach (var pat in _selectedPatterns) {
                                 if (pat.Offset + qx < 0) {
@@ -356,6 +356,8 @@ public partial class Playlist : Control {
                                             (double)(pat.Offset + pat.Length)
                                                 / (double)_quantize
                                         ) * (double)_quantize);
+                                    // TODO: How to make this actually show up
+                                    // in the playlist?
                                 }
                             }
                             InvalidateVisual();
