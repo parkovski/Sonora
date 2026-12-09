@@ -26,7 +26,7 @@ public partial class GridHeader : Control {
         } else {
             i = _numbers.Count;
         }
-        for (; i <= ViewModel.Length / 4; ++i) {
+        for (; i <= ViewModel.Length / 4 * Playlist.PPQ; ++i) {
             double fontSize = 8;
             if (i % 4 == 0) {
                 fontSize = 10;
@@ -97,14 +97,14 @@ public partial class GridHeader : Control {
 
         context.DrawRectangle(_backgroundBrush, null, bg);
 
-        var colWidth = Bounds.Width
+        var colWidth = Bounds.Width * Playlist.PPQ
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
         var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length - colsOnScreen);
+            * (ViewModel.Length / Playlist.PPQ - colsOnScreen);
         int startCol = (int)Math.Floor(startColDbl);
         double xOffset = ((double)startCol - startColDbl) * colWidth;
-        for (int i = startCol; i <= ViewModel.Length; ++i) {
+        for (int i = startCol; i <= ViewModel.Length / Playlist.PPQ; ++i) {
             if (i % 4 != 0) {
                 continue;
             }
@@ -123,7 +123,7 @@ public partial class GridHeader : Control {
             if (i % (4 * 4) == 0) {
                 y = 0;
             }
-            if (colWidth < 16 * 4 && (i % 4) != 0) {
+            if (colWidth < 16 / 4 && (i % (4 * 4)) != 0) {
                 continue;
             }
 

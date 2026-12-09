@@ -7,8 +7,8 @@ using Sonora.Models;
 namespace Sonora.ViewModels;
 
 public partial class PlaylistViewModel : EditableGridViewModelBase {
-    private const int DefaultLength = 64 * 4;
-    private const int DefaultCellsOnScreen = 16 * 4;
+    private const int DefaultLength = 64 * 4 * (int)Controls.Playlist.PPQ;
+    private const int DefaultCellsOnScreen = 16 * 4 * (int)Controls.Playlist.PPQ;
 
     public ObservableCollection<TrackViewModel> Tracks { get; init; } = new();
 

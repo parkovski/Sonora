@@ -25,11 +25,11 @@ public partial class PianoRoll : Control {
 
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
-        colWidth = Bounds.Width
+        colWidth = Bounds.Width * Playlist.PPQ
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
         var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length - colsOnScreen);
+            * (ViewModel.Length / Playlist.PPQ - colsOnScreen);
         startCol = (int)Math.Floor(startColDbl);
         xOffset = ((double)startCol - startColDbl) * colWidth;
     }
@@ -110,7 +110,7 @@ public partial class PianoRoll : Control {
 
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
-        for (int i = startCol; i < ViewModel.Length; ++i) {
+        for (int i = startCol; i < ViewModel.Length / Playlist.PPQ; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
                 break;

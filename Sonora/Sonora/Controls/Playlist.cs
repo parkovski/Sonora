@@ -121,14 +121,30 @@ public class PatternRef : ISpatialData {
     public PatternRef(uint track, uint offset, uint length, string title) {
         _envelope = new(MinX: offset, MinY: track, MaxX: offset + length,
                         MaxY: track);
-        Title = title;
+        _title = title;
         Color = Color.FromRgb(0, 0x80, 0xff);
+    }
+
+    public PatternRef(PatternRef other, uint track, uint offset) {
+        _envelope = new(MinX: offset, MinY: track, MaxX: offset + other.Length,
+                        MaxY: track);
+        _title = other.Title;
+        Color = other.Color;
     }
 }
 
 public partial class Playlist : Control {
     public const double DefaultTrackHeight = 48;
-    private const uint PPQ = 96;
+    public const uint PPQ = 96;
+
+    private enum PointerState {
+        None,
+        Selecting,
+        Moving,
+        Resizing,
+        Deleting,
+    }
+    private PointerState _pointerState;
 
     private RBush<PatternRef> _patterns;
     private IList<PatternRef>? _selectedPatterns;
@@ -144,10 +160,18 @@ public partial class Playlist : Control {
     private Cursor _movingCursor;
     private Cursor _resizeCursor;
 
-    // Quantized x value.
-    private uint _qx = 0;
-    // Quantized y value.
-    private uint _qy = 0;
+    // x tick (smallest quantized value) offset.
+    private uint _xTick = 0;
+    // y track value.
+    private uint _yTrack = 0;
+
+    // Quantized delta x value.
+    private int _qx = 0;
+
+    // Value to quantize against. When this value is 1, quantization is "off",
+    // e.g., we just snap to any integer (PPQ) value. When it is 96, for
+    // example, we snap to every quarter.
+    private uint _quantize = 96;
 
     private bool _pointerPressed = false;
     // When dragging - pointer's start x coordinate.
@@ -169,11 +193,11 @@ public partial class Playlist : Control {
     // One column is one quarter note (default 96 ticks).
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
-        colWidth = Bounds.Width
+        colWidth = Bounds.Width * PPQ
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
         var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length - colsOnScreen);
+            * (ViewModel.Length / PPQ - colsOnScreen);
         startCol = (int)Math.Floor(startColDbl);
         xOffset = ((double)startCol - startColDbl) * colWidth;
     }
@@ -269,43 +293,93 @@ public partial class Playlist : Control {
         }
     }
 
+    private Throttle<PointerEventArgs> _pointerMovedThrottle = new(100);
     protected override void OnPointerMoved(PointerEventArgs e) {
-        var pt = e.GetPosition(this);
-        GetColInfo(out var colWidth, out var startCol, out var xOffset);
-        GetRowInfo(out var startRow, out var yOffset, out var height);
-        var x = startCol + Math.Floor((pt.X - xOffset) * PPQ / colWidth);
-        var y = startRow + Math.Floor((pt.Y - yOffset) / DefaultTrackHeight);
-        _qx = (uint)x;
-        _qy = (uint)y;
-        var patterns = _patterns.Search(
-            new(MinX: x, MinY: y, MaxX: x, MaxY: y)
-        );
-        if (patterns.Count != 0) {
-            ref readonly var env = ref patterns[0].Envelope;
-            double pmin = (env.MinX / PPQ - startCol) * colWidth + xOffset,
-                pmax = (env.MaxX / PPQ - startCol) * colWidth + xOffset;
-            if ((pt.X < pmin + 8 && pt.X > pmin)
-                || (pt.X > pmax - 8 && pt.X < pmax)) {
-                this.Cursor = _resizeCursor;
-            } else {
-                this.Cursor = _movingCursor;
-            }
-        } else {
-            this.Cursor = Cursor.Default;
+        if (!_pointerMovedThrottle.HasAction()) {
+            _pointerMovedThrottle.SetAction(e => {
+                var pt = e.GetPosition(this);
+                GetColInfo(out var colWidth, out var startCol, out var xOffset);
+                GetRowInfo(out var startRow, out var yOffset, out var height);
+                var x = startCol * PPQ + Math.Floor((pt.X - xOffset) * PPQ / colWidth);
+                var y = startRow + Math.Floor((pt.Y - yOffset) / DefaultTrackHeight);
+                _xTick = (uint)x;
+                _yTrack = (uint)y;
+
+                all: switch (_pointerState) {
+                case PointerState.None:
+                    {
+                        var patterns = _patterns.Search(
+                            new(MinX: x, MinY: y, MaxX: x, MaxY: y)
+                        );
+                        if (patterns.Count != 0) {
+                            ref readonly var env = ref patterns[0].Envelope;
+                            double pmin = (env.MinX / PPQ - startCol)
+                                    * colWidth + xOffset,
+                                pmax = (env.MaxX / PPQ - startCol)
+                                    * colWidth + xOffset;
+                            if ((pt.X < pmin + 8 && pt.X > pmin)
+                                || (pt.X > pmax - 8 && pt.X < pmax)) {
+                                this.Cursor = _resizeCursor;
+                            } else {
+                                this.Cursor = _movingCursor;
+                            }
+                        } else {
+                            this.Cursor = Cursor.Default;
+                        }
+                    }
+                    break;
+
+                case PointerState.Moving:
+                    {
+                        if (_selectedPatterns is null) {
+                            break;
+                        }
+
+                        var dx = pt.X - _ptStartX;
+                        var dy = pt.Y - _ptStartY;
+                        var qx = (int)(Math.Round(
+                            dx * PPQ / (colWidth * _quantize)
+                        ) * (int)_quantize);
+                        if (qx != _qx) {
+                            foreach (var pat in _selectedPatterns) {
+                                if (pat.Offset + qx < 0) {
+                                    if (_qx != -(int)pat.Offset) {
+                                        _qx = -(int)pat.Offset;
+                                        InvalidateVisual();
+                                    }
+                                    break all;
+                                }
+                                _qx = qx;
+                                if (pat.Offset + pat.Length >= ViewModel.Length) {
+                                    ViewModel.Length =
+                                        (int)(Math.Ceiling(
+                                            (double)(pat.Offset + pat.Length)
+                                                / (double)_quantize
+                                        ) * (double)_quantize);
+                                }
+                            }
+                            InvalidateVisual();
+                        }
+                    }
+                    break;
+                }
+            });
         }
+        _pointerMovedThrottle.Run(e);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         var pt = e.GetPosition(this);
-        _pointerPressed = true;
         _ptStartX = pt.X;
         _ptStartY = pt.Y;
+        _qx = 0;
         var patterns = _patterns.Search(
-            new(MinX: _qx, MinY: _qy, MaxX: _qx, MaxY: _qy)
+            new(MinX: _xTick, MinY: _yTrack, MaxX: _xTick, MaxY: _yTrack)
         );
         if (patterns.Count == 0) {
             // What to do depends on the selected tool.
         } else {
+            _pointerState = PointerState.Moving;
             _selectedPatterns = new[] { patterns[0] };
             patterns[0].Selected = true;
             InvalidateVisual();
@@ -313,10 +387,19 @@ public partial class Playlist : Control {
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
-        _pointerPressed = false;
+        _pointerState = PointerState.None;
         if (_selectedPatterns is not null) {
-            foreach (var pattern in _selectedPatterns) {
-                pattern.Selected = false;
+            if (_qx == 0) {
+                foreach (var pattern in _selectedPatterns) {
+                    pattern.Selected = false;
+                }
+            } else {
+                foreach (var pattern in _selectedPatterns) {
+                    _patterns.Delete(pattern);
+                    _patterns.Insert(
+                        new(pattern, pattern.Track, (uint)(pattern.Offset + _qx))
+                    );
+                }
             }
             _selectedPatterns = null;
             InvalidateVisual();
@@ -324,11 +407,14 @@ public partial class Playlist : Control {
     }
 
     private void GetPatternRects(PatternRef pattern, out RoundedRect rc,
-                                 out RoundedRect rcHeader) {
+                                 out RoundedRect rcHeader, bool adjust = false) {
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
 
         var px0 = pattern.Envelope.MinX / PPQ;
+        if (adjust) {
+            px0 += _qx / PPQ;
+        }
         var x = (px0 - startCol) * colWidth + xOffset;
         var y = (0 - startRow) * DefaultTrackHeight + yOffset;
         var length = pattern.Length * colWidth / PPQ;
@@ -345,7 +431,7 @@ public partial class Playlist : Control {
     }
 
     private void DrawSelectedPattern(DrawingContext context, PatternRef pattern) {
-        GetPatternRects(pattern, out var rc, out var rcHeader);
+        GetPatternRects(pattern, out var rc, out var rcHeader, adjust: true);
         context.DrawRectangle(_selectedBackgroundBrush, null, rc);
         context.DrawRectangle(_selectedHeaderBrush, null, rcHeader);
         context.DrawRectangle(null, _selectedBorderPen, rc);
@@ -362,7 +448,7 @@ public partial class Playlist : Control {
 
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
-        for (int i = startCol; i < ViewModel.Length; ++i) {
+        for (int i = startCol; i < ViewModel.Length / PPQ; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
                 break;

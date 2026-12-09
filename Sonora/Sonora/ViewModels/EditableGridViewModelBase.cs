@@ -2,6 +2,7 @@ namespace Sonora.ViewModels;
 
 public class EditableGridViewModelBase : ViewModelBase {
     protected int _length;
+    // Length in ticks (PPQ units).
     public int Length {
         get => _length;
         set {
