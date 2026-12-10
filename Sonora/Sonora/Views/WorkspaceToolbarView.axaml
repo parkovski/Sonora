@@ -95,8 +95,10 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Button Classes="toolbtn iconbtn marginRight"
-                        ToolTip.Tip="{Binding ToolTip}">
+                    <Button x:Name="{Binding Name}"
+                        Classes="toolbtn iconbtn marginRight"
+                        ToolTip.Tip="{Binding ToolTip}"
+                        Command="{Binding Command}">
                         <Path Stroke="{DynamicResource ButtonForeground}"
                             StrokeThickness="2"
                             Data="{Binding Icon}"

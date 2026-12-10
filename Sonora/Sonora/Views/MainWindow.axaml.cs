@@ -9,6 +9,9 @@ public partial class MainWindow : Window {
 
         this.Opened += (s, e) => {
             var vm = (MainWindowViewModel)DataContext!;
+            InitView<WorkspaceToolbarView, WorkspaceToolbarViewModel>(
+                workspaceToolbar, vm.WorkspaceToolbar
+            );
             InitView<BrowserView, BrowserViewModel>(browser, vm.Browser);
             InitView<PlaylistView, PlaylistViewModel>(playlist, vm.Playlist);
             //InitView<PianoRollView, PianoRollViewModel>(pianoRoll, vm.PianoRoll);

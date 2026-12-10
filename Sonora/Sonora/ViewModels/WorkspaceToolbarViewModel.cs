@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Sonora.ViewModels;
 
 public class ToolbarItem {
+    public required string Name { get; set; }
     public required StreamGeometry Icon { get; set; }
     public required IRelayCommand Command { get; set; }
     public string? ToolTip { get; set; }

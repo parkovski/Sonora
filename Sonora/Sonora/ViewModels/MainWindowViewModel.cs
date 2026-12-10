@@ -28,7 +28,7 @@ public partial class MainWindowViewModel : ViewModelBase
         WorkspaceToolbar = new(this);
         BottomToolbar = new(this);
         Browser = new();
-        Playlist = new();
+        Playlist = new(this);
         PianoRoll = new();
         AutomationEditor = new();
         AudioEditor = new();

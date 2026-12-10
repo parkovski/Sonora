@@ -1,39 +1,49 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using Avalonia.Controls;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
 using Sonora.Models;
+using Sonora.Controls;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Sonora.ViewModels;
 
 public partial class PlaylistViewModel : EditableGridViewModelBase {
-    private const int DefaultLength = 64 * 4 * (int)Controls.Playlist.PPQ;
-    private const int DefaultCellsOnScreen = 16 * 4 * (int)Controls.Playlist.PPQ;
+    private const int DefaultLength = 64 * 4 * (int)Playlist.PPQ;
+    private const int DefaultCellsOnScreen = 16 * 4 * (int)Playlist.PPQ;
+
+    private MainWindowViewModel _mainWindow;
 
     public ObservableCollection<TrackViewModel> Tracks { get; init; } = new();
 
     public IList<ToolbarItem> ToolbarItems => new ToolbarItem[] {
         new() {
+            Name = "snapToGridButton",
             Icon = GetResource<StreamGeometry>("magnetIcon"),
             ToolTip = "Snap to grid (G)",
             Command = SnapToGridCommand,
         },
         new() {
+            Name = "brushToolButton",
             Icon = GetResource<StreamGeometry>("brushIcon"),
             ToolTip = "Brush tool (B)",
             Command = BrushToolCommand,
         },
         new() {
+            Name = "pencilToolButton",
             Icon = GetResource<StreamGeometry>("pencilIcon"),
             ToolTip = "Pencil tool (C)",
             Command = PencilToolCommand,
         },
         new() {
+            Name = "selectToolButton",
             Icon = GetResource<StreamGeometry>("marqueeIcon"),
             ToolTip = "Select tool (S)",
             Command = SelectToolCommand,
         },
         new() {
+            Name = "eraseToolButton",
             Icon = GetResource<StreamGeometry>("cancelIcon"),
             ToolTip = "Erase tool (X)",
             Command = EraseToolCommand,
@@ -64,9 +74,13 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
         }
     }
 
-    public PlaylistViewModel()
+    [ObservableProperty]
+    private uint _quantize = Playlist.PPQ;
+
+    public PlaylistViewModel(MainWindowViewModel mainWindow)
         : base(DefaultLength, DefaultCellsOnScreen)
     {
+        _mainWindow = mainWindow;
         _selectedIndex = -1;
         _selectedPatternIndex = -1;
     }
@@ -106,6 +120,108 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
 
     [RelayCommand]
     public void SnapToGrid() {
+        var menu = new ContextMenu() {
+            ItemsSource = new object[] {
+                new MenuItem {
+                    Header = "None",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == 1u,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = 1u,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = 1u,
+                },
+                new MenuItem {
+                    Header = "Grid",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == 2u,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = 2u,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = 2u,
+                },
+                new Separator(),
+                new MenuItem {
+                    Header = "Measure",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == Playlist.PPQ * 4,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = Playlist.PPQ * 4,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = Playlist.PPQ * 4,
+                },
+                new MenuItem {
+                    Header = "Beat",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == Playlist.PPQ,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = Playlist.PPQ,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = Playlist.PPQ,
+                },
+                new MenuItem {
+                    Header = "1/2 beat",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == Playlist.PPQ / 2,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = Playlist.PPQ / 2,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = Playlist.PPQ / 2,
+                },
+                new MenuItem {
+                    Header = "1/3 beat",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == Playlist.PPQ / 3,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = Playlist.PPQ / 3,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = Playlist.PPQ / 3,
+                },
+                new MenuItem {
+                    Header = "1/4 beat",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == Playlist.PPQ / 4,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = Playlist.PPQ / 4,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = Playlist.PPQ / 4,
+                },
+                new MenuItem {
+                    Header = "1/6 beat",
+                    Icon = new RadioButton {
+                        GroupName = "snapGroup",
+                        IsChecked = Quantize == Playlist.PPQ / 6,
+                        Command = SetQuantizeCommand,
+                        CommandParameter = Playlist.PPQ / 6,
+                    },
+                    Command = SetQuantizeCommand,
+                    CommandParameter = Playlist.PPQ / 6,
+                },
+            },
+        };
+        // Can't find the button for some reason.
+        menu.Open(
+            _mainWindow.WorkspaceToolbar.View!.Find<Control>("workspaceToolbar")
+        );
+    }
+
+    [RelayCommand]
+    public void SetQuantize(object? quantize) {
+        Quantize = (uint)quantize!;
     }
 
     [RelayCommand]

@@ -122,7 +122,7 @@ public class PatternRef : ISpatialData {
         _envelope = new(MinX: offset, MinY: track, MaxX: offset + length,
                         MaxY: track);
         _title = title;
-        Color = Color.FromRgb(0, 0x80, 0xff);
+        Color = Color.FromRgb(0, 0x40, 0xbf);
     }
 
     public PatternRef(PatternRef other, uint track, uint offset) {
@@ -149,7 +149,7 @@ public partial class Playlist : Control {
     private RBush<PatternRef> _patterns;
     private IList<PatternRef>? _selectedPatterns;
 
-    private readonly Color _selectionColor = Color.FromRgb(0xff, 0, 0);
+    private readonly Color _selectionColor = Color.FromRgb(0xb0, 0x10, 0x10);
 
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
@@ -167,11 +167,6 @@ public partial class Playlist : Control {
 
     // Quantized delta x value.
     private int _qx = 0;
-
-    // Value to quantize against. When this value is 1, quantization is "off",
-    // e.g., we just snap to any integer (PPQ) value. When it is 96, for
-    // example, we snap to every quarter.
-    private uint _quantize = 96;
 
     private bool _pointerPressed = false;
     // When dragging - pointer's start x coordinate.
@@ -338,8 +333,9 @@ public partial class Playlist : Control {
                         var dx = pt.X - _ptStartX;
                         var dy = pt.Y - _ptStartY;
                         var qx = (int)(Math.Round(
-                            dx * PPQ / (colWidth * _quantize)
-                        ) * _quantize);
+                            dx * PPQ / (colWidth * ViewModel.Quantize)
+                        ) * ViewModel.Quantize);
+                        Log.Debug("qx={0}, _qx={1}", qx, _qx);
                         if (qx != _qx) {
                             foreach (var pat in _selectedPatterns) {
                                 if (pat.Offset + qx < 0) {
@@ -354,8 +350,8 @@ public partial class Playlist : Control {
                                     ViewModel.Length =
                                         (int)(Math.Ceiling(
                                             (double)(pat.Offset + pat.Length)
-                                                / (double)_quantize
-                                        ) * (double)_quantize);
+                                                / (double)ViewModel.Quantize
+                                        ) * (double)ViewModel.Quantize);
                                     // TODO: How to make this actually show up
                                     // in the playlist?
                                 }
@@ -415,7 +411,7 @@ public partial class Playlist : Control {
 
         var px0 = pattern.Envelope.MinX / PPQ;
         if (adjust) {
-            px0 += _qx / PPQ;
+            px0 += (double)_qx / PPQ;
         }
         var x = (px0 - startCol) * colWidth + xOffset;
         var y = (0 - startRow) * DefaultTrackHeight + yOffset;
