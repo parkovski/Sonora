@@ -154,6 +154,7 @@ public partial class Playlist : Control {
     private IBrush _backgroundBrush;
     private IBrush _highlightBrush;
     private IPen _highlightPen;
+    private IPen _highlightPen2;
     private IBrush _selectedBackgroundBrush;
     private IBrush _selectedHeaderBrush;
     private IPen _selectedBorderPen;
@@ -185,6 +186,13 @@ public partial class Playlist : Control {
 
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
 
+    private uint GetQuantize(double colWidth) {
+        if (ViewModel.Quantize == PlaylistViewModel.QuantizeToGrid) {
+            return PPQ * (uint)DrawColumnsEvery(colWidth);
+        }
+        return ViewModel.Quantize;
+    }
+
     // One column is one quarter note (default 96 ticks).
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
@@ -195,6 +203,22 @@ public partial class Playlist : Control {
             * (ViewModel.Length / PPQ - colsOnScreen);
         startCol = (int)Math.Floor(startColDbl);
         xOffset = ((double)startCol - startColDbl) * colWidth;
+    }
+
+    private int DrawColumnsEvery(double colWidth) {
+        if (colWidth < 1.5) {
+            return 16;
+        }
+        if (colWidth < 3) {
+            return 8;
+        }
+        if (colWidth < 5) {
+            return 4;
+        }
+        if (colWidth < 10) {
+            return 2;
+        }
+        return 1;
     }
 
     private void GetRowInfo(out int startRow, out double yOffset,
@@ -215,11 +239,12 @@ public partial class Playlist : Control {
     }
 
     [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
-                   nameof(_highlightPen))]
+                   nameof(_highlightPen), nameof(_highlightPen2))]
     private void RefreshResources() {
         _backgroundBrush = GetResource<IBrush>("SystemControlHighlightListAccentLowBrush");
         _highlightBrush = GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
         _highlightPen = new Pen(_highlightBrush);
+        _highlightPen2 = new Pen(_highlightBrush, 2.5);
     }
 
     public Playlist() {
@@ -332,10 +357,10 @@ public partial class Playlist : Control {
 
                         var dx = pt.X - _ptStartX;
                         var dy = pt.Y - _ptStartY;
+                        var quantize = GetQuantize(colWidth);
                         var qx = (int)(Math.Round(
-                            dx * PPQ / (colWidth * ViewModel.Quantize)
-                        ) * ViewModel.Quantize);
-                        Log.Debug("qx={0}, _qx={1}", qx, _qx);
+                            dx * PPQ / (colWidth * quantize)
+                        ) * quantize);
                         if (qx != _qx) {
                             foreach (var pat in _selectedPatterns) {
                                 if (pat.Offset + qx < 0) {
@@ -350,8 +375,8 @@ public partial class Playlist : Control {
                                     ViewModel.Length =
                                         (int)(Math.Ceiling(
                                             (double)(pat.Offset + pat.Length)
-                                                / (double)ViewModel.Quantize
-                                        ) * (double)ViewModel.Quantize);
+                                                / (double)quantize
+                                        ) * (double)quantize);
                                     // TODO: How to make this actually show up
                                     // in the playlist?
                                 }
@@ -451,7 +476,15 @@ public partial class Playlist : Control {
             if (x > Bounds.Width) {
                 break;
             }
-            context.DrawLine(_highlightPen, new(x, 0), new(x, height));
+            var drawEvery = DrawColumnsEvery(colWidth);
+            if ((i + 1) % drawEvery != 0) {
+                continue;
+            }
+            var pen = _highlightPen;
+            if ((i + 1) % 4 == 0 && drawEvery < 4) {
+                pen = _highlightPen2;
+            }
+            context.DrawLine(pen, new(x, 0), new(x, height));
         }
 
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {

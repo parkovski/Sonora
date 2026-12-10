@@ -103,6 +103,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewPlaylistRadio"
+                            Command="{Binding ViewPlaylistCommand}"
                             GroupName="mainViewMenuGroup"
                             IsChecked="True"
                             BorderThickness="0"
@@ -117,6 +118,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewCommunityRadio"
+                            Command="{Binding ViewCommunityCommand}"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -131,6 +133,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewStoreRadio"
+                            Command="{Binding ViewStoreCommand}"
                             GroupName="mainViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -146,6 +149,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewPianoRollRadio"
+                            Command="{Binding ViewPianoRollCommand}"
                             GroupName="bottomViewMenuGroup"
                             IsChecked="True"
                             BorderThickness="0"
@@ -160,6 +164,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewAutomationRadio"
+                            Command="{Binding ViewAutomationEditorCommand}"
                             GroupName="bottomViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -174,6 +179,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewAudioRadio"
+                            Command="{Binding ViewAudioEditorCommand}"
                             GroupName="bottomViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -188,6 +194,7 @@
                     <MenuItem.Icon>
                         <RadioButton
                             x:Name="viewMixerRadio"
+                            Command="{Binding ViewMixerCommand}"
                             GroupName="bottomViewMenuGroup"
                             IsChecked="False"
                             BorderThickness="0"
@@ -202,6 +209,7 @@
                     Command="{Binding ViewBrowserCommand}">
                     <MenuItem.Icon>
                         <CheckBox
+                            Command="{Binding ViewBrowserCommand}"
                             IsChecked="True"
                             BorderThickness="0"
                             Background="Transparent"

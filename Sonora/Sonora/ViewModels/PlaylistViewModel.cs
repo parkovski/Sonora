@@ -10,6 +10,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace Sonora.ViewModels;
 
 public partial class PlaylistViewModel : EditableGridViewModelBase {
+    public const uint QuantizeNone = 1;
+    public const uint QuantizeToGrid = 2;
+
     private const int DefaultLength = 64 * 4 * (int)Playlist.PPQ;
     private const int DefaultCellsOnScreen = 16 * 4 * (int)Playlist.PPQ;
 
@@ -126,23 +129,23 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
                     Header = "None",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == 1u,
+                        IsChecked = Quantize == QuantizeNone,
                         Command = SetQuantizeCommand,
-                        CommandParameter = 1u,
+                        CommandParameter = QuantizeNone,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = 1u,
+                    CommandParameter = QuantizeNone,
                 },
                 new MenuItem {
                     Header = "Grid",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == 2u,
+                        IsChecked = Quantize == QuantizeToGrid,
                         Command = SetQuantizeCommand,
-                        CommandParameter = 2u,
+                        CommandParameter = QuantizeToGrid,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = 2u,
+                    CommandParameter = QuantizeToGrid,
                 },
                 new Separator(),
                 new MenuItem {
