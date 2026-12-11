@@ -28,7 +28,7 @@ public partial class EditableGridViewModelBase : ViewModelBase {
 
     public EditableGridViewModelBase(int length, int cellsOnScreen) {
         Length = length;
-        HorizontalScale = (double)cellsOnScreen / length;
+        HorizontalScale = (double)cellsOnScreen * PPQ / length;
         HorizontalOffset = 0;
         VerticalScale = Controls.ScrollSizer.DefaultPercentSize;
         VerticalOffset = 0;

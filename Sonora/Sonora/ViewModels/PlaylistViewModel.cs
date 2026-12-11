@@ -10,7 +10,7 @@ namespace Sonora.ViewModels;
 
 public partial class PlaylistViewModel : EditableGridViewModelBase {
     private const int DefaultLength = 64 * 4 * (int)PPQ;
-    private const int DefaultCellsOnScreen = 16 * 4 * (int)PPQ;
+    private const int DefaultCellsOnScreen = 16 * 4;
 
     private MainWindowViewModel _mainWindow;
 
