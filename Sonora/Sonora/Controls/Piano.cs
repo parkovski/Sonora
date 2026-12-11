@@ -75,6 +75,13 @@ public partial class Piano : Control {
         }
     }
 
+    private Rect GetBoundedRect(double x, double y, double width, double height) {
+        if (y + height > Bounds.Height) {
+            height = Bounds.Height - y;
+        }
+        return new Rect(x, y, width, height);
+    }
+
     public override void Render(DrawingContext context) {
         var grayPen = new Pen(Brushes.Gray);
 
@@ -99,7 +106,7 @@ public partial class Piano : Control {
                 } else {
                     keyHeight = 2.0 * trackHeight;
                 }
-                var rc = new Rect(0, y + yofs, Bounds.Width, keyHeight);
+                var rc = GetBoundedRect(0, y + yofs, Bounds.Width, keyHeight);
                 yofs += keyHeight;
                 // Test for trackHeight * 1.5 because the white keys are
                 // actually taller than a single track.
@@ -116,7 +123,7 @@ public partial class Piano : Control {
                 if (y + yofs >= Bounds.Height) {
                     break;
                 }
-                var rc = new Rect(
+                var rc = GetBoundedRect(
                     0,
                     y + yofs,
                     Bounds.Width - BlackKeyWidthDifference,
@@ -132,7 +139,7 @@ public partial class Piano : Control {
                 if (y + yofs >= Bounds.Height) {
                     break;
                 }
-                var rc = new Rect(
+                var rc = GetBoundedRect(
                     0,
                     y + yofs,
                     Bounds.Width - BlackKeyWidthDifference,
