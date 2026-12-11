@@ -7,8 +7,6 @@ using Sonora.ViewModels;
 namespace Sonora.Controls;
 
 public abstract partial class EditableGrid : Control {
-    public const uint PPQ = 96;
-
     protected enum PointerState {
         None,
         Selecting,
@@ -52,11 +50,11 @@ public abstract partial class EditableGrid : Control {
     // One column is one quarter note (default 96 ticks).
     protected void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
-        colWidth = Bounds.Width * PlaylistViewModel.PPQ
+        colWidth = Bounds.Width * EditableGridViewModelBase.PPQ
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
         var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length / PlaylistViewModel.PPQ - colsOnScreen);
+            * (ViewModel.Length / EditableGridViewModelBase.PPQ - colsOnScreen);
         startCol = (int)Math.Floor(startColDbl);
         xOffset = ((double)startCol - startColDbl) * colWidth;
     }
@@ -128,7 +126,7 @@ public abstract partial class EditableGrid : Control {
 
         context.DrawRectangle(_backgroundBrush, _highlightPen, rc);
 
-        for (int i = startCol; i < ViewModel.Length / PlaylistViewModel.PPQ; ++i) {
+        for (int i = startCol; i < ViewModel.Length / EditableGridViewModelBase.PPQ; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
                 break;

@@ -22,6 +22,11 @@
             <Setter Property="Width" Value="24"/>
         </Style>
         <Style Selector="Button.iconbtn">
+            <Setter Property="Padding" Value="2,4,8,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+        </Style>
+        <Style Selector="Button.tabbtn">
             <Setter Property="Padding" Value="2,2,8,2"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="VerticalContentAlignment" Value="Top"/>
@@ -41,7 +46,7 @@
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
             <Button x:Name="viewPlaylist"
                 Command="{Binding ViewPlaylistCommand}"
-                Classes="accent iconbtn marginRight">
+                Classes="accent tabbtn marginRight">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Path
                         StrokeThickness="2"
@@ -59,7 +64,7 @@
             </Button>
             <Button x:Name="viewCommunity"
                 Command="{Binding ViewCommunityCommand}"
-                Classes="iconbtn marginRight">
+                Classes="tabbtn marginRight">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Path
                         StrokeThickness="2"
@@ -77,7 +82,7 @@
             </Button>
             <Button x:Name="viewStore"
                 Command="{Binding ViewStoreCommand}"
-                Classes="iconbtn marginRight">
+                Classes="tabbtn marginRight">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Path
                         StrokeThickness="2"

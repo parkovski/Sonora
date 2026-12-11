@@ -128,8 +128,14 @@ public class PatternRef : ISpatialData {
     public PatternRef(PatternRef other, uint track, uint offset) {
         _envelope = new(MinX: offset, MinY: track, MaxX: offset + other.Length,
                         MaxY: track);
+        Header = other.Header;
         _title = other.Title;
-        Color = other.Color;
+        _color = other._color;
+        _transparentColor = other._transparentColor;
+        _borderColor = other._borderColor;
+        _headerBrush = other._headerBrush;
+        _backgroundBrush = other._backgroundBrush;
+        _borderPen = other._borderPen;
     }
 }
 

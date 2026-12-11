@@ -22,6 +22,11 @@
             <Setter Property="Width" Value="24"/>
         </Style>
         <Style Selector="Button.iconbtn">
+            <Setter Property="Padding" Value="2,4,8,2"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+        </Style>
+        <Style Selector="Button.tabbtn">
             <Setter Property="Padding" Value="2,2,8,2"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="VerticalContentAlignment" Value="Top"/>
@@ -41,7 +46,7 @@
         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
             <Button x:Name="viewPianoRoll"
                 Command="{Binding ViewPianoRollCommand}"
-                Classes="iconbtn marginRight"
+                Classes="tabbtn marginRight"
                 ToolTip.Tip="Piano roll">
                 <Path
                     StrokeThickness="2"
@@ -54,7 +59,7 @@
             </Button>
             <Button x:Name="viewAutomationEditor"
                 Command="{Binding ViewAutomationEditorCommand}"
-                Classes="iconbtn marginRight"
+                Classes="tabbtn marginRight"
                 ToolTip.Tip="Automation editor">
                 <Path
                     StrokeThickness="2"
@@ -67,7 +72,7 @@
             </Button>
             <Button x:Name="viewAudioEditor"
                 Command="{Binding ViewAudioEditorCommand}"
-                Classes="iconbtn marginRight"
+                Classes="tabbtn marginRight"
                 ToolTip.Tip="Audio editor">
                 <Path
                     StrokeThickness="2"
@@ -80,7 +85,7 @@
             </Button>
             <Button x:Name="viewMixer"
                 Command="{Binding ViewMixerCommand}"
-                Classes="accent iconbtn marginRight"
+                Classes="accent tabbtn marginRight"
                 ToolTip.Tip="Mixer">
                 <Path
                     StrokeThickness="2"
