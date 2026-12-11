@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -12,6 +13,17 @@ public partial class BottomToolbarViewModel : ViewModelBase {
 
     public BottomToolbarViewModel(MainWindowViewModel mainWindow) {
         _mainWindow = mainWindow;
+    }
+
+    public void ChangeAccent(string? accentedControl) {
+        View!.Find<Control>("viewPianoRoll")!.Classes.Remove("accent");
+        View!.Find<Control>("viewAutomationEditor")!.Classes.Remove("accent");
+        View!.Find<Control>("viewAudioEditor")!.Classes.Remove("accent");
+        View!.Find<Control>("viewMixer")!.Classes.Remove("accent");
+
+        if (accentedControl != null) {
+            View!.Find<Control>(accentedControl)!.Classes.Add("accent");
+        }
     }
 
     [RelayCommand]

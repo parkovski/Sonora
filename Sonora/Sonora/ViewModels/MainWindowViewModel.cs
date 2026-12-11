@@ -125,6 +125,7 @@ public partial class MainWindowViewModel : ViewModelBase
             DataContext = PianoRoll
         });
         BottomToolbar.ToolbarItems = PianoRoll.ToolbarItems;
+        BottomToolbar.ChangeAccent("viewPianoRoll");
     }
 
     [RelayCommand]
@@ -136,6 +137,7 @@ public partial class MainWindowViewModel : ViewModelBase
             DataContext = AutomationEditor
         });
         BottomToolbar.ToolbarItems = null;
+        BottomToolbar.ChangeAccent("viewAutomationEditor");
     }
 
     [RelayCommand]
@@ -147,6 +149,7 @@ public partial class MainWindowViewModel : ViewModelBase
             DataContext = AudioEditor
         });
         BottomToolbar.ToolbarItems = null;
+        BottomToolbar.ChangeAccent("viewAudioEditor");
     }
 
     [RelayCommand]
@@ -158,6 +161,7 @@ public partial class MainWindowViewModel : ViewModelBase
             DataContext = Mixer
         });
         BottomToolbar.ToolbarItems = null;
+        BottomToolbar.ChangeAccent("viewMixer");
     }
 
     [RelayCommand]
