@@ -5,16 +5,12 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
 using Sonora.Models;
 using Sonora.Controls;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Sonora.ViewModels;
 
 public partial class PlaylistViewModel : EditableGridViewModelBase {
-    public const uint QuantizeNone = 1;
-    public const uint QuantizeToGrid = 2;
-
-    private const int DefaultLength = 64 * 4 * (int)Playlist.PPQ;
-    private const int DefaultCellsOnScreen = 16 * 4 * (int)Playlist.PPQ;
+    private const int DefaultLength = 64 * 4 * (int)PPQ;
+    private const int DefaultCellsOnScreen = 16 * 4 * (int)PPQ;
 
     private MainWindowViewModel _mainWindow;
 
@@ -76,9 +72,6 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
             this.DuplicatePatternCommand.NotifyCanExecuteChanged();
         }
     }
-
-    [ObservableProperty]
-    private uint _quantize = Playlist.PPQ;
 
     public PlaylistViewModel(MainWindowViewModel mainWindow)
         : base(DefaultLength, DefaultCellsOnScreen)

@@ -133,33 +133,11 @@ public class PatternRef : ISpatialData {
     }
 }
 
-public partial class Playlist : Control {
+public partial class Playlist : EditableGrid {
     public const double DefaultTrackHeight = 48;
-    public const uint PPQ = 96;
-
-    private enum PointerState {
-        None,
-        Selecting,
-        Moving,
-        Resizing,
-        Deleting,
-    }
-    private PointerState _pointerState;
 
     private RBush<PatternRef> _patterns;
     private IList<PatternRef>? _selectedPatterns;
-
-    private readonly Color _selectionColor = Color.FromRgb(0xb0, 0x10, 0x10);
-
-    private IBrush _backgroundBrush;
-    private IBrush _highlightBrush;
-    private IPen _highlightPen;
-    private IPen _highlightPen2;
-    private IBrush _selectedBackgroundBrush;
-    private IBrush _selectedHeaderBrush;
-    private IPen _selectedBorderPen;
-    private Cursor _movingCursor;
-    private Cursor _resizeCursor;
 
     // x tick (smallest quantized value) offset.
     private uint _xTick = 0;
@@ -169,57 +147,12 @@ public partial class Playlist : Control {
     // Quantized delta x value.
     private int _qx = 0;
 
-    private bool _pointerPressed = false;
     // When dragging - pointer's start x coordinate.
     private double _ptStartX = 0;
     // When dragging - pointer's start y coordinate.
     private double _ptStartY = 0;
 
-    [GeneratedDirectProperty]
-    public partial ScrollBar? HScroll { get; set; }
-
-    [GeneratedDirectProperty]
-    public partial ScrollBar? VScroll { get; set; }
-
-    [GeneratedDirectProperty]
-    public partial ScrollSizer? ScrollSizer { get; set; }
-
     private PlaylistViewModel ViewModel => (PlaylistViewModel)DataContext!;
-
-    private uint GetQuantize(double colWidth) {
-        if (ViewModel.Quantize == PlaylistViewModel.QuantizeToGrid) {
-            return PPQ * (uint)DrawColumnsEvery(colWidth);
-        }
-        return ViewModel.Quantize;
-    }
-
-    // One column is one quarter note (default 96 ticks).
-    private void GetColInfo(out double colWidth, out int startCol,
-                            out double xOffset) {
-        colWidth = Bounds.Width * PPQ
-            / (ViewModel.HorizontalScale * ViewModel.Length);
-        var colsOnScreen = Bounds.Width / colWidth;
-        var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length / PPQ - colsOnScreen);
-        startCol = (int)Math.Floor(startColDbl);
-        xOffset = ((double)startCol - startColDbl) * colWidth;
-    }
-
-    private int DrawColumnsEvery(double colWidth) {
-        if (colWidth < 1.5) {
-            return 16;
-        }
-        if (colWidth < 3) {
-            return 8;
-        }
-        if (colWidth < 5) {
-            return 4;
-        }
-        if (colWidth < 10) {
-            return 2;
-        }
-        return 1;
-    }
 
     private void GetRowInfo(out int startRow, out double yOffset,
                             out double height) {
@@ -238,32 +171,10 @@ public partial class Playlist : Control {
         );
     }
 
-    [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
-                   nameof(_highlightPen), nameof(_highlightPen2))]
-    private void RefreshResources() {
-        _backgroundBrush = GetResource<IBrush>("SystemControlHighlightListAccentLowBrush");
-        _highlightBrush = GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
-        _highlightPen = new Pen(_highlightBrush);
-        _highlightPen2 = new Pen(_highlightBrush, 2.5);
-    }
-
     public Playlist() {
-        RefreshResources();
-        _movingCursor = new Cursor(StandardCursorType.SizeAll);
-        _resizeCursor = new Cursor(StandardCursorType.SizeWestEast);
-        _selectedBackgroundBrush =
-            new SolidColorBrush(Color.FromArgb(
-                0x80, _selectionColor.R, _selectionColor.G, _selectionColor.B
-            ));
-        _selectedHeaderBrush =
-            new SolidColorBrush(_selectionColor);
-        var selHsl = _selectionColor.ToHsl();
-        _selectedBorderPen =
-            new Pen(new SolidColorBrush(
-                HslColor.FromHsl(selHsl.H, selHsl.S, selHsl.L * 0.5).ToRgb()
-            ));
         _patterns = new();
-        _patterns.Insert(new(0, 4 * PPQ, PPQ * 4 * 4, "Pattern"));
+        _patterns.Insert(new(0, 4 * PlaylistViewModel.PPQ,
+                             PlaylistViewModel.PPQ * 4 * 4, "Pattern"));
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -296,23 +207,6 @@ public partial class Playlist : Control {
         ViewModel.Tracks.CollectionChanged -= OnCollectionChanged;
     }
 
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e) {
-        if (e.Delta.Y != 0) {
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) {
-                HScroll?.ScrollBy(-e.Delta.Y);
-            } else if (e.KeyModifiers.HasFlag(KeyModifiers.Control)) {
-                HScroll?.ZoomAt(e.GetPosition(this).X, -e.Delta.Y);
-            } else if (e.KeyModifiers.HasFlag(KeyModifiers.Alt)) {
-                ScrollSizer?.OffsetSize(-e.Delta.Y);
-            } else {
-                VScroll?.ScrollBy(-e.Delta.Y);
-            }
-        }
-        if (e.Delta.X != 0) {
-            HScroll?.ScrollBy(-e.Delta.X);
-        }
-    }
-
     private Throttle<PointerEventArgs> _pointerMovedThrottle = new(100);
     protected override void OnPointerMoved(PointerEventArgs e) {
         if (!_pointerMovedThrottle.HasAction()) {
@@ -320,7 +214,8 @@ public partial class Playlist : Control {
                 var pt = e.GetPosition(this);
                 GetColInfo(out var colWidth, out var startCol, out var xOffset);
                 GetRowInfo(out var startRow, out var yOffset, out var height);
-                var x = startCol * PPQ + Math.Floor((pt.X - xOffset) * PPQ / colWidth);
+                var x = startCol * PlaylistViewModel.PPQ
+                    + Math.Floor((pt.X - xOffset) * PlaylistViewModel.PPQ / colWidth);
                 var y = startRow + Math.Floor((pt.Y - yOffset) / DefaultTrackHeight);
                 _xTick = (uint)x;
                 _yTrack = (uint)y;
@@ -333,9 +228,9 @@ public partial class Playlist : Control {
                         );
                         if (patterns.Count != 0) {
                             ref readonly var env = ref patterns[0].Envelope;
-                            double pmin = (env.MinX / PPQ - startCol)
+                            double pmin = (env.MinX / PlaylistViewModel.PPQ - startCol)
                                     * colWidth + xOffset,
-                                pmax = (env.MaxX / PPQ - startCol)
+                                pmax = (env.MaxX / PlaylistViewModel.PPQ - startCol)
                                     * colWidth + xOffset;
                             if ((pt.X < pmin + 8 && pt.X > pmin)
                                 || (pt.X > pmax - 8 && pt.X < pmax)) {
@@ -359,7 +254,7 @@ public partial class Playlist : Control {
                         var dy = pt.Y - _ptStartY;
                         var quantize = GetQuantize(colWidth);
                         var qx = (int)(Math.Round(
-                            dx * PPQ / (colWidth * quantize)
+                            dx * PlaylistViewModel.PPQ / (colWidth * quantize)
                         ) * quantize);
                         if (qx != _qx) {
                             foreach (var pat in _selectedPatterns) {
@@ -434,13 +329,13 @@ public partial class Playlist : Control {
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
 
-        var px0 = pattern.Envelope.MinX / PPQ;
+        var px0 = pattern.Envelope.MinX / PlaylistViewModel.PPQ;
         if (adjust) {
-            px0 += (double)_qx / PPQ;
+            px0 += (double)_qx / PlaylistViewModel.PPQ;
         }
         var x = (px0 - startCol) * colWidth + xOffset;
         var y = (0 - startRow) * DefaultTrackHeight + yOffset;
-        var length = pattern.Length * colWidth / PPQ;
+        var length = pattern.Length * colWidth / PlaylistViewModel.PPQ;
         rc = new RoundedRect(new(x, y, length, DefaultTrackHeight), 5);
         rcHeader = new RoundedRect(new(x, y, length, 16), 5, 5, 0, 0);
     }
@@ -465,27 +360,9 @@ public partial class Playlist : Control {
     }
 
     public override void Render(DrawingContext context) {
-        var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
-
-        context.DrawRectangle(_backgroundBrush, _highlightPen, rc);
-
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
-        for (int i = startCol; i < ViewModel.Length / PPQ; ++i) {
-            var x = (i + 1 - startCol) * colWidth + xOffset;
-            if (x > Bounds.Width) {
-                break;
-            }
-            var drawEvery = DrawColumnsEvery(colWidth);
-            if ((i + 1) % drawEvery != 0) {
-                continue;
-            }
-            var pen = _highlightPen;
-            if ((i + 1) % 4 == 0 && drawEvery < 4) {
-                pen = _highlightPen2;
-            }
-            context.DrawLine(pen, new(x, 0), new(x, height));
-        }
+        DrawBackgroundAndColumns(context, colWidth, startCol, xOffset, height);
 
         for (int i = startRow; i < ViewModel.Tracks.Count; ++i) {
             var y = (i + 1 - startRow) * DefaultTrackHeight + yOffset;
@@ -496,8 +373,8 @@ public partial class Playlist : Control {
         }
 
         if (ViewModel.Tracks.Count >= 1) {
-            var x0 = startCol * PPQ;
-            var x1 = x0 + Math.Ceiling(Bounds.Width / colWidth) * PPQ;
+            var x0 = startCol * PlaylistViewModel.PPQ;
+            var x1 = x0 + Math.Ceiling(Bounds.Width / colWidth) * PlaylistViewModel.PPQ;
             var y0 = startRow;
             var y1 = y0 + Math.Ceiling(height / DefaultTrackHeight);
             var patterns = _patterns.Search(

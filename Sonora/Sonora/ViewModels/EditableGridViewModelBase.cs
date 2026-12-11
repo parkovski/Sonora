@@ -1,57 +1,36 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace Sonora.ViewModels;
 
-public class EditableGridViewModelBase : ViewModelBase {
-    protected int _length;
+public partial class EditableGridViewModelBase : ViewModelBase {
+    public const uint QuantizeNone = 1;
+    public const uint QuantizeToGrid = 2;
+    public const uint PPQ = 96;
+
     // Length in ticks (PPQ units).
-    public int Length {
-        get => _length;
-        set {
-            _length = value;
-            this.OnPropertyChanged(nameof(Length));
-        }
-    }
+    [ObservableProperty]
+    protected int _length;
 
-    protected double _hscale;
-    public double HorizontalScale {
-        get => _hscale;
-        set {
-            _hscale = value;
-            this.OnPropertyChanged(nameof(HorizontalScale));
-        }
-    }
+    [ObservableProperty]
+    protected double _horizontalScale;
 
-    protected double _hoffset;
-    public double HorizontalOffset {
-        get => _hoffset;
-        set {
-            _hoffset = value;
-            this.OnPropertyChanged(nameof(HorizontalOffset));
-        }
-    }
+    [ObservableProperty]
+    protected double _horizontalOffset;
 
-    protected double _vscale;
-    public double VerticalScale {
-        get => _vscale;
-        set {
-            _vscale = value;
-            this.OnPropertyChanged(nameof(VerticalScale));
-        }
-    }
+    [ObservableProperty]
+    protected double _verticalScale;
 
-    protected double _voffset;
-    public double VerticalOffset {
-        get => _voffset;
-        set {
-            _voffset = value;
-            this.OnPropertyChanged(nameof(VerticalOffset));
-        }
-    }
+    [ObservableProperty]
+    protected double _verticalOffset;
+
+    [ObservableProperty]
+    protected uint _quantize = PPQ;
 
     public EditableGridViewModelBase(int length, int cellsOnScreen) {
-        _length = length;
-        _hscale = (double)cellsOnScreen / length;
-        _hoffset = 0;
-        _vscale = Controls.ScrollSizer.DefaultPercentSize;
-        _voffset = 0;
+        Length = length;
+        HorizontalScale = (double)cellsOnScreen / length;
+        HorizontalOffset = 0;
+        VerticalScale = Controls.ScrollSizer.DefaultPercentSize;
+        VerticalOffset = 0;
     }
 }

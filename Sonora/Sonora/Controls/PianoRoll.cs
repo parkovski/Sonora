@@ -1,38 +1,12 @@
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
-using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Sonora.ViewModels;
 
 namespace Sonora.Controls;
 
-public partial class PianoRoll : Control {
+public partial class PianoRoll : EditableGrid {
     private PianoRollViewModel ViewModel => (PianoRollViewModel)DataContext!;
-
-    [GeneratedDirectProperty]
-    public partial ScrollBar? HScroll { get; set; }
-
-    [GeneratedDirectProperty]
-    public partial ScrollBar? VScroll { get; set; }
-
-    [GeneratedDirectProperty]
-    public partial ScrollSizer? ScrollSizer { get; set; }
-
-    private IBrush _backgroundBrush;
-    private IBrush _highlightBrush;
-    private Pen _highlightPen;
-
-    private void GetColInfo(out double colWidth, out int startCol,
-                            out double xOffset) {
-        colWidth = Bounds.Width * Playlist.PPQ
-            / (ViewModel.HorizontalScale * ViewModel.Length);
-        var colsOnScreen = Bounds.Width / colWidth;
-        var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length / Playlist.PPQ - colsOnScreen);
-        startCol = (int)Math.Floor(startColDbl);
-        xOffset = ((double)startCol - startColDbl) * colWidth;
-    }
 
     private void GetRowInfo(out int startRow, out double yOffset,
                             out double height) {
@@ -51,16 +25,7 @@ public partial class PianoRoll : Control {
         );
     }
 
-    [MemberNotNull(nameof(_backgroundBrush), nameof(_highlightBrush),
-                   nameof(_highlightPen))]
-    private void RefreshResources() {
-        _backgroundBrush = GetResource<IBrush>("SystemControlHighlightListAccentLowBrush");
-        _highlightBrush = GetResource<IBrush>("SystemControlHighlightListAccentHighBrush");
-        _highlightPen = new Pen(_highlightBrush);
-    }
-
     public PianoRoll() {
-        RefreshResources();
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -105,18 +70,9 @@ public partial class PianoRoll : Control {
     }
 
     public override void Render(DrawingContext context) {
-        var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
-        context.DrawRectangle(_backgroundBrush, _highlightPen, rc);
-
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
-        for (int i = startCol; i < ViewModel.Length / Playlist.PPQ; ++i) {
-            var x = (i + 1 - startCol) * colWidth + xOffset;
-            if (x > Bounds.Width) {
-                break;
-            }
-            context.DrawLine(_highlightPen, new(x, 0), new(x, height));
-        }
+        DrawBackgroundAndColumns(context, colWidth, startCol, xOffset, height);
 
         for (int i = startRow; i < Piano.Tracks; ++i) {
             var y = (i + 1 - startRow) * Piano.DefaultTrackHeight + yOffset;
