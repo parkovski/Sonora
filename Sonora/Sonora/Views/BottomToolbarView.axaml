@@ -20,11 +20,9 @@
         </Style>
         <Style Selector="Button.toolbtn">
             <Setter Property="Width" Value="24"/>
-            <Setter Property="Padding" Value="7.5,4"/>
         </Style>
         <Style Selector="Button.iconbtn">
-            <Setter Property="Width" Value="24"/>
-            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Padding" Value="2,4,6,2"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="VerticalContentAlignment" Value="Top"/>
         </Style>
@@ -98,10 +96,33 @@
                     Width="12" Height="12"/>
             </Button>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-            <Button Classes="toolbtn marginRight">A</Button>
-            <Button Classes="toolbtn marginRight">B</Button>
-            <Button Classes="toolbtn marginRight">C</Button>
-        </StackPanel>
+        <ItemsControl x:Name="bottomToolbar" DockPanel.Dock="Left"
+            ItemsSource="{Binding ToolbarItems}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button x:Name="{Binding Name}"
+                        Classes="toolbtn iconbtn marginRight"
+                        ToolTip.Tip="{Binding ToolTip}"
+                        Command="{Binding Command}">
+                        <Path Stroke="{DynamicResource ButtonForeground}"
+                            StrokeThickness="2"
+                            Data="{Binding Icon}"
+                            Width="12" Height="12">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+                                    <TranslateTransform Y="-2"/>
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </DockPanel>
 </UserControl>

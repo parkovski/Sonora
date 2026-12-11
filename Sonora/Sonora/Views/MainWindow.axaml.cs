@@ -12,6 +12,9 @@ public partial class MainWindow : Window {
             InitView<WorkspaceToolbarView, WorkspaceToolbarViewModel>(
                 workspaceToolbar, vm.WorkspaceToolbar
             );
+            InitView<BottomToolbarView, BottomToolbarViewModel>(
+                bottomToolbar, vm.BottomToolbar
+            );
             InitView<BrowserView, BrowserViewModel>(browser, vm.Browser);
             InitView<PlaylistView, PlaylistViewModel>(playlist, vm.Playlist);
             //InitView<PianoRollView, PianoRollViewModel>(pianoRoll, vm.PianoRoll);

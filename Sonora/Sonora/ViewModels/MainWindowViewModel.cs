@@ -29,7 +29,7 @@ public partial class MainWindowViewModel : ViewModelBase
         BottomToolbar = new(this);
         Browser = new();
         Playlist = new(this);
-        PianoRoll = new();
+        PianoRoll = new(this);
         AutomationEditor = new();
         AudioEditor = new();
         Mixer = new();
@@ -124,6 +124,7 @@ public partial class MainWindowViewModel : ViewModelBase
         MainWindow.SetBottomContent(new PianoRollView {
             DataContext = PianoRoll
         });
+        BottomToolbar.ToolbarItems = PianoRoll.ToolbarItems;
     }
 
     [RelayCommand]
@@ -134,6 +135,7 @@ public partial class MainWindowViewModel : ViewModelBase
         MainWindow.SetBottomContent(new AutomationEditorView {
             DataContext = AutomationEditor
         });
+        BottomToolbar.ToolbarItems = null;
     }
 
     [RelayCommand]
@@ -144,6 +146,7 @@ public partial class MainWindowViewModel : ViewModelBase
         MainWindow.SetBottomContent(new AudioEditorView {
             DataContext = AudioEditor
         });
+        BottomToolbar.ToolbarItems = null;
     }
 
     [RelayCommand]
@@ -154,6 +157,7 @@ public partial class MainWindowViewModel : ViewModelBase
         MainWindow.SetBottomContent(new MixerView {
             DataContext = Mixer
         });
+        BottomToolbar.ToolbarItems = null;
     }
 
     [RelayCommand]
