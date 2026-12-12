@@ -257,7 +257,7 @@ public class ScrollBar : Control {
         } else if (_scrollerSize <= MinScrollerSize) {
             _scrollerSize = MinScrollerSize;
         }
-        if (ScrollBodySize <= _scrollerSize) {
+        if (ScrollBodySize <= _scrollerSize - delta) {
             _percent = 0;
         } else {
             _percent = GetScrollOffset() / (ScrollBodySize - _scrollerSize - delta);

@@ -60,6 +60,12 @@ public abstract partial class EditableGrid : Control {
     }
 
     protected int DrawColumnsEvery(double colWidth) {
+        if (colWidth < 0.375) {
+            return 64;
+        }
+        if (colWidth < 0.75) {
+            return 32;
+        }
         if (colWidth < 1.5) {
             return 16;
         }
