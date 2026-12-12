@@ -7,7 +7,7 @@ namespace Sonora.ViewModels;
 
 public partial class PianoRollViewModel : EditableGridViewModelBase {
     private const int DefaultLength = 16 * (int)PPQ;
-    private const int DefaultCellsOnScreen = 4;
+    private const int DefaultCellsOnScreen = 8;
 
     private MainWindowViewModel _mainWindow;
 

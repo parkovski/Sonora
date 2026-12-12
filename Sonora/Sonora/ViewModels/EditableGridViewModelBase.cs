@@ -24,7 +24,7 @@ public partial class EditableGridViewModelBase : ViewModelBase {
     protected double _verticalOffset;
 
     [ObservableProperty]
-    protected uint _quantize = PPQ;
+    protected uint _quantize;
 
     public EditableGridViewModelBase(int length, int cellsOnScreen) {
         Length = length;
@@ -32,5 +32,6 @@ public partial class EditableGridViewModelBase : ViewModelBase {
         HorizontalOffset = 0;
         VerticalScale = Controls.ScrollSizer.DefaultPercentSize;
         VerticalOffset = 0;
+        Quantize = QuantizeToGrid;
     }
 }
