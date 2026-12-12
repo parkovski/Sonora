@@ -25,11 +25,11 @@ public partial class NoteParamEditor : Control {
 
     private void GetColInfo(out double colWidth, out int startCol,
                             out double xOffset) {
-        colWidth = EditorWidth * Playlist.PPQ
+        colWidth = EditorWidth * PianoRollViewModel.PPQ
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = EditorWidth / colWidth;
         var startColDbl = ViewModel.HorizontalOffset
-            * (ViewModel.Length / Playlist.PPQ - colsOnScreen);
+            * (ViewModel.Length / PianoRollViewModel.PPQ - colsOnScreen);
         startCol = (int)Math.Floor(startColDbl);
         xOffset = ((double)startCol - startColDbl) * colWidth;
     }
@@ -83,7 +83,7 @@ public partial class NoteParamEditor : Control {
         context.DrawText(_veloText, new(8, 8));
 
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
-        for (int i = startCol; i < ViewModel.Length / Playlist.PPQ; ++i) {
+        for (int i = startCol; i < ViewModel.Length / PianoRollViewModel.PPQ; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset + PianoWidth;
             if (x > Bounds.Width) {
                 break;

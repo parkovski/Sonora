@@ -72,7 +72,23 @@ public partial class PianoRoll : EditableGrid {
     public override void Render(DrawingContext context) {
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
-        DrawBackgroundAndColumns(context, colWidth, startCol, xOffset, height);
+
+        var maxColumn = ViewModel.Length / (int)PianoRollViewModel.PPQ;
+        var boldColumn = 4;
+        if (colWidth > 64) {
+            colWidth /= 4;
+            startCol *= 4;
+            maxColumn *= 4;
+            boldColumn *= 4;
+        } else if (colWidth > 32) {
+            colWidth /= 2;
+            startCol *= 2;
+            maxColumn *= 2;
+            boldColumn *= 2;
+        }
+        DrawBackgroundAndColumnsEx(
+            context, colWidth, startCol, xOffset, height, maxColumn, boldColumn
+        );
 
         for (int i = startRow; i < Piano.Tracks; ++i) {
             var y = (i + 1 - startRow) * Piano.DefaultTrackHeight + yOffset;

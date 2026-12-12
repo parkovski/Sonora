@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
 using Sonora.Models;
-using Sonora.Controls;
 
 namespace Sonora.ViewModels;
 
@@ -145,67 +144,67 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
                     Header = "Measure",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == Playlist.PPQ * 4,
+                        IsChecked = Quantize == PPQ * 4,
                         Command = SetQuantizeCommand,
-                        CommandParameter = Playlist.PPQ * 4,
+                        CommandParameter = PPQ * 4,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = Playlist.PPQ * 4,
+                    CommandParameter = PPQ * 4,
                 },
                 new MenuItem {
                     Header = "Beat",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == Playlist.PPQ,
+                        IsChecked = Quantize == PPQ,
                         Command = SetQuantizeCommand,
-                        CommandParameter = Playlist.PPQ,
+                        CommandParameter = PPQ,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = Playlist.PPQ,
+                    CommandParameter = PPQ,
                 },
                 new MenuItem {
                     Header = "1/2 beat",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == Playlist.PPQ / 2,
+                        IsChecked = Quantize == PPQ / 2,
                         Command = SetQuantizeCommand,
-                        CommandParameter = Playlist.PPQ / 2,
+                        CommandParameter = PPQ / 2,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = Playlist.PPQ / 2,
+                    CommandParameter = PPQ / 2,
                 },
                 new MenuItem {
                     Header = "1/3 beat",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == Playlist.PPQ / 3,
+                        IsChecked = Quantize == PPQ / 3,
                         Command = SetQuantizeCommand,
-                        CommandParameter = Playlist.PPQ / 3,
+                        CommandParameter = PPQ / 3,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = Playlist.PPQ / 3,
+                    CommandParameter = PPQ / 3,
                 },
                 new MenuItem {
                     Header = "1/4 beat",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == Playlist.PPQ / 4,
+                        IsChecked = Quantize == PPQ / 4,
                         Command = SetQuantizeCommand,
-                        CommandParameter = Playlist.PPQ / 4,
+                        CommandParameter = PPQ / 4,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = Playlist.PPQ / 4,
+                    CommandParameter = PPQ / 4,
                 },
                 new MenuItem {
                     Header = "1/6 beat",
                     Icon = new RadioButton {
                         GroupName = "snapGroup",
-                        IsChecked = Quantize == Playlist.PPQ / 6,
+                        IsChecked = Quantize == PPQ / 6,
                         Command = SetQuantizeCommand,
-                        CommandParameter = Playlist.PPQ / 6,
+                        CommandParameter = PPQ / 6,
                     },
                     Command = SetQuantizeCommand,
-                    CommandParameter = Playlist.PPQ / 6,
+                    CommandParameter = PPQ / 6,
                 },
             },
         };

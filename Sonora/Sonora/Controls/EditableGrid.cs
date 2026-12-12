@@ -49,7 +49,7 @@ public abstract partial class EditableGrid : Control {
 
     // One column is one quarter note (default 96 ticks).
     protected void GetColInfo(out double colWidth, out int startCol,
-                            out double xOffset) {
+                              out double xOffset) {
         colWidth = Bounds.Width * EditableGridViewModelBase.PPQ
             / (ViewModel.HorizontalScale * ViewModel.Length);
         var colsOnScreen = Bounds.Width / colWidth;
@@ -118,15 +118,15 @@ public abstract partial class EditableGrid : Control {
         }
     }
 
-    protected void DrawBackgroundAndColumns(
+    protected void DrawBackgroundAndColumnsEx(
         DrawingContext context, double colWidth, int startCol, double xOffset,
-        double height
+        double height, int maxColumn, int boldColumn
     ) {
         var rc = new Rect(0, 0, Bounds.Width, Bounds.Height);
 
         context.DrawRectangle(_backgroundBrush, _highlightPen, rc);
 
-        for (int i = startCol; i < ViewModel.Length / EditableGridViewModelBase.PPQ; ++i) {
+        for (int i = startCol; i < maxColumn; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
             if (x > Bounds.Width) {
                 break;
@@ -136,10 +136,20 @@ public abstract partial class EditableGrid : Control {
                 continue;
             }
             var pen = _highlightPen;
-            if ((i + 1) % 4 == 0 && drawEvery < 4) {
+            if ((i + 1) % boldColumn == 0 && drawEvery < boldColumn) {
                 pen = _highlightPen2;
             }
             context.DrawLine(pen, new(x, 0), new(x, height));
         }
+    }
+
+    protected void DrawBackgroundAndColumns(
+        DrawingContext context, double colWidth, int startCol, double xOffset,
+        double height
+    ) {
+        DrawBackgroundAndColumnsEx(
+            context, colWidth, startCol, xOffset, height,
+            ViewModel.Length / (int)EditableGridViewModelBase.PPQ, 4
+        );
     }
 }
