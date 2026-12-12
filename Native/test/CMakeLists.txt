@@ -1,9 +1,11 @@
 add_executable(test
+  intervaltree.cpp
   test.cpp
+  traits.cpp
 )
 
 target_link_libraries(test PRIVATE
-  sonoralib
+  sonoradll
   Catch2::Catch2WithMain
 )
 

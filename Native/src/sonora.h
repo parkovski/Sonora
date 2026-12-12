@@ -11,21 +11,27 @@
 
 #ifdef SONORA_BUILDING_DLL
 # ifdef _MSC_VER
-#   define SONORA_VISIBILITY __declspec(dllexport)
+#   define SONORA_PUBLIC __declspec(dllexport)
+#   define SONORA_PRIVATE
 # else
-#   define SONORA_VISIBILITY __attribute__((visibility("default")))
+#   define SONORA_PUBLIC __attribute__((visibility("default")))
+#   define SONORA_PRIVATE __attribute__((visibility("hidden")))
 # endif
 #elif defined(SONORA_DLL)
 # ifdef _MSC_VER
-#   define SONORA_VISIBILITY __declspec(dllimport)
+#   define SONORA_PUBLIC __declspec(dllimport)
+#   define SONORA_PRIVATE
 # else
-#   define SONORA_VISIBILITY __attribute__((visibility("default")))
+#   define SONORA_PUBLIC __attribute__((visibility("default")))
+#   define SONORA_PRIVATE __attribute__((visibility("hidden")))
 # endif
 #else
-# define SONORA_VISIBILITY
+# define SONORA_PUBLIC
+# define SONORA_PRIVATE
 #endif
 
-#define SNRAPI SONORA_EXTERN_C SONORA_VISIBILITY
+#define SNRAPI SONORA_EXTERN_C SONORA_PUBLIC
+#define SNRPRIVAPI SONORA_EXTERN_C SONORA_PRIVATE
 
 namespace sonora {
 
