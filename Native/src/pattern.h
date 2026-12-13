@@ -113,6 +113,17 @@ SNRAPI void
 SnrPatternFree(sonora::Pattern *pattern);
 
 SNRAPI void
+SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint16_t y);
+
+SNRAPI void
+SnrPatternEnumNotes(
+  sonora::Pattern *pattern,
+  void (*callback)(uint32_t x, uint32_t length, sonora::NoteData note,
+                   void *userData),
+  void *userData
+);
+
+SNRAPI void
 SnrPatternAddNote(sonora::Pattern *pattern, uint32_t start, uint32_t length,
                   sonora::NoteData data);
 
@@ -121,6 +132,15 @@ SnrPatternSelectionNew(sonora::Pattern *pattern);
 
 SNRAPI void
 SnrPatternSelectionFree(sonora::PatternSelection *selection);
+
+SNRAPI void
+SnrPatternSelectionEnumNotes(
+  sonora::PatternSelection *selection,
+  void (*callback)(uint32_t x, uint32_t length, sonora::NoteData note,
+                   void *userData),
+  void *userData
+);
+
 
 SNRAPI void
 SnrPatternSelectionAddPoint(sonora::PatternSelection *selection, uint32_t x,

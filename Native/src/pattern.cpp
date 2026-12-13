@@ -14,9 +14,33 @@ SnrPatternFree(Pattern *pattern) {
 }
 
 SNRAPI void
+SnrPatternEnumNotes(
+  Pattern *pattern,
+  void (*callback)(uint32_t x, uint32_t length, NoteData note, void *userData),
+  void *userData
+) {
+  for (auto it = pattern->data().begin(); it != pattern->data().end(); ++it) {
+    callback((uint32_t)it->start_pos(), (uint32_t)it->length(), **it, userData);
+  }
+}
+
+SNRAPI void
 SnrPatternAddNote(Pattern *pattern, uint32_t start, uint32_t length,
                   NoteData data) {
   pattern->data().insert(start, start + length, data);
+}
+
+SNRAPI void
+SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint16_t y) {
+  auto it = pattern->data().find(x);
+  for (; it != pattern->data().end(); ++it) {
+    if ((*it)->note == y) {
+      break;
+    }
+  }
+  if (it != pattern->data().end()) {
+    pattern->data().erase(it);
+  }
 }
 
 SNRAPI PatternSelection *
@@ -27,6 +51,23 @@ SnrPatternSelectionNew(Pattern *pattern) {
 SNRAPI void
 SnrPatternSelectionFree(PatternSelection *selection) {
   delete selection;
+}
+
+SNRAPI void
+SnrPatternSelectionEnumNotes(
+  PatternSelection *selection,
+  void (*callback)(uint32_t x, uint32_t length, NoteData note, void *userData),
+  void *userData
+) {
+  for (auto const &sel : selection->selections()) {
+    auto *it = sel.start->clone();
+    for (; *it != *sel.end; ++*it) {
+      auto note = (*it)->node()->data();
+      if (note.note >= sel.note_start && note.note < sel.note_end) {
+        callback((*it)->start_pos(), (*it)->length(), note, userData);
+      }
+    }
+  }
 }
 
 SNRAPI void

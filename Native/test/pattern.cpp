@@ -31,6 +31,75 @@ TEST_CASE("Create pattern", "[pattern]") {
   REQUIRE(count == 5);
 }
 
+TEST_CASE("Enumerate notes", "[pattern]") {
+  Pattern pattern;
+  initialize_pattern(&pattern);
+  std::vector<unsigned> notes;
+  SnrPatternEnumNotes(
+    &pattern,
+    [](uint32_t x, uint32_t length, sonora::NoteData note, void *userData) {
+      auto &notes = *static_cast<std::vector<unsigned> *>(userData);
+      notes.emplace_back(note.note);
+    },
+    &notes
+  );
+
+  unsigned expected[] = { 100, 98, 97, 95, 93 };
+  if (notes.size() != SNR_ARRAYLEN(expected)) {
+    FAIL("notes contains the wrong amount of values");
+  }
+  for (int i = 0; i < SNR_ARRAYLEN(expected); ++i) {
+    REQUIRE(notes[i] == expected[i]);
+  }
+
+  notes.clear();
+  PatternSelection selection{&pattern};
+  SnrPatternSelectionAddRange(&selection, PPQ * 2, PPQ * 3);
+  SnrPatternSelectionEnumNotes(
+    &selection,
+    [](uint32_t x, uint32_t length, sonora::NoteData note, void *userData) {
+      auto &notes = *static_cast<std::vector<unsigned> *>(userData);
+      notes.emplace_back(note.note);
+    },
+    &notes
+  );
+
+  unsigned expected2[] = { 100, 98, 97 };
+  if (notes.size() != SNR_ARRAYLEN(expected2)) {
+    FAIL("notes contains the wrong amount of values");
+  }
+  for (int i = 0; i < SNR_ARRAYLEN(expected2); ++i) {
+    REQUIRE(notes[i] == expected[i]);
+  }
+}
+
+TEST_CASE("Delete one note", "[pattern]") {
+  Pattern pattern;
+  initialize_pattern(&pattern);
+  SnrPatternDeleteNote(&pattern, PPQ * 2, 97);
+
+  auto it = pattern.data().begin();
+  REQUIRE((*it)->note == 100);
+  REQUIRE((*++it)->note == 98);
+  REQUIRE((*++it)->note == 95);
+  REQUIRE((*++it)->note == 93);
+  REQUIRE(++it == pattern.data().end());
+}
+
+TEST_CASE("Delete does nothing when no note exists", "[pattern]") {
+  Pattern pattern;
+  initialize_pattern(&pattern);
+  SnrPatternDeleteNote(&pattern, PPQ * 2, 93);
+
+  auto it = pattern.data().begin();
+  REQUIRE((*it)->note == 100);
+  REQUIRE((*++it)->note == 98);
+  REQUIRE((*++it)->note == 97);
+  REQUIRE((*++it)->note == 95);
+  REQUIRE((*++it)->note == 93);
+  REQUIRE(++it == pattern.data().end());
+}
+
 TEST_CASE("Move one note", "[pattern]") {
   Pattern pattern;
   initialize_pattern(&pattern);
