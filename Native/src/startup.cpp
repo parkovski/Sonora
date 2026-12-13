@@ -1,5 +1,4 @@
 #include "startup.h"
-#include "log.h"
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
@@ -19,8 +18,8 @@ extern "C" int isatty(int fd);
 #endif
 
 namespace sonora::log {
-  std::shared_ptr<spdlog::logger> g_outLogger;
-  std::shared_ptr<spdlog::logger> g_errLogger;
+  SONORA_PUBLIC std::shared_ptr<spdlog::logger> g_outLogger;
+  SONORA_PUBLIC std::shared_ptr<spdlog::logger> g_errLogger;
 }
 
 using namespace sonora;

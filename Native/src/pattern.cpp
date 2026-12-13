@@ -1,0 +1,118 @@
+#include "pattern.h"
+#include "intervaltree.h"
+
+using namespace sonora;
+
+SNRAPI Pattern *
+SnrPatternNew() {
+  return new Pattern;
+}
+
+SNRAPI void
+SnrPatternFree(Pattern *pattern) {
+  delete pattern;
+}
+
+SNRAPI void
+SnrPatternAddNote(Pattern *pattern, size_t start, size_t length,
+                  NoteData data) {
+  pattern->data().insert(start, start + length, data);
+}
+
+SNRAPI PatternSelection *
+SnrPatternSelectionNew(Pattern *pattern) {
+  return new PatternSelection(pattern);
+}
+
+SNRAPI void
+SnrPatternSelectionFree(PatternSelection *selection) {
+  delete selection;
+}
+
+SNRAPI void
+SnrPatternSelectionAddPoint(PatternSelection *selection, size_t x,
+                            unsigned short y) {
+  auto *it = new IntervalTree<NoteData>::overlap_search_iterator{
+    selection->pattern().data().find(x)
+  };
+  auto *end = new IntervalTree<NoteData>::iterator{
+    selection->pattern().data().end()
+  };
+  SelectionData data{it, end, y, (unsigned short)(y + 1)};
+  selection->add(std::move(data));
+}
+
+SNRAPI void
+SnrPatternSelectionAddRange(PatternSelection *selection, size_t x0,
+                            size_t x1) {
+  auto *it = new IntervalTree<NoteData>::overlap_search_iterator{
+    selection->pattern().data().find_overlap(x0, x1)
+  };
+  auto *end = new IntervalTree<NoteData>::iterator{
+    selection->pattern().data().end()
+  };
+  SelectionData data{it, end};
+  selection->add(std::move(data));
+}
+
+SNRAPI void
+SnrPatternSelectionAddRect(PatternSelection *selection, size_t x0, size_t x1,
+                           unsigned short y0, unsigned short y1) {
+  auto *it = new IntervalTree<NoteData>::overlap_search_iterator{
+    selection->pattern().data().find_overlap(x0, x1)
+  };
+  auto *end = new IntervalTree<NoteData>::iterator{
+    selection->pattern().data().end()
+  };
+  SelectionData data{it, end, y0, y1};
+  selection->add(std::move(data));
+}
+
+SNRAPI void
+SnrPatternSelectionMove(PatternSelection *selection, ptrdiff_t dx, short dy) {
+  std::vector<intervaltree::Node<NoteData> *> nodes;
+
+  for (auto const &sel : selection->selections()) {
+    auto *it = sel.start->clone();
+    for (; *it != *sel.end; ++*it) {
+      auto note = (*it)->node()->data().note;
+      if (note >= sel.note_start && note < sel.note_end) {
+        (*it)->node()->data().note += dy;
+        if (dx) {
+          nodes.emplace_back((*it)->node());
+        }
+      }
+    }
+    delete it;
+  }
+
+  for (auto *node : nodes) {
+    auto it = intervaltree::Iterator<NoteData>{node};
+    auto x0 = it->start_pos() + dx;
+    auto x1 = x0 + node->length();
+    selection->pattern().data().move_node(it, x0, x1);
+  }
+}
+
+SNRAPI void
+SnrPatternSelectionResize(PatternSelection *selection, ptrdiff_t dx) {
+  std::vector<intervaltree::Node<NoteData> *> nodes;
+
+  for (auto const &sel : selection->selections()) {
+    auto *it = sel.start->clone();
+    for (; *it != *sel.end; ++*it) {
+      auto note = (*it)->node()->data().note;
+      if (note >= sel.note_start && note < sel.note_end) {
+        nodes.emplace_back((*it)->node());
+      }
+    }
+    delete it;
+  }
+
+  for (auto *node : nodes) {
+    auto it = intervaltree::Iterator<NoteData>{node};
+    auto x0 = it->start_pos() + dx;
+    auto x1 = x0 + node->length();
+    selection->pattern().data().move_node(it, x0, x1);
+  }
+}

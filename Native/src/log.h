@@ -1,6 +1,9 @@
 #pragma once
 
-#include "sonora.h"
+#ifndef SNRAPI
+# error Include sonora.h to use logging facilities
+#endif
+
 #include <spdlog/spdlog.h>
 #include <spdlog/logger.h>
 #ifdef _WIN32
@@ -9,8 +12,8 @@
 
 namespace sonora::log {
 
-extern std::shared_ptr<spdlog::logger> g_outLogger;
-extern std::shared_ptr<spdlog::logger> g_errLogger;
+extern SONORA_PUBLIC std::shared_ptr<spdlog::logger> g_outLogger;
+extern SONORA_PUBLIC std::shared_ptr<spdlog::logger> g_errLogger;
 
 /// Print to stdout with no prefix.
 template<typename... Args>

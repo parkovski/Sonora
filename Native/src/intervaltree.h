@@ -456,6 +456,10 @@ struct Key {
     return _node;
   }
 
+  node_t<T> *node() {
+    return _node;
+  }
+
   // Data accessor. Returns a const reference when T is const, and a mutable
   // reference otherwise.
   T &operator*() const {
@@ -463,7 +467,7 @@ struct Key {
   }
 
   // Data accessor. Returns a const pointer when T is const, and a mutable
-  // reference otherwise.
+  // pointer otherwise.
   T *operator->() const {
     return &const_cast<Key *>(this)->_node->data();
   }
@@ -521,8 +525,10 @@ public:
 
   typedef void difference_type;
   typedef Key<T> value_type;
-  typedef const Key<T> *pointer;
-  typedef const Key<T> &reference;
+  typedef Key<T> *pointer;
+  typedef const Key<const T> *const_pointer;
+  typedef Key<T> &reference;
+  typedef const Key<const T> &const_reference;
   typedef std::bidirectional_iterator_tag iterator_category;
 
   // End (invalid) iterator constructor.
@@ -533,6 +539,22 @@ public:
   /// \param position The start position of \c node.
   explicit Iterator(node_t<T> *node, size_t position) noexcept
     : _key(node, position)
+  {}
+
+private:
+  static size_t get_node_position(node_t<T> *node) noexcept {
+    size_t position = node->offset();
+    for (auto *parent = node->parent(); parent; parent = parent->parent()) {
+      position += parent->offset();
+    }
+    return position;
+  }
+
+public:
+  /// Iterator constructor for an arbitrary node in the tree.
+  /// \param node The node pointed to by this iterator.
+  explicit Iterator(node_t<T> *node) noexcept
+    : _key(node, get_node_position(node))
   {}
 
   // Copy constructor
@@ -557,6 +579,10 @@ public:
   {
     _key = other._key;
     return *this;
+  }
+
+  virtual Iterator *clone() {
+    return new Iterator{*this};
   }
 
   // Equality comparison against const or mutable iterators.
@@ -601,19 +627,19 @@ public:
     return current;
   }
 
-  const Key<T> &operator*() {
+  reference &operator*() {
     return _key;
   }
 
-  const Key<const T> &operator*() const {
+  const_reference &operator*() const {
     return _key;
   }
 
-  const Key<T> *operator->() {
+  pointer operator->() {
     return &_key;
   }
 
-  const Key<const T> *operator->() const {
+  const_pointer operator->() const {
     return &_key;
   }
 
@@ -868,6 +894,10 @@ protected:
     {                                                                          \
       SearchIteratorBase<T>::operator=(other);                                 \
       return *this;                                                            \
+    }                                                                          \
+                                                                               \
+    Iterator<T> *clone() override {                                            \
+      return new Class{*this};                                                 \
     }                                                                          \
                                                                                \
     Class &operator++() override {                                             \
@@ -1206,6 +1236,9 @@ public:
   using const_equal_search_iterator = EqualSearchIterator<const T>;
   using equal_search_iterator = EqualSearchIterator<T>;
 
+  using const_node_type = node_t<const T>;
+  using node_type = node_t<T>;
+
   explicit IntervalTree() noexcept
     : _root(nullptr)
   {}
@@ -1370,37 +1403,37 @@ private:
 
   // Adds an interval to the tree. Sets the node's position, offset, max,
   // parent, and color. Does not clear left and right for pre-existing nodes.
-  T &insert_node(size_t start, size_t end, node_t<T> *node);
+  T &insert_node(size_t start, size_t end, node_type *node);
 
   // Requires where != end. Removes the node from the tree and returns it.
   // Its parent, left, and right pointers are set to null.
-  node_t<T> *extract(const_iterator where);
+  node_type *extract(const_iterator where);
 
   // When inserting a new node, fixes the tree to maintain red-black
   // properties.
-  void fix_for_insert(node_t<T> *node);
+  void fix_for_insert(node_type *node);
 
   // Do the final rotation to get rid of two red nodes in a row on the same
   // side (left->left or right->right).
-  void fix_for_insert_rotate(node_t<T> *node);
+  void fix_for_insert_rotate(node_type *node);
 
   // Fix the tree to maintain red-black properties after erasing a node.
   // Assumes node is black.
-  void fix_for_erase(node_t<T> *node);
+  void fix_for_erase(node_type *node);
 
   /// Fix offsets after a rotation.
   /// \param old_pivot The pivot.
   /// \param new_pivot The node rotated into the pivot's position.
   /// \param parent The previous parent of the pivot.
   /// \param child The node reparented from \c new_pivot to \c old_pivot.
-  void fix_for_rotate(node_t<T> *old_pivot, node_t<T> *new_pivot,
-                      node_t<T> *parent, node_t<T> *child);
+  void fix_for_rotate(node_type *old_pivot, node_type *new_pivot,
+                      node_type *parent, node_type *child);
 
-  void rotate_left(node_t<T> *pivot);
+  void rotate_left(node_type *pivot);
 
-  void rotate_right(node_t<T> *pivot);
+  void rotate_right(node_type *pivot);
 
-  node_t<T> *_root;
+  node_type *_root;
 };
 
 template<typename T>
@@ -1422,7 +1455,7 @@ void IntervalTree<T>::shift(size_t position, ptrdiff_t space) {
 
     // Now find all nodes overlapping position and grow them.
     for (auto it = find(position); it != end; ++it) {
-      auto node = const_cast<node_t<T> *>(it->node());
+      auto node = const_cast<node_type *>(it->node());
       node->set_length(it->length() + space);
       node->template update_max_recursive<true>();
     }
@@ -1448,7 +1481,7 @@ void IntervalTree<T>::shift(size_t position, ptrdiff_t space) {
     // either start before the interval and are unaffected, or are also moved
     // left to the start of the interval.
     for (auto it = find_overlap(position, cut_end); it != end; ++it) {
-      auto node = const_cast<node_t<T> *>(it->node());
+      auto node = const_cast<node_type *>(it->node());
       auto length = node->length();
 
       if (it->start_pos() > position) {
@@ -1519,7 +1552,7 @@ void IntervalTree<T>::shift_upper(size_t position, ptrdiff_t shift) {
 }
 
 template<typename T>
-T &IntervalTree<T>::insert_node(size_t start, size_t end, node_t<T> *node) {
+T &IntervalTree<T>::insert_node(size_t start, size_t end, node_type *node) {
   size_t length = end - start;
 
   node->set_length(length);
@@ -1534,7 +1567,7 @@ T &IntervalTree<T>::insert_node(size_t start, size_t end, node_t<T> *node) {
 
   // Find the appropriate leaf for the new node. Nodes are ordered by start
   // position.
-  node_t<T> *parent = _root;
+  node_type *parent = _root;
   size_t position = 0;
   while (true) {
     position += parent->offset();
@@ -1566,15 +1599,17 @@ T &IntervalTree<T>::insert_node(size_t start, size_t end, node_t<T> *node) {
 }
 
 template<typename T>
-node_t<T> *IntervalTree<T>::extract(IntervalTree<T>::const_iterator where) {
+auto IntervalTree<T>::extract(IntervalTree<T>::const_iterator where)
+  -> node_type *
+{
   // We have a mutable reference to the tree, which has a mutable reference
   // to this node somewhere, we just don't want to go digging around trying
   // to find it.
-  auto node = const_cast<node_t<T> *>(where->node());
+  auto node = const_cast<node_type *>(where->node());
   auto position = where->start_pos();
   auto parent = node->parent();
   auto color = node->color();
-  node_t<T> *child;
+  node_type *child;
 
   // To delete a node, we need to "move" it into a position where it has
   // no children. For a node with two children, we first move its successor
@@ -1588,7 +1623,7 @@ node_t<T> *IntervalTree<T>::extract(IntervalTree<T>::const_iterator where) {
     // Move the successor into the original node's place, and then move
     // the successor's child into the successor's place.
     ++where;
-    auto next_node = const_cast<node_t<T> *>(where->node());
+    auto next_node = const_cast<node_type *>(where->node());
     auto next_position = where->start_pos();
     child = next_node->right();
 
@@ -1686,7 +1721,7 @@ node_t<T> *IntervalTree<T>::extract(IntervalTree<T>::const_iterator where) {
 }
 
 template<typename T>
-void IntervalTree<T>::fix_for_insert(node_t<T> *node) {
+void IntervalTree<T>::fix_for_insert(node_type *node) {
   auto parent = node->parent();
 
   if (!parent) {
@@ -1740,7 +1775,7 @@ void IntervalTree<T>::fix_for_insert(node_t<T> *node) {
 }
 
 template<typename T>
-void IntervalTree<T>::fix_for_insert_rotate(node_t<T> *node) {
+void IntervalTree<T>::fix_for_insert_rotate(node_type *node) {
   auto parent = node->parent();
   auto grandparent = parent->parent();
 
@@ -1759,7 +1794,7 @@ void IntervalTree<T>::fix_for_insert_rotate(node_t<T> *node) {
 }
 
 template<typename T>
-void IntervalTree<T>::fix_for_erase(node_t<T> *node) {
+void IntervalTree<T>::fix_for_erase(node_type *node) {
   auto parent = node->parent();
   if (!parent) {
     return;
@@ -1830,10 +1865,10 @@ void IntervalTree<T>::fix_for_erase(node_t<T> *node) {
 }
 
 template<typename T>
-void IntervalTree<T>::fix_for_rotate(node_t<T> *old_pivot,
-                                     node_t<T> *new_pivot,
-                                     node_t<T> *parent,
-                                     node_t<T> *child) {
+void IntervalTree<T>::fix_for_rotate(node_type *old_pivot,
+                                     node_type *new_pivot,
+                                     node_type *parent,
+                                     node_type *child) {
   auto old_pivot_offset = old_pivot->offset();
   auto new_pivot_offset = new_pivot->offset();
 
@@ -1857,7 +1892,7 @@ void IntervalTree<T>::fix_for_rotate(node_t<T> *old_pivot,
 }
 
 template<typename T>
-void IntervalTree<T>::rotate_left(node_t<T> *pivot) {
+void IntervalTree<T>::rotate_left(node_type *pivot) {
   auto new_pivot = pivot->right();
   auto parent = pivot->parent();
   auto child = pivot->set_right(new_pivot->left());
@@ -1867,7 +1902,7 @@ void IntervalTree<T>::rotate_left(node_t<T> *pivot) {
 }
 
 template<typename T>
-void IntervalTree<T>::rotate_right(node_t<T> *pivot) {
+void IntervalTree<T>::rotate_right(node_type *pivot) {
   auto new_pivot = pivot->left();
   auto parent = pivot->parent();
   auto child = pivot->set_left(new_pivot->right());

@@ -6,6 +6,7 @@ set(SOURCES
   midi.cpp
   miniaudio.c
   mixer.cpp
+  pattern.cpp
   startup.cpp
   wave.cpp
 )

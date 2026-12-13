@@ -33,6 +33,10 @@
 #define SNRAPI SONORA_EXTERN_C SONORA_PUBLIC
 #define SNRPRIVAPI SONORA_EXTERN_C SONORA_PRIVATE
 
+#define SNR_ARRAYLEN(x) ((sizeof x) / (sizeof x[0]))
+
+#include "log.h"
+
 namespace sonora {
 
 struct StringHash {

@@ -1,5 +1,4 @@
 #include "midi.h"
-#include "log.h"
 #include <fmt/format.h>
 #include <libremidi/backends/winmidi/config.hpp>
 

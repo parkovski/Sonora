@@ -1,5 +1,4 @@
 #include "sonora.h"
-#include "log.h"
 
 using namespace sonora;
 
