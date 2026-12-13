@@ -140,3 +140,6 @@ SnrPatternSelectionMove(sonora::PatternSelection *selection, ptrdiff_t dx,
 
 SNRAPI void
 SnrPatternSelectionResize(sonora::PatternSelection *selection, ptrdiff_t dx);
+
+SNRAPI void
+SnrPatternSelectionDeleteNotes(sonora::PatternSelection *selection);

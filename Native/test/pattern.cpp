@@ -81,3 +81,19 @@ TEST_CASE("Move rect", "[pattern]") {
   ++it;
   REQUIRE(it == pattern.data().end());
 }
+
+TEST_CASE("Delete notes", "[pattern]") {
+  Pattern pattern;
+  initialize_pattern(&pattern);
+  PatternSelection selection{&pattern};
+  SnrPatternSelectionAddRect(&selection, PPQ * 2, PPQ * 3, 97, 99);
+  SnrPatternSelectionDeleteNotes(&selection);
+  auto it = pattern.data().begin();
+  REQUIRE((*it)->note == 100);
+  ++it;
+  REQUIRE((*it)->note == 95);
+  ++it;
+  REQUIRE((*it)->note == 93);
+  ++it;
+  REQUIRE(it == pattern.data().end());
+}

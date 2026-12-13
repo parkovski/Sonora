@@ -116,3 +116,24 @@ SnrPatternSelectionResize(PatternSelection *selection, ptrdiff_t dx) {
     selection->pattern().data().move_node(it, x0, x1);
   }
 }
+
+SNRAPI void
+SnrPatternSelectionDeleteNotes(sonora::PatternSelection *selection) {
+  std::vector<intervaltree::Node<NoteData> *> nodes;
+
+  for (auto const &sel : selection->selections()) {
+    auto *it = sel.start->clone();
+    for (; *it != *sel.end; ++*it) {
+      auto note = (*it)->node()->data().note;
+      if (note >= sel.note_start && note < sel.note_end) {
+        nodes.emplace_back((*it)->node());
+      }
+    }
+    delete it;
+  }
+
+  for (auto *node : nodes) {
+    auto it = intervaltree::Iterator<NoteData>{node};
+    selection->pattern().data().erase(it);
+  }
+}
