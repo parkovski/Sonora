@@ -63,7 +63,7 @@ TEST_CASE("Move rect", "[pattern]") {
   SnrPatternSelectionAddRect(&selection, PPQ * 2, PPQ * 3, 97, 99);
   SnrPatternSelectionMove(&selection, PPQ * 8, 0);
   auto it = pattern.data().find(PPQ * 10);
-  unsigned short notes[] = { 97, 98 };
+  uint16_t notes[] = { 97, 98 };
   auto const in_notes = [notes, end = pattern.data().end()](auto it) -> bool {
     if (it == end) {
       return false;

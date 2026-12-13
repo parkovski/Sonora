@@ -113,7 +113,7 @@ SNRAPI void
 SnrPatternFree(sonora::Pattern *pattern);
 
 SNRAPI void
-SnrPatternAddNote(sonora::Pattern *pattern, size_t start, size_t length,
+SnrPatternAddNote(sonora::Pattern *pattern, uint32_t start, uint32_t length,
                   sonora::NoteData data);
 
 SNRAPI sonora::PatternSelection *
@@ -123,23 +123,23 @@ SNRAPI void
 SnrPatternSelectionFree(sonora::PatternSelection *selection);
 
 SNRAPI void
-SnrPatternSelectionAddPoint(sonora::PatternSelection *selection, size_t x,
-                            unsigned short y);
+SnrPatternSelectionAddPoint(sonora::PatternSelection *selection, uint32_t x,
+                            uint16_t y);
 
 SNRAPI void
-SnrPatternSelectionAddRange(sonora::PatternSelection *selection, size_t x0,
-                            size_t x1);
+SnrPatternSelectionAddRange(sonora::PatternSelection *selection, uint32_t x0,
+                            uint32_t x1);
 
 SNRAPI void
-SnrPatternSelectionAddRect(sonora::PatternSelection *selection, size_t x0,
-                           size_t x1, unsigned short y0, unsigned short y1);
+SnrPatternSelectionAddRect(sonora::PatternSelection *selection, uint32_t x0,
+                           uint32_t x1, uint16_t y0, uint16_t y1);
 
 SNRAPI void
-SnrPatternSelectionMove(sonora::PatternSelection *selection, ptrdiff_t dx,
-                        short dy);
+SnrPatternSelectionMove(sonora::PatternSelection *selection, int32_t dx,
+                        int16_t dy);
 
 SNRAPI void
-SnrPatternSelectionResize(sonora::PatternSelection *selection, ptrdiff_t dx);
+SnrPatternSelectionResize(sonora::PatternSelection *selection, int32_t dx);
 
 SNRAPI void
 SnrPatternSelectionDeleteNotes(sonora::PatternSelection *selection);
