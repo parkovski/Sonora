@@ -36,9 +36,10 @@ TEST_CASE("Move one note", "[pattern]") {
   initialize_pattern(&pattern);
   PatternSelection selection{&pattern};
   SnrPatternSelectionAddPoint(&selection, PPQ * 4, 93);
-  SnrPatternSelectionMove(&selection, PPQ, 0);
-  auto it = pattern.data().find(PPQ * 5);
+  SnrPatternSelectionMove(&selection, PPQ * 4, 0);
+  auto it = pattern.data().find(PPQ * 10);
   REQUIRE(it != pattern.data().end());
+  REQUIRE((*it)->note == 93);
 }
 
 TEST_CASE("Move range", "[pattern]") {
