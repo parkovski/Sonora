@@ -8,16 +8,33 @@ constexpr unsigned PPQ = 96;
 static void initialize_pattern(Pattern *pattern) {
   NoteData note;
   note.velocity = 127;
+  note.channel = 0;
+  note.muted = false;
+
   note.note = 100;
-  SnrPatternAddNote(pattern, 0, PPQ * 4, note);
+  note.start = 0;
+  note.length = PPQ * 4;
+  SnrPatternAddNote(pattern, note);
+
   note.note = 98;
-  SnrPatternAddNote(pattern, PPQ, PPQ * 3, note);
+  note.start = PPQ;
+  note.length = PPQ * 3;
+  SnrPatternAddNote(pattern, note);
+
   note.note = 97;
-  SnrPatternAddNote(pattern, PPQ * 2, PPQ * 2, note);
+  note.start = PPQ * 2;
+  note.length = PPQ * 2;
+  SnrPatternAddNote(pattern, note);
+
   note.note = 95;
-  SnrPatternAddNote(pattern, PPQ * 3, PPQ, note);
+  note.start = PPQ * 3;
+  note.length = PPQ;
+  SnrPatternAddNote(pattern, note);
+
   note.note = 93;
-  SnrPatternAddNote(pattern, PPQ * 4, PPQ * 4, note);
+  note.start = PPQ * 4;
+  note.length = PPQ * 4;
+  SnrPatternAddNote(pattern, note);
 }
 
 TEST_CASE("Create pattern", "[pattern]") {
@@ -37,7 +54,7 @@ TEST_CASE("Enumerate notes", "[pattern]") {
   std::vector<unsigned> notes;
   SnrPatternEnumNotes(
     &pattern,
-    [](uint32_t x, uint32_t length, sonora::NoteData note, void *userData) {
+    [](sonora::NoteData note, void *userData) {
       auto &notes = *static_cast<std::vector<unsigned> *>(userData);
       notes.emplace_back(note.note);
     },
@@ -57,7 +74,7 @@ TEST_CASE("Enumerate notes", "[pattern]") {
   SnrPatternSelectionAddRange(&selection, PPQ * 2, PPQ * 3);
   SnrPatternSelectionEnumNotes(
     &selection,
-    [](uint32_t x, uint32_t length, sonora::NoteData note, void *userData) {
+    [](sonora::NoteData note, void *userData) {
       auto &notes = *static_cast<std::vector<unsigned> *>(userData);
       notes.emplace_back(note.note);
     },
@@ -109,6 +126,7 @@ TEST_CASE("Move one note", "[pattern]") {
   auto it = pattern.data().find(PPQ * 10);
   REQUIRE(it != pattern.data().end());
   REQUIRE((*it)->note == 93);
+  REQUIRE((*it)->start == PPQ * 8);
 }
 
 TEST_CASE("Move range", "[pattern]") {
@@ -132,7 +150,7 @@ TEST_CASE("Move rect", "[pattern]") {
   SnrPatternSelectionAddRect(&selection, PPQ * 2, PPQ * 3, 97, 99);
   SnrPatternSelectionMove(&selection, PPQ * 8, 0);
   auto it = pattern.data().find(PPQ * 10);
-  uint16_t notes[] = { 97, 98 };
+  uint8_t notes[] = { 97, 98 };
   auto const in_notes = [notes, end = pattern.data().end()](auto it) -> bool {
     if (it == end) {
       return false;

@@ -6,9 +6,19 @@
 
 namespace sonora {
 
+constexpr uint8_t MinValidNote = 0;
+constexpr uint8_t MaxValidNote = 127;
+constexpr uint8_t InvalidNote = (uint8_t)(-1);
+constexpr uint8_t MaxChannel = 15;
+constexpr uint8_t MaxVelocity = 127;
+
 struct NoteData {
-  unsigned short note;
-  unsigned char velocity;
+  uint32_t start;
+  uint32_t length;
+  uint8_t note;
+  uint8_t channel;
+  uint8_t velocity;
+  bool muted;
 };
 
 struct Pattern {
@@ -29,8 +39,8 @@ private:
 struct SelectionData {
   IntervalTree<NoteData>::iterator *start;
   IntervalTree<NoteData>::iterator *end;
-  unsigned short note_start;
-  unsigned short note_end;
+  uint8_t note_start;
+  uint8_t note_end;
 
   // Selects all notes within the iterator range.
   explicit SelectionData(
@@ -41,7 +51,7 @@ struct SelectionData {
     : start{start}
     , end{end}
     , note_start{0}
-    , note_end{(unsigned short)-1}
+    , note_end{(uint8_t)-1}
   {}
 
   // Selects only notes falling within the iterator range and between
@@ -49,8 +59,8 @@ struct SelectionData {
   explicit SelectionData(
     IntervalTree<NoteData>::iterator *start,
     IntervalTree<NoteData>::iterator *end,
-    unsigned short note_start,
-    unsigned short note_end
+    uint8_t note_start,
+    uint8_t note_end
   ) noexcept
     : start{start}
     , end{end}
@@ -112,20 +122,21 @@ SnrPatternNew();
 SNRAPI void
 SnrPatternFree(sonora::Pattern *pattern);
 
+SNRAPI sonora::NoteData
+SnrPatternHitTest(sonora::Pattern *pattern, uint32_t x, uint8_t y);
+
 SNRAPI void
-SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint16_t y);
+SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint8_t y);
 
 SNRAPI void
 SnrPatternEnumNotes(
   sonora::Pattern *pattern,
-  void (*callback)(uint32_t x, uint32_t length, sonora::NoteData note,
-                   void *userData),
+  void (*callback)(sonora::NoteData note, void *userData),
   void *userData
 );
 
 SNRAPI void
-SnrPatternAddNote(sonora::Pattern *pattern, uint32_t start, uint32_t length,
-                  sonora::NoteData data);
+SnrPatternAddNote(sonora::Pattern *pattern, sonora::NoteData note);
 
 SNRAPI sonora::PatternSelection *
 SnrPatternSelectionNew(sonora::Pattern *pattern);
@@ -136,15 +147,13 @@ SnrPatternSelectionFree(sonora::PatternSelection *selection);
 SNRAPI void
 SnrPatternSelectionEnumNotes(
   sonora::PatternSelection *selection,
-  void (*callback)(uint32_t x, uint32_t length, sonora::NoteData note,
-                   void *userData),
+  void (*callback)(sonora::NoteData note, void *userData),
   void *userData
 );
 
-
 SNRAPI void
 SnrPatternSelectionAddPoint(sonora::PatternSelection *selection, uint32_t x,
-                            uint16_t y);
+                            uint8_t y);
 
 SNRAPI void
 SnrPatternSelectionAddRange(sonora::PatternSelection *selection, uint32_t x0,
@@ -152,7 +161,7 @@ SnrPatternSelectionAddRange(sonora::PatternSelection *selection, uint32_t x0,
 
 SNRAPI void
 SnrPatternSelectionAddRect(sonora::PatternSelection *selection, uint32_t x0,
-                           uint32_t x1, uint16_t y0, uint16_t y1);
+                           uint32_t x1, uint8_t y0, uint8_t y1);
 
 SNRAPI void
 SnrPatternSelectionMove(sonora::PatternSelection *selection, int32_t dx,

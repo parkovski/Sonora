@@ -13,25 +13,34 @@ SnrPatternFree(Pattern *pattern) {
   delete pattern;
 }
 
+SNRAPI NoteData
+SnrPatternHitTest(Pattern *pattern, uint32_t x, uint8_t y) {
+  for (auto it = pattern->data().find(x); it != pattern->data().end(); ++it) {
+    if (y == (*it)->note) {
+      return **it;
+    }
+  }
+  return { .note = InvalidNote };
+}
+
 SNRAPI void
 SnrPatternEnumNotes(
   Pattern *pattern,
-  void (*callback)(uint32_t x, uint32_t length, NoteData note, void *userData),
+  void (*callback)(NoteData note, void *userData),
   void *userData
 ) {
   for (auto it = pattern->data().begin(); it != pattern->data().end(); ++it) {
-    callback((uint32_t)it->start_pos(), (uint32_t)it->length(), **it, userData);
+    callback(**it, userData);
   }
 }
 
 SNRAPI void
-SnrPatternAddNote(Pattern *pattern, uint32_t start, uint32_t length,
-                  NoteData data) {
-  pattern->data().insert(start, start + length, data);
+SnrPatternAddNote(Pattern *pattern, NoteData note) {
+  pattern->data().insert(note.start, note.start + note.length, note);
 }
 
 SNRAPI void
-SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint16_t y) {
+SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint8_t y) {
   auto it = pattern->data().find(x);
   for (; it != pattern->data().end(); ++it) {
     if ((*it)->note == y) {
@@ -56,7 +65,7 @@ SnrPatternSelectionFree(PatternSelection *selection) {
 SNRAPI void
 SnrPatternSelectionEnumNotes(
   PatternSelection *selection,
-  void (*callback)(uint32_t x, uint32_t length, NoteData note, void *userData),
+  void (*callback)(NoteData note, void *userData),
   void *userData
 ) {
   for (auto const &sel : selection->selections()) {
@@ -64,7 +73,7 @@ SnrPatternSelectionEnumNotes(
     for (; *it != *sel.end; ++*it) {
       auto note = (*it)->node()->data();
       if (note.note >= sel.note_start && note.note < sel.note_end) {
-        callback((*it)->start_pos(), (*it)->length(), note, userData);
+        callback(note, userData);
       }
     }
   }
@@ -72,14 +81,14 @@ SnrPatternSelectionEnumNotes(
 
 SNRAPI void
 SnrPatternSelectionAddPoint(PatternSelection *selection, uint32_t x,
-                            uint16_t y) {
+                            uint8_t y) {
   auto *it = new IntervalTree<NoteData>::overlap_search_iterator{
     selection->pattern().data().find(x)
   };
   auto *end = new IntervalTree<NoteData>::iterator{
     selection->pattern().data().end()
   };
-  SelectionData data{it, end, y, (uint16_t)(y + 1)};
+  SelectionData data{it, end, y, (uint8_t)(y + 1)};
   selection->add(std::move(data));
 }
 
@@ -98,7 +107,7 @@ SnrPatternSelectionAddRange(PatternSelection *selection, uint32_t x0,
 
 SNRAPI void
 SnrPatternSelectionAddRect(PatternSelection *selection, uint32_t x0,
-                           uint32_t x1, uint16_t y0, uint16_t y1) {
+                           uint32_t x1, uint8_t y0, uint8_t y1) {
   auto *it = new IntervalTree<NoteData>::overlap_search_iterator{
     selection->pattern().data().find_overlap(x0, x1)
   };
@@ -118,7 +127,8 @@ SnrPatternSelectionMove(PatternSelection *selection, int32_t dx, int16_t dy) {
     for (; *it != *sel.end; ++*it) {
       auto note = (*it)->node()->data().note;
       if (note >= sel.note_start && note < sel.note_end) {
-        (*it)->node()->data().note += dy;
+        (*it)->node()->data().note =
+          (uint8_t)((int16_t)(*it)->node()->data().note + dy);
         if (dx) {
           nodes.emplace_back((*it)->node());
         }
@@ -129,9 +139,10 @@ SnrPatternSelectionMove(PatternSelection *selection, int32_t dx, int16_t dy) {
 
   for (auto *node : nodes) {
     auto it = intervaltree::Iterator<NoteData>{node};
-    auto x0 = it->start_pos() + dx;
-    auto x1 = x0 + node->length();
+    auto x0 = (uint32_t)((int32_t)it->start_pos() + dx);
+    auto x1 = x0 + (uint32_t)node->length();
     selection->pattern().data().move_node(it, x0, x1);
+    node->data().start = (uint32_t)((int32_t)node->data().start + dx);
   }
 }
 
@@ -155,6 +166,7 @@ SnrPatternSelectionResize(PatternSelection *selection, int32_t dx) {
     auto x0 = it->start_pos() + dx;
     auto x1 = x0 + node->length();
     selection->pattern().data().move_node(it, x0, x1);
+    node->data().length = (uint32_t)((int32_t)node->data().length + dx);
   }
 }
 
