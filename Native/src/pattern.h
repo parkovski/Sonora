@@ -6,9 +6,8 @@
 
 namespace sonora {
 
-constexpr uint8_t MinValidNote = 0;
 constexpr uint8_t MaxValidNote = 127;
-constexpr uint8_t InvalidNote = (uint8_t)(-1);
+constexpr uint8_t InvalidNote = 0xff;
 constexpr uint8_t MaxChannel = 15;
 constexpr uint8_t MaxVelocity = 127;
 
@@ -165,7 +164,7 @@ SnrPatternSelectionAddRect(sonora::PatternSelection *selection, uint32_t x0,
 
 SNRAPI void
 SnrPatternSelectionMove(sonora::PatternSelection *selection, int32_t dx,
-                        int16_t dy);
+                        int8_t dy);
 
 SNRAPI void
 SnrPatternSelectionResize(sonora::PatternSelection *selection, int32_t dx);

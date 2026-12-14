@@ -83,6 +83,18 @@ public struct ma_device_format {
 }
 #endregion
 
+#region Patterns
+[StructLayout(LayoutKind.Sequential)]
+public struct NoteData {
+    uint Start;
+    uint Length;
+    byte Note;
+    byte Channel;
+    byte Velocity;
+    [MarshalAs(UnmanagedType.I1)] bool Muted;
+}
+#endregion
+
 public static partial class Native {
 #region Startup / Shutdown
     [LibraryImport("Sonora.Native")]
@@ -206,15 +218,13 @@ public static partial class Native {
 #endregion
 
 #region Pattern and pattern selection
-    [StructLayout(LayoutKind.Sequential)]
-    public struct NoteData {
-        ushort Note;
-        byte Velocity;
-    }
+    public const byte MaxValidNote = 127;
+    public const byte InvalidNote = 0xff;
+    public const byte MaxChannel = 15;
+    public const byte MaxVelocity = 127;
 
-    public delegate void NoteEnumCallback(
-        uint x, uint length, NoteData note, nint userData
-    );
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void NoteEnumCallback([In] NoteData note, nint userData);
 
     [LibraryImport("Sonora.Native")]
     public static partial nint SnrPatternNew();
@@ -223,25 +233,24 @@ public static partial class Native {
     public static partial void SnrPatternFree(nint pattern);
 
     [LibraryImport("Sonora.Native")]
+    public static partial NoteData SnrPatternHitTest(nint pattern, uint x, byte y);
+
+    [LibraryImport("Sonora.Native")]
+    public static partial void SnrPatternDeleteNote(nint pattern, uint x, byte y);
+
+    [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternEnumNotes(
         nint pattern, NoteEnumCallback callback, nint userData
     );
 
     [LibraryImport("Sonora.Native")]
-    public static partial void SnrPatternAddNote(
-        nint pattern, uint start, uint length, NoteData data
-    );
-
-    [LibraryImport("Sonora.Native")]
-    public static partial void SnrPatternDeleteNote(
-        nint pattern, uint x, ushort y
-    );
+    public static partial void SnrPatternAddNote(nint pattern, NoteData data);
 
     [LibraryImport("Sonora.Native")]
     public static partial nint SnrPatternSelectionNew(nint pattern);
 
     [LibraryImport("Sonora.Native")]
-    public static partial void SnrPatternSelectionFree();
+    public static partial void SnrPatternSelectionFree(nint selection);
 
     [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternSelectionEnumNotes(
@@ -250,7 +259,7 @@ public static partial class Native {
 
     [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternSelectionAddPoint(
-        nint selection, uint x, ushort y
+        nint selection, uint x, byte y
     );
 
     [LibraryImport("Sonora.Native")]
@@ -260,12 +269,12 @@ public static partial class Native {
 
     [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternSelectionAddRect(
-        nint selection, uint x0, uint x1, ushort y0, ushort y1
+        nint selection, uint x0, uint x1, byte y0, byte y1
     );
 
     [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternSelectionMove(
-        nint selection, int dx, short dy
+        nint selection, int dx, sbyte dy
     );
 
     [LibraryImport("Sonora.Native")]

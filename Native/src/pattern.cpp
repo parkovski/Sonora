@@ -119,7 +119,7 @@ SnrPatternSelectionAddRect(PatternSelection *selection, uint32_t x0,
 }
 
 SNRAPI void
-SnrPatternSelectionMove(PatternSelection *selection, int32_t dx, int16_t dy) {
+SnrPatternSelectionMove(PatternSelection *selection, int32_t dx, int8_t dy) {
   std::vector<intervaltree::Node<NoteData> *> nodes;
 
   for (auto const &sel : selection->selections()) {
@@ -128,7 +128,7 @@ SnrPatternSelectionMove(PatternSelection *selection, int32_t dx, int16_t dy) {
       auto note = (*it)->node()->data().note;
       if (note >= sel.note_start && note < sel.note_end) {
         (*it)->node()->data().note =
-          (uint8_t)((int16_t)(*it)->node()->data().note + dy);
+          (uint8_t)((int8_t)(*it)->node()->data().note + dy);
         if (dx) {
           nodes.emplace_back((*it)->node());
         }
