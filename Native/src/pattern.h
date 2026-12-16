@@ -35,14 +35,14 @@ private:
 
 // Set note_start to 0 and note_end to -1 to select everything within the
 // iterator range.
-struct SelectionData {
+struct PatternSelectionData {
   IntervalTree<NoteData>::iterator *start;
   IntervalTree<NoteData>::iterator *end;
   uint8_t note_start;
   uint8_t note_end;
 
   // Selects all notes within the iterator range.
-  explicit SelectionData(
+  explicit PatternSelectionData(
     IntervalTree<NoteData>::iterator *start,
     IntervalTree<NoteData>::iterator *end
   )
@@ -55,7 +55,7 @@ struct SelectionData {
 
   // Selects only notes falling within the iterator range and between
   // note_start and note_end.
-  explicit SelectionData(
+  explicit PatternSelectionData(
     IntervalTree<NoteData>::iterator *start,
     IntervalTree<NoteData>::iterator *end,
     uint8_t note_start,
@@ -67,8 +67,8 @@ struct SelectionData {
     , note_end{note_end}
   {}
 
-  SelectionData(const SelectionData &) = delete;
-  SelectionData(SelectionData &&other)
+  PatternSelectionData(const PatternSelectionData &) = delete;
+  PatternSelectionData(PatternSelectionData &&other)
     : start{other.start}
     , end{other.end}
     , note_start{other.note_start}
@@ -78,10 +78,10 @@ struct SelectionData {
     other.end = nullptr;
   }
 
-  SelectionData &operator=(const SelectionData &) = delete;
-  SelectionData &operator=(SelectionData &&) = delete;
+  PatternSelectionData &operator=(const PatternSelectionData &) = delete;
+  PatternSelectionData &operator=(PatternSelectionData &&) = delete;
 
-  ~SelectionData() {
+  ~PatternSelectionData() {
     delete start;
     delete end;
   }
@@ -100,17 +100,17 @@ struct PatternSelection {
     return *_pattern;
   }
 
-  const std::vector<SelectionData> &selections() const noexcept {
+  const std::vector<PatternSelectionData> &selections() const noexcept {
     return _selections;
   }
 
-  void add(SelectionData &&data) {
+  void add(PatternSelectionData &&data) {
     _selections.emplace_back(std::move(data));
   }
 
 private:
   Pattern *_pattern;
-  std::vector<SelectionData> _selections;
+  std::vector<PatternSelectionData> _selections;
 };
 
 } // namespace sonora

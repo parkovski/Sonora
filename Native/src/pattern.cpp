@@ -88,7 +88,7 @@ SnrPatternSelectionAddPoint(PatternSelection *selection, uint32_t x,
   auto *end = new IntervalTree<NoteData>::iterator{
     selection->pattern().data().end()
   };
-  SelectionData data{it, end, y, (uint8_t)(y + 1)};
+  PatternSelectionData data{it, end, y, (uint8_t)(y + 1)};
   selection->add(std::move(data));
 }
 
@@ -101,7 +101,7 @@ SnrPatternSelectionAddRange(PatternSelection *selection, uint32_t x0,
   auto *end = new IntervalTree<NoteData>::iterator{
     selection->pattern().data().end()
   };
-  SelectionData data{it, end};
+  PatternSelectionData data{it, end};
   selection->add(std::move(data));
 }
 
@@ -114,7 +114,7 @@ SnrPatternSelectionAddRect(PatternSelection *selection, uint32_t x0,
   auto *end = new IntervalTree<NoteData>::iterator{
     selection->pattern().data().end()
   };
-  SelectionData data{it, end, y0, y1};
+  PatternSelectionData data{it, end, y0, y1};
   selection->add(std::move(data));
 }
 
