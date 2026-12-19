@@ -13,6 +13,8 @@ public partial class Piano : Control {
     private const double DefaultWhiteKeyHeight = 24;
     private const double BlackKeyWidthDifference = 24;
 
+    private IPen _grayPen;
+
     [GeneratedDirectProperty]
     public partial ScrollBar? HScroll { get; set; }
 
@@ -35,6 +37,7 @@ public partial class Piano : Control {
     }
 
     public Piano() {
+        _grayPen = new Pen(Brushes.Gray);
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -83,8 +86,6 @@ public partial class Piano : Control {
     }
 
     public override void Render(DrawingContext context) {
-        var grayPen = new Pen(Brushes.Gray);
-
         var trackHeight = DefaultTrackHeight;
 
         GetRowInfo(out var startRow, out var yOffset, out var height);
@@ -113,7 +114,7 @@ public partial class Piano : Control {
                 if (y + yofs < 0) {
                     continue;
                 }
-                context.DrawRectangle(Brushes.White, grayPen, rc);
+                context.DrawRectangle(Brushes.White, _grayPen, rc);
             }
             for (var j = 0; j < 3; ++j) {
                 yofs = (j * 2 + 1) * trackHeight;

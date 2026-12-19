@@ -76,22 +76,22 @@ public enum ma_format {
 
 [StructLayout(LayoutKind.Sequential)]
 public struct ma_device_format {
-    ma_format Format;
-    uint Channels;
-    uint SampleRate;
-    uint Flags;
+    public ma_format Format;
+    public uint Channels;
+    public uint SampleRate;
+    public uint Flags;
 }
 #endregion
 
 #region Patterns
 [StructLayout(LayoutKind.Sequential)]
 public struct NoteData {
-    uint Start;
-    uint Length;
-    byte Note;
-    byte Channel;
-    byte Velocity;
-    [MarshalAs(UnmanagedType.I1)] bool Muted;
+    public uint Start;
+    public uint Length;
+    public byte Note;
+    public byte Channel;
+    public byte Velocity;
+    [MarshalAs(UnmanagedType.I1)] public bool Muted;
 }
 #endregion
 
