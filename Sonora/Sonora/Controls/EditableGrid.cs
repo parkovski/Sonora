@@ -134,6 +134,9 @@ public abstract partial class EditableGrid : Control {
 
         for (int i = startCol; i < maxColumn; ++i) {
             var x = (i + 1 - startCol) * colWidth + xOffset;
+            if (x < 0) {
+                continue;
+            }
             if (x > Bounds.Width) {
                 break;
             }

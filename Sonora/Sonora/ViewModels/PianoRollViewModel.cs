@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Sonora.Models;
 
 namespace Sonora.ViewModels;
 
@@ -44,10 +46,24 @@ public partial class PianoRollViewModel : EditableGridViewModelBase {
         }
     };
 
+    [ObservableProperty]
+    private Pattern? _pattern;
+
     public PianoRollViewModel(MainWindowViewModel mainWindow)
         : base(DefaultLength, DefaultCellsOnScreen)
     {
         _mainWindow = mainWindow;
+        _mainWindow.Playlist.PropertyChanged += (s, e) => {
+            if (e.PropertyName == nameof(PlaylistViewModel.SelectedPatternIndex)) {
+                var index = _mainWindow.Playlist.SelectedPatternIndex;
+                Log.Debug("Selected pattern {0}", index);
+                if (index == -1) {
+                    Pattern = null;
+                } else {
+                    Pattern = _mainWindow.Playlist.SelectedTrack!.Patterns[index];
+                }
+            }
+        };
     }
 
     [RelayCommand]

@@ -69,6 +69,8 @@ public partial class PlaylistViewModel : EditableGridViewModelBase {
             _selectedPatternIndex = value;
             this.OnPropertyChanged(nameof(SelectedPatternIndex));
             this.DuplicatePatternCommand.NotifyCanExecuteChanged();
+            _mainWindow.PianoRoll.Pattern =
+                SelectedTrack!.Patterns[_selectedPatternIndex];
         }
     }
 

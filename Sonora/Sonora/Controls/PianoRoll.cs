@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia.Input;
 using Avalonia.Media;
 using Sonora.ViewModels;
+using Sonora.Models;
 
 namespace Sonora.Controls;
 
@@ -25,7 +26,10 @@ public partial class PianoRoll : EditableGrid {
         );
     }
 
+    public IBrush _channel1Brush;
+
     public PianoRoll() {
+        _channel1Brush = new SolidColorBrush(Colors.LightGreen);
     }
 
     private void OnThemeVariantChanged(object? sender, EventArgs e) {
@@ -37,7 +41,8 @@ public partial class PianoRoll : EditableGrid {
         if (e.PropertyName == nameof(ViewModel.HorizontalScale)
             || e.PropertyName == nameof(ViewModel.HorizontalOffset)
             || e.PropertyName == nameof(ViewModel.VerticalScale)
-            || e.PropertyName == nameof(ViewModel.VerticalOffset)) {
+            || e.PropertyName == nameof(ViewModel.VerticalOffset)
+            || e.PropertyName == nameof(ViewModel.Pattern)) {
             InvalidateVisual();
         }
     }
@@ -73,7 +78,9 @@ public partial class PianoRoll : EditableGrid {
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
 
-        var maxColumn = ViewModel.Length / (int)PianoRollViewModel.PPQ;
+        var columns = ViewModel.HorizontalScale * colWidth;
+        var maxColumn = (int)(Math.Ceiling((Bounds.Width - xOffset) / colWidth))
+            + startCol;
         var boldColumn = 4;
         if (colWidth > 64) {
             colWidth /= 4;
@@ -96,6 +103,26 @@ public partial class PianoRoll : EditableGrid {
                 break;
             }
             context.DrawLine(_highlightPen, new(0, y), new(Bounds.Width, y));
+        }
+
+        var rr = new RoundedRect(new Rect(0, 0, colWidth * 2, Piano.DefaultTrackHeight), 5);
+        context.DrawRectangle(_channel1Brush, null, rr);
+
+        var pattern = ViewModel.Pattern;
+        if (pattern == null) {
+            Log.Debug("Pattern is null");
+            return;
+        }
+        using (var selection = new PatternSelection(pattern)) {
+            selection.AddRect(
+                (uint)startCol * PianoRollViewModel.PPQ,
+                (uint)maxColumn * PianoRollViewModel.PPQ + 1,
+                (byte)startRow,
+                (byte)(startRow + height / Piano.DefaultTrackHeight + 1)
+            );
+            selection.ForEachNote(note => {
+                Log.Debug("Draw note {0} length {1}", note.Note, note.Length);
+            });
         }
     }
 }

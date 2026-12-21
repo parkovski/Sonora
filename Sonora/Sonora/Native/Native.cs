@@ -91,7 +91,8 @@ public struct NoteData {
     public byte Note;
     public byte Channel;
     public byte Velocity;
-    [MarshalAs(UnmanagedType.I1)] public bool Muted;
+    public byte _Muted;
+    public bool Muted => _Muted != 0;
 }
 #endregion
 
