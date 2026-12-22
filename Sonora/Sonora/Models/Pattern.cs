@@ -98,6 +98,16 @@ public class Pattern : IDisposable {
             _Muted = 0,
         };
         SnrPatternAddNote(_nativeHandle, note);
+
+        note = new NoteData {
+            Start = ViewModels.PianoRollViewModel.PPQ * 8,
+            Length = ViewModels.PianoRollViewModel.PPQ * 2,
+            Note = 20,
+            Channel = 0,
+            Velocity = 100,
+            _Muted = 0,
+        };
+        SnrPatternAddNote(_nativeHandle, note);
     }
 
     ~Pattern() => Dispose(false);

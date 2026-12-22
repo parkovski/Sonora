@@ -77,10 +77,13 @@ public partial class PianoRoll : EditableGrid {
     public override void Render(DrawingContext context) {
         GetColInfo(out var colWidth, out var startCol, out var xOffset);
         GetRowInfo(out var startRow, out var yOffset, out var height);
+        var realStartCol = startCol;
+        var realColWidth = colWidth;
 
         var columns = ViewModel.HorizontalScale * colWidth;
         var maxColumn = (int)(Math.Ceiling((Bounds.Width - xOffset) / colWidth))
             + startCol;
+        var realMaxColumn = maxColumn;
         var boldColumn = 4;
         if (colWidth > 64) {
             colWidth /= 4;
@@ -105,23 +108,47 @@ public partial class PianoRoll : EditableGrid {
             context.DrawLine(_highlightPen, new(0, y), new(Bounds.Width, y));
         }
 
-        var rr = new RoundedRect(new Rect(0, 0, colWidth * 2, Piano.DefaultTrackHeight), 5);
-        context.DrawRectangle(_channel1Brush, null, rr);
-
         var pattern = ViewModel.Pattern;
         if (pattern == null) {
             Log.Debug("Pattern is null");
             return;
         }
         using (var selection = new PatternSelection(pattern)) {
+            Log.Debug("Selecting {0} {1} {2} {3}",
+                (uint)realStartCol * PianoRollViewModel.PPQ,
+                (uint)realMaxColumn * PianoRollViewModel.PPQ + 1,
+                (byte)startRow,
+                (byte)(startRow + height / Piano.DefaultTrackHeight + 1)
+            );
             selection.AddRect(
-                (uint)startCol * PianoRollViewModel.PPQ,
-                (uint)maxColumn * PianoRollViewModel.PPQ + 1,
+                (uint)realStartCol * PianoRollViewModel.PPQ,
+                (uint)realMaxColumn * PianoRollViewModel.PPQ + 1,
                 (byte)startRow,
                 (byte)(startRow + height / Piano.DefaultTrackHeight + 1)
             );
             selection.ForEachNote(note => {
-                Log.Debug("Draw note {0} length {1}", note.Note, note.Length);
+                var x = (note.Start / PianoRollViewModel.PPQ - realStartCol)
+                    * realColWidth + xOffset;
+                var y = (note.Note - startRow) * Piano.DefaultTrackHeight + yOffset;
+                var w = note.Length * realColWidth / PianoRollViewModel.PPQ;
+                var h = Piano.DefaultTrackHeight;
+                Log.Debug("Draw note {0} {1} {2} {3}", x, y, w, h);
+                if (x < 0) {
+                    w += x;
+                    x = 0;
+                }
+                if (x + w > Bounds.Width) {
+                    w = Bounds.Width - x;
+                }
+                if (y < 0) {
+                    h += y;
+                    y = 0;
+                }
+                if (y + h > Bounds.Height) {
+                    h = Bounds.Height - y;
+                }
+                var rr = new RoundedRect(new Rect(x, y, w, h), 5);
+                context.DrawRectangle(_channel1Brush, null, rr);
             });
         }
     }

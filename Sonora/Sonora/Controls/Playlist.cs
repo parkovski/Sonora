@@ -340,7 +340,7 @@ public partial class Playlist : EditableGrid {
             px0 += (double)_qx / PlaylistViewModel.PPQ;
         }
         var x = (px0 - startCol) * colWidth + xOffset;
-        var y = (0 - startRow) * DefaultTrackHeight + yOffset;
+        var y = (pattern.Track - startRow) * DefaultTrackHeight + yOffset;
         var length = pattern.Length * colWidth / PlaylistViewModel.PPQ;
         rc = new RoundedRect(new(x, y, length, DefaultTrackHeight), 5);
         rcHeader = new RoundedRect(new(x, y, length, 16), 5, 5, 0, 0);
