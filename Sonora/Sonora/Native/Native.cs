@@ -234,10 +234,13 @@ public static partial class Native {
     public static partial void SnrPatternFree(nint pattern);
 
     [LibraryImport("Sonora.Native")]
-    public static partial NoteData SnrPatternHitTest(nint pattern, uint x, byte y);
+    public static partial void SnrPatternAddNote(nint pattern, NoteData data);
 
     [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternDeleteNote(nint pattern, uint x, byte y);
+
+    [LibraryImport("Sonora.Native")]
+    public static partial NoteData SnrPatternHitTest(nint pattern, uint x, byte y);
 
     [LibraryImport("Sonora.Native")]
     public static partial void SnrPatternEnumNotes(
@@ -245,7 +248,10 @@ public static partial class Native {
     );
 
     [LibraryImport("Sonora.Native")]
-    public static partial void SnrPatternAddNote(nint pattern, NoteData data);
+    public static partial void SnrPatternEnumNotesInRect(
+        nint pattern, uint x0, uint x1, byte y0, byte y1,
+        NoteEnumCallback callback, nint userData
+    );
 
     [LibraryImport("Sonora.Native")]
     public static partial nint SnrPatternSelectionNew(nint pattern);

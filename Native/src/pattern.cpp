@@ -13,6 +13,24 @@ SnrPatternFree(Pattern *pattern) {
   delete pattern;
 }
 
+SNRAPI void
+SnrPatternAddNote(Pattern *pattern, NoteData note) {
+  pattern->data().insert(note.start, note.start + note.length, note);
+}
+
+SNRAPI void
+SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint8_t y) {
+  auto it = pattern->data().find(x);
+  for (; it != pattern->data().end(); ++it) {
+    if ((*it)->note == y) {
+      break;
+    }
+  }
+  if (it != pattern->data().end()) {
+    pattern->data().erase(it);
+  }
+}
+
 SNRAPI NoteData
 SnrPatternHitTest(Pattern *pattern, uint32_t x, uint8_t y) {
   for (auto it = pattern->data().find(x); it != pattern->data().end(); ++it) {
@@ -35,20 +53,22 @@ SnrPatternEnumNotes(
 }
 
 SNRAPI void
-SnrPatternAddNote(Pattern *pattern, NoteData note) {
-  pattern->data().insert(note.start, note.start + note.length, note);
-}
-
-SNRAPI void
-SnrPatternDeleteNote(sonora::Pattern *pattern, uint32_t x, uint8_t y) {
-  auto it = pattern->data().find(x);
-  for (; it != pattern->data().end(); ++it) {
-    if ((*it)->note == y) {
-      break;
+SnrPatternEnumNotesInRect(
+  sonora::Pattern *pattern,
+  uint32_t x0,
+  uint32_t x1,
+  uint8_t y0,
+  uint8_t y1,
+  void (*callback)(sonora::NoteData note, void *userData),
+  void *userData
+) {
+  auto it = pattern->data().find_overlap(x0, x1);
+  auto end = pattern->data().end();
+  for (; it != end; ++it) {
+    auto note = it->node()->data();
+    if (note.note >= y0 && note.note < y1) {
+      callback(note, userData);
     }
-  }
-  if (it != pattern->data().end()) {
-    pattern->data().erase(it);
   }
 }
 
