@@ -113,26 +113,17 @@ public partial class PianoRoll : EditableGrid {
             Log.Debug("Pattern is null");
             return;
         }
-        using (var selection = new PatternSelection(pattern)) {
-            Log.Debug("Selecting {0} {1} {2} {3}",
-                (uint)realStartCol * PianoRollViewModel.PPQ,
-                (uint)realMaxColumn * PianoRollViewModel.PPQ + 1,
-                (byte)startRow,
-                (byte)(startRow + height / Piano.DefaultTrackHeight + 1)
-            );
-            selection.AddRect(
-                (uint)realStartCol * PianoRollViewModel.PPQ,
-                (uint)realMaxColumn * PianoRollViewModel.PPQ + 1,
-                (byte)startRow,
-                (byte)(startRow + height / Piano.DefaultTrackHeight + 1)
-            );
-            selection.ForEachNote(note => {
+        pattern.ForEachNoteInRect(
+            (uint)realStartCol * PianoRollViewModel.PPQ,
+            (uint)realMaxColumn * PianoRollViewModel.PPQ + 1,
+            (byte)startRow,
+            (byte)(startRow + height / Piano.DefaultTrackHeight + 1),
+            note => {
                 var x = (note.Start / PianoRollViewModel.PPQ - realStartCol)
                     * realColWidth + xOffset;
                 var y = (note.Note - startRow) * Piano.DefaultTrackHeight + yOffset;
                 var w = note.Length * realColWidth / PianoRollViewModel.PPQ;
                 var h = Piano.DefaultTrackHeight;
-                Log.Debug("Draw note {0} {1} {2} {3}", x, y, w, h);
                 if (x < 0) {
                     w += x;
                     x = 0;
@@ -149,7 +140,7 @@ public partial class PianoRoll : EditableGrid {
                 }
                 var rr = new RoundedRect(new Rect(x, y, w, h), 5);
                 context.DrawRectangle(_channel1Brush, null, rr);
-            });
-        }
+            }
+        );
     }
 }

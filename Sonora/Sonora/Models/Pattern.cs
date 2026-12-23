@@ -140,6 +140,22 @@ public class Pattern : IDisposable {
         }
     }
 
+    public void ForEachNoteInRect(uint x0, uint x1, byte y0, byte y1,
+                                  Action<NoteData> action) {
+        var handle = GCHandle.Alloc(action);
+        nint pAction = GCHandle.ToIntPtr(handle);
+        try {
+            SnrPatternEnumNotesInRect(_nativeHandle, x0, x1, y0, y1,
+                                      (note, data) => {
+                var handle = GCHandle.FromIntPtr(data);
+                var action = (Action<NoteData>)handle.Target!;
+                action(note);
+            }, pAction);
+        } finally {
+            handle.Free();
+        }
+    }
+
     public IList<NoteData> GetNotes() {
         var notes = new List<NoteData>();
         ForEachNote(note => notes.Add(note));
